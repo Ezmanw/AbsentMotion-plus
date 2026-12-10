@@ -373,6 +373,8 @@ class AppSettings(private val context: Context) {
         "Daylight" -> txt(R.string.theme_daylight)
         "LightGreen" -> txt(R.string.theme_light_green)
         "Dark" -> txt(R.string.theme_dark)
+        "Familiar" -> txt(R.string.theme_familiar)
+        "MaterialGreen" -> txt(R.string.theme_material_green)
         else -> txt(R.string.theme_light)
     }
 

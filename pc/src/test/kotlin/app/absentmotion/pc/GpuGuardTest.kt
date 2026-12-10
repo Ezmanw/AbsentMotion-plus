@@ -62,6 +62,8 @@ class GpuGuardTest {
             val started = System.nanoTime()
             assertEquals(null, GpuGuard.probe(listOf("sleep", "30"), dir, 300))
             assertTrue(System.nanoTime() - started < 5_000_000_000L)
+            assertEquals(null, GpuGuard.probe(listOf("sh", "-c", "exit 1"), dir, 2000))
+            assertEquals(false, GpuGuard.probe(listOf("sh", "-c", "exit 3"), dir, 2000))
         }
         val child = GpuGuard.command()!!
         assertEquals(GpuGuard.PROBE, child.last())

@@ -76,7 +76,11 @@ object GpuGuard {
             process.destroyForcibly()
             return null
         }
-        return process.exitValue() == 0
+        return when (val code = process.exitValue()) {
+            0 -> true
+            3 -> false
+            else -> if (code >= 128 || code < 0) false else null
+        }
     }
 
     fun start() {

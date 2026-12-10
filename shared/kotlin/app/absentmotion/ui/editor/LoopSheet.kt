@@ -67,7 +67,7 @@ internal fun LoopSheet(state: EditorState, layer: Layer, onClose: () -> Unit) {
     var repeats by remember { mutableIntStateOf(2) }
     var pause by remember { mutableIntStateOf(0) }
     var elastic by remember { mutableStateOf(false) }
-    var live by remember { mutableStateOf(false) }
+    var live by remember { mutableStateOf(true) }
     val title = stringResource(R.string.loop)
     val propertyLabel = stringResource(R.string.loop_property)
     val modeLabel = stringResource(R.string.loop_mode)
