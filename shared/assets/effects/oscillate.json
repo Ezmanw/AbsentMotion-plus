@@ -68,6 +68,15 @@
    "min": 0,
    "max": 1000,
    "step": 0.01
+  },
+  {
+   "id": "behind",
+   "label": "Orbit: layers to go behind",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 20,
+   "step": 1
   }
  ]
 }

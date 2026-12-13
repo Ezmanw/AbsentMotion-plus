@@ -556,6 +556,17 @@ bool MotionEffect(const std::string& id) {
     return std::any_of(std::begin(kMotionIds), std::end(kMotionIds), [&](const char* m) { return id == m; });
 }
 
+int OrbitBehind(const Layer& l, double timeMs) {
+    const float t = l.localTime(timeMs);
+    int behind = 0;
+    for (const LayerEffect& e : l.effects) {
+        if (e.hidden || e.id != "absent.oscillate" || std::lround(Param(e, "direction", t, 0)) != 2) continue;
+        const double c = Integral(e, "frequency", l, Seconds(l, timeMs), 2) + Param(e, "phase", t, 0) / 2;
+        if (Param(e, "magnitude", t, 25) * Wave(c, Param(e, "wave", t, 0)) < -0.001) behind = std::max(behind, (int)std::lround(Param(e, "behind", t, 1)));
+    }
+    return behind;
+}
+
 void ApplyMotion(const Layer& l, double timeMs, Placement* p, size_t from) {
     if (l.placed) return;
     const float t = l.localTime(timeMs);

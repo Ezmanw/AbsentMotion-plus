@@ -2491,11 +2491,53 @@ static void FaceForward(std::vector<Layer>* seen) {
     }
 }
 
+static bool SendBack(const std::vector<Layer>& layers, int width, int height, double timeMs, std::vector<Layer>* out) {
+    const auto moving = [&](const Layer& l) { return l.activeAt(timeMs) && !l.clippingMask && OrbitBehind(l, timeMs) > 0; };
+    if (std::none_of(layers.begin(), layers.end(), moving)) return false;
+    std::vector<std::vector<size_t>> units;
+    for (size_t i = 0; i < layers.size(); i++) {
+        if (units.empty() || !layers[i].clippingMask) units.emplace_back();
+        units.back().push_back(i);
+    }
+    const auto visual = [&](const std::vector<size_t>& unit) {
+        const Layer& l = layers[unit.front()];
+        return l.activeAt(timeMs) && !l.hidden && l.kind != "camera" && l.kind != "nullobj" && l.kind != "light" && l.kind != "audio";
+    };
+    const auto backdrop = [&](const std::vector<size_t>& unit) {
+        const Layer& l = layers[unit.front()];
+        const SkRect seen = SiblingMatrix(layers, l, timeMs).mapRect(SelectionBounds(l, timeMs, SkMatrix::I()));
+        return seen.makeOutset(1, 1).contains(SkRect::MakeWH(width, height));
+    };
+    std::vector<std::vector<size_t>> order;
+    for (const std::vector<size_t>& unit : units) {
+        size_t at = order.size();
+        int behind = moving(layers[unit.front()]) ? OrbitBehind(layers[unit.front()], timeMs) : 0;
+        size_t floor = 0;
+        for (size_t k = 0; k < order.size(); k++) {
+            if (!visual(order[k])) continue;
+            if (backdrop(order[k])) floor = k + 1;
+            break;
+        }
+        while (behind > 0 && at > floor) {
+            if (visual(order[--at])) behind--;
+        }
+        order.insert(order.begin() + (ptrdiff_t)at, unit);
+    }
+    std::vector<Layer> result;
+    result.reserve(layers.size());
+    for (const std::vector<size_t>& unit : order) for (size_t i : unit) result.push_back(layers[i]);
+    out->swap(result);
+    return true;
+}
+
 static const std::vector<Layer>& SeenProject(const Scene& scene, double timeMs, std::vector<Layer>* storage) {
-    if (!SeeLayers(scene.layers, scene.width, scene.height, true, scene.fps, timeMs, scene.depthOrder, storage, scene.depthOrder && scene.pieceOrder)) return scene.layers;
-    FaceForward(storage);
-    SplitSeen(storage, timeMs);
-    return *storage;
+    const bool seen = SeeLayers(scene.layers, scene.width, scene.height, true, scene.fps, timeMs, scene.depthOrder, storage, scene.depthOrder && scene.pieceOrder);
+    if (seen) {
+        FaceForward(storage);
+        SplitSeen(storage, timeMs);
+    }
+    if (SendBack(seen ? *storage : scene.layers, scene.width, scene.height, timeMs, storage)) return *storage;
+    return seen ? *storage : scene.layers;
 }
 
 int64_t TopLayerAt(const Scene& scene, double timeMs, float x, float y, const MediaPictures& masks) {
@@ -2663,7 +2705,8 @@ void DrawList(SkCanvas* canvas, const std::vector<Layer>& listed, int width, int
     const bool seen = SeeLayers(source, width, height, top, gScene ? gScene->fps : 30, timeMs, gScene && gScene->depthOrder, &storage, pieces);
     if (seen) FaceForward(&storage);
     if (seen && !pieces) SplitSeen(&storage, timeMs);
-    const std::vector<Layer>& layers = seen ? storage : source;
+    const bool sentBack = SendBack(seen ? storage : source, width, height, timeMs, &storage);
+    const std::vector<Layer>& layers = seen || sentBack ? storage : source;
     const std::vector<Layer>* const outer = gEffectList;
     gEffectList = &layers;
     const auto drawStackOf = [&](size_t i, size_t end) {

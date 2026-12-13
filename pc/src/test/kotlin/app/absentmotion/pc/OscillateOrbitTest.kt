@@ -36,4 +36,22 @@ class OscillateOrbitTest {
             line.forEach { assertEquals(200.0, it.second, 2.0) }
         }
     }
+
+    @Test fun orbitGoesBehindTheLayerBelowOnTheWayBackButStaysAboveAFullBackdrop() {
+        val root = File("..").canonicalFile
+        fun shape(id: Int, size: String, colour: String, extra: String = "") =
+            """<shape id="$id" startTime="0" endTime="4000" fillType="color" s=".rect"><transform><location value="200,200,0"/></transform>
+            <property name="size" type="vec2" value="$size"/><fillColor value="$colour"/>$extra</shape>"""
+        val orbit = """<effect id="absent.oscillate" hidden="false"><property name="direction" type="float" value="2"/><property name="angle" type="float" value="0"/><property name="frequency" type="float" value="1"/><property name="magnitude" type="float" value="10"/></effect>"""
+        val backdrop = shape(1, "600,600", "#ff000000")
+        val dot = shape(3, "20,20", "#ffff0000", orbit)
+        DesktopEngine(root.resolve("shared/assets"), root).use { engine ->
+            fun load(layers: String) = engine.setScene(Scene.parse("""<scene width="400" height="400" fps="30" totalTime="4000" bgcolor="#ff000000">$layers</scene>"""), null)
+            load(backdrop + shape(2, "100,100", "#ff0000ff") + dot)
+            assertTrue(dot(engine, 250).third > 300)
+            assertEquals(0, dot(engine, 750).third)
+            load(backdrop + dot)
+            assertTrue(dot(engine, 750).third > 300)
+        }
+    }
 }
