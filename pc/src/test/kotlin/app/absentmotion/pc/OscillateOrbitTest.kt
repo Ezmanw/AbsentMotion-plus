@@ -6,16 +6,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
-import kotlin.math.hypot
 
 class OscillateOrbitTest {
-    private fun centre(engine: DesktopEngine, ms: Int): Pair<Double, Double> {
+    private fun dot(engine: DesktopEngine, ms: Int): Triple<Double, Double, Int> {
         val image = engine.render(ms, 400, 400)
         val hit = (0 until 400).flatMap { y -> (0 until 400).map { x -> x to y } }.filter { (x, y) -> image.getRGB(x, y).let { (it shr 16 and 255) > 200 && (it shr 8 and 255) < 60 && (it and 255) < 60 } }
-        return hit.map { it.first }.average() to hit.map { it.second }.average()
+        return Triple(hit.map { it.first }.average(), hit.map { it.second }.average(), hit.size)
     }
 
-    @Test fun orbitMovesAroundACircleAndAngleModeStaysOnALine() {
+    @Test fun orbitSwingsSidewaysAndGrowsWhenItComesForward() {
         val root = File("..").canonicalFile
         fun scene(direction: Int) = Scene.parse(
             """<scene width="400" height="400" fps="30" totalTime="4000" bgcolor="#ff000000">
@@ -26,12 +25,14 @@ class OscillateOrbitTest {
         )
         DesktopEngine(root.resolve("shared/assets"), root).use { engine ->
             engine.setScene(scene(2), null)
-            val points = listOf(0, 250, 500, 750).map { centre(engine, it) }
-            points.forEach { (x, y) -> assertEquals(80.0, hypot(x - 200, y - 200), 2.0) }
-            assertTrue(points.map { it.first }.max() - points.map { it.first }.min() > 120)
-            assertTrue(points.map { it.second }.max() - points.map { it.second }.min() > 120)
+            val (start, front, side, back) = listOf(0, 250, 500, 750).map { dot(engine, it) }
+            listOf(start, front, side, back).forEach { assertEquals(200.0, it.second, 2.0) }
+            assertEquals(280.0, start.first, 2.0)
+            assertEquals(120.0, side.first, 2.0)
+            assertTrue(front.third > start.third * 1.1)
+            assertTrue(back.third < start.third * 0.95)
             engine.setScene(scene(0), null)
-            val line = listOf(0, 250, 500, 750).map { centre(engine, it) }
+            val line = listOf(0, 250, 500, 750).map { dot(engine, it) }
             line.forEach { assertEquals(200.0, it.second, 2.0) }
         }
     }

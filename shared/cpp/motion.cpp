@@ -17,6 +17,7 @@ namespace am {
 namespace {
 
 constexpr double kTau = 6.283185307179586;
+constexpr double kOrbitViewDistance = 935.3;
 
 const char* const kMotionIds[] = {"absent.autoshake", "absent.randomdisplace", "absent.randomjitter", "absent.oscillate",
                                   "absent.swing", "absent.spin", "absent.pulsesize", "absent.pulseopacity",
@@ -591,7 +592,12 @@ void ApplyMotion(const Layer& l, double timeMs, Placement* p, size_t from) {
             const float kind = Param(e, "wave", t, 0), m = Param(e, "magnitude", t, 25), angle = Param(e, "angle", t, 45);
             const long direction = std::lround(Param(e, "direction", t, 0));
             if (direction == 1) p->z += (float)(m * Wave(c, kind));
-            else if (direction == 2) p->location += Toward(angle, m * Wave(c + 0.25, kind)) + Toward(angle + 90, m * Wave(c, kind));
+            else if (direction == 2) {
+                const float near = (float)std::min(m * Wave(c, kind), kOrbitViewDistance * 0.8);
+                const float grow = (float)(kOrbitViewDistance / (kOrbitViewDistance - near));
+                p->location += Toward(angle, m * Wave(c + 0.25, kind));
+                p->scale = {p->scale.fX * grow, p->scale.fY * grow};
+            }
             else p->location += Toward(angle, m * Wave(c, kind));
         } else if (id == "swing") {
             const double cycles = Param(e, "style", t, 0) > 0.5f ? Param(e, "freq", t, 2) * s : Sum120(e, "freq", l, s, 2);
