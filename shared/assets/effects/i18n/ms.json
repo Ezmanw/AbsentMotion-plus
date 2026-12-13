@@ -638,14 +638,64 @@
    "description": "Membalut lapisan pada kotak dengan lebar, tinggi dan kedalaman pilihan anda.",
    "name": "Kotak",
    "params": {
+    "alElev": {
+     "label": "Ketinggian"
+    },
+    "alLight": {
+     "label": "Arah"
+    },
+    "alZ": {
+     "label": "Kedudukan Z"
+    },
+    "alight": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
+    "ambient": {
+     "label": "Ambien"
+    },
     "depth": {
      "label": "Kedalaman"
+    },
+    "faceStyle": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
+    "glossiness": {
+     "label": "Kekilatan"
     },
     "height": {
      "label": "Tinggi"
     },
     "light": {
      "label": "Sudut Cahaya"
+    },
+    "lightColor": {
+     "label": "Warna Cahaya"
+    },
+    "lightHeight": {
+     "label": "Ketinggian Cahaya"
+    },
+    "lightStyle": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
+    "lighting": {
+     "label": "Pencahayaan",
+     "options": [
+      "Klasik",
+      "Lembut",
+      "Langsung"
+     ]
     },
     "perspective": {
      "label": "Perspektif"
@@ -674,28 +724,21 @@
     "smoothing": {
      "label": "Pelicinan"
     },
-    "width": {
-     "label": "Lebar"
-    },
-    "lighting": {
-     "label": "Pencahayaan",
+    "texAnchor": {
+     "label": "Penambat Tekstur",
      "options": [
-      "Klasik",
-      "Lembut",
-      "Langsung"
+      "Pusat",
+      "Penjuru"
      ]
     },
-    "ambient": {
-     "label": "Ambien"
+    "texAngle": {
+     "label": "Sudut Tekstur"
     },
-    "lightHeight": {
-     "label": "Ketinggian Cahaya"
+    "texCrop": {
+     "label": "Pangkas Tekstur"
     },
-    "lightColor": {
-     "label": "Warna Cahaya"
-    },
-    "glossiness": {
-     "label": "Kekilatan"
+    "texMirror": {
+     "label": "Cermin"
     },
     "texMode": {
      "label": "Tekstur",
@@ -705,60 +748,17 @@
       "Regang"
      ]
     },
+    "texOffset": {
+     "label": "Ofset Tekstur"
+    },
     "texRepeatX": {
      "label": "Ulang X"
     },
     "texRepeatY": {
      "label": "Ulang Y"
     },
-    "texMirror": {
-     "label": "Cermin"
-    },
-    "texAngle": {
-     "label": "Sudut Tekstur"
-    },
-    "texOffset": {
-     "label": "Ofset Tekstur"
-    },
-    "texCrop": {
-     "label": "Pangkas Tekstur"
-    },
-    "texAnchor": {
-     "label": "Penambat Tekstur",
-     "options": [
-      "Pusat",
-      "Penjuru"
-     ]
-    },
-    "alight": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
-    },
-    "alZ": {
-     "label": "Kedudukan Z"
-    },
-    "alLight": {
-     "label": "Arah"
-    },
-    "alElev": {
-     "label": "Ketinggian"
-    },
-    "faceStyle": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
-    },
-    "lightStyle": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
+    "width": {
+     "label": "Lebar"
     }
    }
   },
@@ -814,6 +814,58 @@
     }
    }
   },
+  "brokenglass": {
+   "description": "Memecahkan gambar seperti kaca yang dihentam pada titik hentaman: retakan merebak dari situ, kemudian serpihan terlepas dan berterbangan, berputar dalam 3D dan jatuh. Animasikan Kemajuan daripada 0 hingga 100% untuk beralih daripada kaca utuh kepada kepingan yang berterbangan. Projek yang disimpan kekal dengan rupa Klasik.",
+   "name": "Kaca Pecah",
+   "params": {
+    "crackBright": {
+     "label": "Kecerahan Retak"
+    },
+    "crackWidth": {
+     "label": "Lebar Retak"
+    },
+    "cracks": {
+     "label": "Garisan Retak"
+    },
+    "debris": {
+     "label": "Serpihan"
+    },
+    "edges": {
+     "label": "Serlahan Tepi"
+    },
+    "force": {
+     "label": "Daya"
+    },
+    "gravity": {
+     "label": "Graviti"
+    },
+    "impact": {
+     "label": "Titik hentaman"
+    },
+    "pieces": {
+     "label": "Kepingan"
+    },
+    "progress": {
+     "label": "Kemajuan"
+    },
+    "seed": {
+     "label": "Benih"
+    },
+    "spin": {
+     "label": "Putaran"
+    },
+    "style": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Hancur"
+     ]
+    },
+    "tilt": {
+     "label": "Condong 3D"
+    }
+   }
+  },
   "bulge": {
    "description": "Menonjolkan lapisan seperti kanta (Kekuatan positif) atau mencubitnya ke arah Pusat (negatif) dalam bulatan Jejari, iaitu sebahagian daripada saiz lapisan. Ukur Mengikut Skrin mengambil Jejari sebagai sebahagian daripada saiz skrin. Susutan Licin menggabungkan kanta dengan lebih lembut ke bahagian lain lapisan.",
    "name": "Cubit/Tonjol",
@@ -824,6 +876,13 @@
     "center": {
      "label": "Pusat"
     },
+    "curve": {
+     "label": "Susutan",
+     "options": [
+      "Klasik",
+      "Licin"
+     ]
+    },
     "radius": {
      "label": "Jejari"
     },
@@ -832,13 +891,6 @@
      "options": [
       "Lapisan",
       "Skrin"
-     ]
-    },
-    "curve": {
-     "label": "Susutan",
-     "options": [
-      "Klasik",
-      "Licin"
      ]
     }
    }
@@ -881,6 +933,9 @@
     },
     "height": {
      "label": "Tinggi"
+    },
+    "legacy": {
+     "label": "Koordinat Lama"
     },
     "lightColor": {
      "label": "Warna Cahaya"
@@ -950,11 +1005,11 @@
    "description": "Meratakan warna kepada beberapa jalur dan melukis garis luar di tempat gambar berubah dengan mendadak. Kekuatan menetapkan berapa banyak tepi yang mendapat garis luar.",
    "name": "Kartun",
    "params": {
-    "strength": {
-     "label": "Kekuatan"
-    },
     "color": {
      "label": "Warna Garis Luar"
+    },
+    "strength": {
+     "label": "Kekuatan"
     }
    }
   },
@@ -962,26 +1017,26 @@
    "description": "Membina semula gambar daripada saluran merah, hijau dan birunya: setiap saluran menambah warnanya sendiri, kemudian Gama melengkungkan setiap saluran dan Ofset menaikkan atau menurunkan kesemuanya.",
    "name": "Pengadun Saluran",
    "params": {
-    "red": {
-     "label": "Merah"
-    },
-    "green": {
-     "label": "Hijau"
-    },
     "blue": {
      "label": "Biru"
-    },
-    "gammaRed": {
-     "label": "Gama Merah"
-    },
-    "gammaGreen": {
-     "label": "Gama Hijau"
     },
     "gammaBlue": {
      "label": "Gama Biru"
     },
+    "gammaGreen": {
+     "label": "Gama Hijau"
+    },
+    "gammaRed": {
+     "label": "Gama Merah"
+    },
+    "green": {
+     "label": "Hijau"
+    },
     "offset": {
      "label": "Ofset"
+    },
+    "red": {
+     "label": "Merah"
     }
    }
   },
@@ -1100,11 +1155,11 @@
     "angle": {
      "label": "Sudut"
     },
-    "color": {
-     "label": "Warna"
-    },
     "cells": {
      "label": "Bilangan"
+    },
+    "color": {
+     "label": "Warna"
     },
     "offset": {
      "label": "Anjakan"
@@ -1133,14 +1188,14 @@
     "key": {
      "label": "Warna Kunci"
     },
-    "softness": {
-     "label": "Kelembutan"
-    },
-    "tolerance": {
-     "label": "Toleransi"
-    },
     "luma": {
      "label": "Pemberat Luma"
+    },
+    "neutralLuma": {
+     "label": "Luminans Neutral"
+    },
+    "softness": {
+     "label": "Kelembutan"
     },
     "style": {
      "label": "Gaya",
@@ -1149,8 +1204,8 @@
       "Standard"
      ]
     },
-    "neutralLuma": {
-     "label": "Luminans Neutral"
+    "tolerance": {
+     "label": "Toleransi"
     }
    }
   },
@@ -1199,15 +1254,15 @@
     "radius": {
      "label": "Jejari"
     },
-    "strength": {
-     "label": "Kekuatan"
-    },
     "reach": {
      "label": "Ukur Mengikut",
      "options": [
       "Lapisan",
       "Skrin"
      ]
+    },
+    "strength": {
+     "label": "Kekuatan"
     },
     "style": {
      "label": "Gaya",
@@ -1231,8 +1286,14 @@
     "contrast": {
      "label": "Kontras"
     },
+    "gain": {
+     "label": "Keamatan"
+    },
     "intensity": {
      "label": "Keamatan"
+    },
+    "legacy": {
+     "label": "Koordinat Lama"
     },
     "octaves": {
      "label": "Oktaf"
@@ -1258,6 +1319,13 @@
    "description": "Melukis semula lapisan seperti cetakan majalah: titik sian, magenta, kuning dan hitam pada empat skrin berputar.",
    "name": "Titik Halfton CMYK",
    "params": {
+    "alight": {
+     "label": "Susun Atur",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
     "amount": {
      "label": "Jumlah"
     },
@@ -1279,13 +1347,31 @@
       "Klasik",
       "Keras"
      ]
+    }
+   }
+  },
+  "collider2d": {
+   "aliases": [
+    "Collider",
+    "Dinding",
+    "Hitbox"
+   ],
+   "description": "Dinding tidak kelihatan untuk watak 2D Sprite Controller. Tambahkan pada mana-mana lapisan, lapisan nol sesuai digunakan, dan pilih segi empat sama, segi tiga atau bulatan dengan lebar dan tinggi tersendiri; ia juga bergerak, berputar dan berskala bersama lapisan. Semasa anda mengawal watak dengan joystick, ia tidak boleh masuk ke dalam collider dan meluncur di sepanjang tepinya. Garis besar hanya kelihatan semasa lapisan dipilih atau controller dibuka, dan collider tidak pernah mengubah rupa atau eksport lapisan.",
+   "name": "Collider 2D",
+   "params": {
+    "height": {
+     "label": "Tinggi"
     },
-    "alight": {
-     "label": "Susun Atur",
+    "shape": {
+     "label": "Bentuk",
      "options": [
-      "Klasik",
-      "Standard"
+      "Segi Empat Sama",
+      "Segi tiga",
+      "Bulatan"
      ]
+    },
+    "width": {
+     "label": "Lebar"
     }
    }
   },
@@ -1320,11 +1406,11 @@
     "midtones": {
      "label": "Nada pertengahan"
     },
-    "shadows": {
-     "label": "Bayang"
-    },
     "preserve": {
      "label": "Kekalkan Kecerahan"
+    },
+    "shadows": {
+     "label": "Bayang"
     },
     "style": {
      "label": "Gaya",
@@ -1429,15 +1515,15 @@
     "fill": {
      "label": "Isi"
     },
+    "offset": {
+     "label": "Ofset"
+    },
     "spread": {
      "label": "Sebaran",
      "options": [
       "Kabur",
       "Jarak"
      ]
-    },
-    "offset": {
-     "label": "Ofset"
     }
    }
   },
@@ -1460,11 +1546,11 @@
     "fill": {
      "label": "Isi"
     },
+    "offset": {
+     "label": "Ofset"
+    },
     "phase": {
      "label": "Fasa"
-    },
-    "width": {
-     "label": "Lebar"
     },
     "spread": {
      "label": "Sebaran",
@@ -1473,8 +1559,8 @@
       "Jarak"
      ]
     },
-    "offset": {
-     "label": "Ofset"
+    "width": {
+     "label": "Lebar"
     }
    }
   },
@@ -1482,6 +1568,13 @@
    "description": "Melukis jalur kertas bertindan yang ketinggiannya mengikut kecerahan atau kelegapan lapisan, seperti landskap garis rabung.",
    "name": "Jalur Kontur",
    "params": {
+    "alight": {
+     "label": "Susun Atur",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
     "angle": {
      "label": "Sudut"
     },
@@ -1522,9 +1615,6 @@
     "phase": {
      "label": "Fasa"
     },
-    "thickness": {
-     "label": "Ketebalan"
-    },
     "style": {
      "label": "Gaya",
      "options": [
@@ -1532,12 +1622,8 @@
       "Bertindan"
      ]
     },
-    "alight": {
-     "label": "Susun Atur",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
+    "thickness": {
+     "label": "Ketebalan"
     }
    }
   },
@@ -1603,8 +1689,47 @@
    "description": "Meletakkan lapisan pada tiga bar yang bersilang di tengah.",
    "name": "Salib Tiga Paksi",
    "params": {
+    "alElev": {
+     "label": "Ketinggian"
+    },
+    "alLight": {
+     "label": "Arah"
+    },
+    "alZ": {
+     "label": "Kedudukan Z"
+    },
+    "alight": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
+    "ambient": {
+     "label": "Ambien"
+    },
+    "glossiness": {
+     "label": "Kekilatan"
+    },
+    "keep": {
+     "label": "Kekalkan Lapisan"
+    },
     "light": {
      "label": "Sudut Cahaya"
+    },
+    "lightColor": {
+     "label": "Warna Cahaya"
+    },
+    "lightHeight": {
+     "label": "Ketinggian Cahaya"
+    },
+    "lighting": {
+     "label": "Pencahayaan",
+     "options": [
+      "Klasik",
+      "Lembut",
+      "Langsung"
+     ]
     },
     "perspective": {
      "label": "Perspektif"
@@ -1636,31 +1761,28 @@
     "smoothing": {
      "label": "Pelicinan"
     },
-    "thickness": {
-     "label": "Ketebalan"
-    },
-    "keep": {
-     "label": "Kekalkan Lapisan"
-    },
-    "lighting": {
-     "label": "Pencahayaan",
+    "style": {
+     "label": "Gaya",
      "options": [
       "Klasik",
-      "Lembut",
-      "Langsung"
+      "Standard"
      ]
     },
-    "ambient": {
-     "label": "Ambien"
+    "texAnchor": {
+     "label": "Penambat Tekstur",
+     "options": [
+      "Pusat",
+      "Penjuru"
+     ]
     },
-    "lightHeight": {
-     "label": "Ketinggian Cahaya"
+    "texAngle": {
+     "label": "Sudut Tekstur"
     },
-    "lightColor": {
-     "label": "Warna Cahaya"
+    "texCrop": {
+     "label": "Pangkas Tekstur"
     },
-    "glossiness": {
-     "label": "Kekilatan"
+    "texMirror": {
+     "label": "Cermin"
     },
     "texMode": {
      "label": "Tekstur",
@@ -1670,37 +1792,46 @@
       "Regang"
      ]
     },
+    "texOffset": {
+     "label": "Ofset Tekstur"
+    },
     "texRepeatX": {
      "label": "Ulang X"
     },
     "texRepeatY": {
      "label": "Ulang Y"
     },
-    "texMirror": {
-     "label": "Cermin"
+    "thickness": {
+     "label": "Ketebalan"
+    }
+   }
+  },
+  "cube": {
+   "description": "Membungkus lapisan pada setiap muka kotak yang boleh diputar dalam 3D, lengkap dengan cahaya dan kedalaman.",
+   "name": "Kiub",
+   "params": {
+    "alDepth": {
+     "label": "Kedalaman"
     },
-    "texAngle": {
-     "label": "Sudut Tekstur"
+    "alElev": {
+     "label": "Ketinggian"
     },
-    "texOffset": {
-     "label": "Ofset Tekstur"
+    "alHeight": {
+     "label": "Tinggi"
     },
-    "texCrop": {
-     "label": "Pangkas Tekstur"
+    "alLight": {
+     "label": "Arah"
     },
-    "texAnchor": {
-     "label": "Penambat Tekstur",
+    "alShading": {
+     "label": "Lorekan",
      "options": [
-      "Pusat",
-      "Penjuru"
+      "Rata",
+      "Cahaya Titik",
+      "Cahaya Arah"
      ]
     },
-    "style": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
+    "alZ": {
+     "label": "Kedudukan Z"
     },
     "alight": {
      "label": "Gaya",
@@ -1709,26 +1840,40 @@
       "Standard"
      ]
     },
-    "alZ": {
-     "label": "Kedudukan Z"
+    "ambient": {
+     "label": "Ambien"
     },
-    "alLight": {
-     "label": "Arah"
-    },
-    "alElev": {
-     "label": "Ketinggian"
-    }
-   }
-  },
-  "cube": {
-   "description": "Membalut lapisan pada setiap muka kiub berputar dengan tepi bulat dan pencahayaan.",
-   "name": "Kiub",
-   "params": {
     "edge": {
-     "label": "Saiz"
+     "label": "Lebar"
+    },
+    "glossiness": {
+     "label": "Kilauan"
     },
     "light": {
      "label": "Sudut Cahaya"
+    },
+    "lightColor": {
+     "label": "Warna"
+    },
+    "lightHeight": {
+     "label": "Ketinggian Cahaya"
+    },
+    "lighting": {
+     "label": "Pencahayaan",
+     "options": [
+      "Klasik",
+      "Lembut",
+      "Langsung"
+     ]
+    },
+    "orientA": {
+     "label": "Orientasi α"
+    },
+    "orientB": {
+     "label": "Orientasi β"
+    },
+    "orientG": {
+     "label": "Orientasi γ"
     },
     "perspective": {
      "label": "Perspektif"
@@ -1749,7 +1894,7 @@
      "label": "Skala"
     },
     "shading": {
-     "label": "Lorekan"
+     "label": "Keamatan Cahaya"
     },
     "shine": {
      "label": "Kilauan"
@@ -1757,25 +1902,28 @@
     "smoothing": {
      "label": "Pelicinan"
     },
-    "lighting": {
-     "label": "Pencahayaan",
+    "style": {
+     "label": "Gaya",
      "options": [
       "Klasik",
-      "Lembut",
-      "Langsung"
+      "Standard"
      ]
     },
-    "ambient": {
-     "label": "Ambien"
+    "texAnchor": {
+     "label": "Penambat Tekstur",
+     "options": [
+      "Pusat",
+      "Penjuru"
+     ]
     },
-    "lightHeight": {
-     "label": "Ketinggian Cahaya"
+    "texAngle": {
+     "label": "Sudut Tekstur"
     },
-    "lightColor": {
-     "label": "Warna Cahaya"
+    "texCrop": {
+     "label": "Pangkas"
     },
-    "glossiness": {
-     "label": "Kekilatan"
+    "texMirror": {
+     "label": "Cermin"
     },
     "texMode": {
      "label": "Tekstur",
@@ -1785,62 +1933,14 @@
       "Regang"
      ]
     },
+    "texOffset": {
+     "label": "Ofset Tekstur"
+    },
     "texRepeatX": {
      "label": "Ulang X"
     },
     "texRepeatY": {
      "label": "Ulang Y"
-    },
-    "texMirror": {
-     "label": "Cermin"
-    },
-    "texAngle": {
-     "label": "Sudut Tekstur"
-    },
-    "texOffset": {
-     "label": "Ofset Tekstur"
-    },
-    "texCrop": {
-     "label": "Pangkas Tekstur"
-    },
-    "texAnchor": {
-     "label": "Penambat Tekstur",
-     "options": [
-      "Pusat",
-      "Penjuru"
-     ]
-    },
-    "style": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
-    },
-    "alight": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
-    },
-    "alZ": {
-     "label": "Kedudukan Z"
-    },
-    "alLight": {
-     "label": "Arah"
-    },
-    "alElev": {
-     "label": "Ketinggian"
-    },
-    "alHeight": {
-     "label": "Tinggi"
-    },
-    "alDepth": {
-     "label": "Kedalaman"
-    },
-    "alShading": {
-     "label": "Lorekan"
     }
    }
   },
@@ -1862,6 +1962,13 @@
       "Bawah"
      ]
     },
+    "edgeStyle": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
     "offset": {
      "label": "Ofset"
     },
@@ -1870,13 +1977,6 @@
     },
     "stretch": {
      "label": "Regang"
-    },
-    "edgeStyle": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
     }
    }
   },
@@ -1884,11 +1984,47 @@
    "description": "Membalut lapisan mengelilingi silinder dan pada hujung bulatnya.",
    "name": "Silinder",
    "params": {
+    "alElev": {
+     "label": "Ketinggian"
+    },
+    "alLight": {
+     "label": "Arah"
+    },
+    "alZ": {
+     "label": "Kedudukan Z"
+    },
+    "alight": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
+    "ambient": {
+     "label": "Ambien"
+    },
+    "glossiness": {
+     "label": "Kekilatan"
+    },
     "height": {
      "label": "Tinggi"
     },
     "light": {
      "label": "Sudut Cahaya"
+    },
+    "lightColor": {
+     "label": "Warna Cahaya"
+    },
+    "lightHeight": {
+     "label": "Ketinggian Cahaya"
+    },
+    "lighting": {
+     "label": "Pencahayaan",
+     "options": [
+      "Klasik",
+      "Lembut",
+      "Langsung"
+     ]
     },
     "perspective": {
      "label": "Perspektif"
@@ -1920,25 +2056,21 @@
     "smoothing": {
      "label": "Pelicinan"
     },
-    "lighting": {
-     "label": "Pencahayaan",
+    "texAnchor": {
+     "label": "Penambat Tekstur",
      "options": [
-      "Klasik",
-      "Lembut",
-      "Langsung"
+      "Pusat",
+      "Penjuru"
      ]
     },
-    "ambient": {
-     "label": "Ambien"
+    "texAngle": {
+     "label": "Sudut Tekstur"
     },
-    "lightHeight": {
-     "label": "Ketinggian Cahaya"
+    "texCrop": {
+     "label": "Pangkas Tekstur"
     },
-    "lightColor": {
-     "label": "Warna Cahaya"
-    },
-    "glossiness": {
-     "label": "Kekilatan"
+    "texMirror": {
+     "label": "Cermin"
     },
     "texMode": {
      "label": "Tekstur",
@@ -1948,46 +2080,14 @@
       "Regang"
      ]
     },
+    "texOffset": {
+     "label": "Ofset Tekstur"
+    },
     "texRepeatX": {
      "label": "Ulang X"
     },
     "texRepeatY": {
      "label": "Ulang Y"
-    },
-    "texMirror": {
-     "label": "Cermin"
-    },
-    "texAngle": {
-     "label": "Sudut Tekstur"
-    },
-    "texOffset": {
-     "label": "Ofset Tekstur"
-    },
-    "texCrop": {
-     "label": "Pangkas Tekstur"
-    },
-    "texAnchor": {
-     "label": "Penambat Tekstur",
-     "options": [
-      "Pusat",
-      "Penjuru"
-     ]
-    },
-    "alight": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
-    },
-    "alZ": {
-     "label": "Kedudukan Z"
-    },
-    "alLight": {
-     "label": "Arah"
-    },
-    "alElev": {
-     "label": "Ketinggian"
     }
    }
   },
@@ -2007,15 +2107,15 @@
     "color": {
      "label": "Warna"
     },
-    "threshold": {
-     "label": "Ambang"
-    },
     "style": {
      "label": "Gaya",
      "options": [
       "Klasik",
       "Standard"
      ]
+    },
+    "threshold": {
+     "label": "Ambang"
     }
    }
   },
@@ -2053,6 +2153,9 @@
     "blur": {
      "label": "Jejari"
     },
+    "exposure": {
+     "label": "Pendedahan"
+    },
     "falloff": {
      "label": "Susutan"
     },
@@ -2064,6 +2167,9 @@
     },
     "intensity": {
      "label": "Keamatan"
+    },
+    "knee": {
+     "label": "Kelembutan Ambang"
     },
     "limit": {
      "label": "Ambang"
@@ -2086,6 +2192,16 @@
     "softness": {
      "label": "Kelembutan Ambang"
     },
+    "style": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
+    "threshold": {
+     "label": "Ambang"
+    },
     "tint": {
      "label": "Warna Tona"
     },
@@ -2094,22 +2210,6 @@
     },
     "vibrance": {
      "label": "Kesegaran"
-    },
-    "exposure": {
-     "label": "Pendedahan"
-    },
-    "threshold": {
-     "label": "Ambang"
-    },
-    "knee": {
-     "label": "Kelembutan Ambang"
-    },
-    "style": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
     }
    }
   },
@@ -2141,11 +2241,11 @@
    "description": "Menyembunyikan bahagian lapisan yang kelihatan seperti lapisan di belakangnya, supaya hanya yang berbeza kekal. Ambang menetapkan betapa berbezanya sesuatu titik untuk kekal dan Kelembutan melembutkan tepinya.",
    "name": "Mat Perbezaan",
    "params": {
-    "threshold": {
-     "label": "Ambang"
-    },
     "feather": {
      "label": "Kelembutan"
+    },
+    "threshold": {
+     "label": "Ambang"
     }
    }
   },
@@ -2197,6 +2297,13 @@
     "offset": {
      "label": "Ofset"
     },
+    "style": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
     "xchannel": {
      "label": "X",
      "options": [
@@ -2213,13 +2320,6 @@
       "G",
       "B",
       "Luminans"
-     ]
-    },
-    "style": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
      ]
     }
    }
@@ -2263,6 +2363,9 @@
     "density": {
      "label": "Ketumpatan"
     },
+    "dotRadius": {
+     "label": "Jejari"
+    },
     "feather": {
      "label": "Lembut tepi"
     },
@@ -2275,17 +2378,14 @@
     "phase": {
      "label": "Fasa"
     },
-    "dotRadius": {
-     "label": "Jejari"
-    },
-    "zoom": {
-     "label": "Skala"
-    },
     "seed": {
      "label": "Benih"
     },
     "slack": {
      "label": "Longgar"
+    },
+    "zoom": {
+     "label": "Skala"
     }
    }
   },
@@ -2321,14 +2421,14 @@
     "opacity": {
      "label": "Kelegapan"
     },
+    "spread": {
+     "label": "Sebaran"
+    },
     "x": {
      "label": "Ofset X"
     },
     "y": {
      "label": "Ofset Y"
-    },
-    "spread": {
-     "label": "Sebaran"
     }
    }
   },
@@ -2357,15 +2457,15 @@
     "alpha": {
      "label": "Alfa"
     },
+    "count": {
+     "label": "Bilangan"
+    },
     "mode": {
      "label": "Komposit",
      "options": [
       "Di atas",
       "Di belakang"
      ]
-    },
-    "count": {
-     "label": "Bilangan"
     },
     "seconds": {
      "label": "Saat"
@@ -2386,6 +2486,12 @@
    "description": "Garis terang di tempat gambar berubah, gelap di tempat lain. Dakwat melukis garis gelap di atas putih; Warna mengekalkan warna asal gambar pada tepi.",
    "name": "Cari Tepi",
    "params": {
+    "invert": {
+     "label": "Songsang"
+    },
+    "spacing": {
+     "label": "Pelicinan"
+    },
     "strength": {
      "label": "Kekuatan"
     },
@@ -2397,14 +2503,8 @@
       "Warna"
      ]
     },
-    "spacing": {
-     "label": "Pelicinan"
-    },
     "threshold": {
      "label": "Ambang"
-    },
-    "invert": {
-     "label": "Songsang"
     }
    }
   },
@@ -2430,29 +2530,23 @@
     "gamma": {
      "label": "Gama"
     },
+    "hardEdges": {
+     "label": "Campuran Tepi Keras"
+    },
     "invert": {
      "label": "Songsang"
-    },
-    "own": {
-     "label": "Warna Imej"
-    },
-    "spread": {
-     "label": "Sebaran"
-    },
-    "threshold": {
-     "label": "Ambang"
-    },
-    "tint": {
-     "label": "Tona"
-    },
-    "tintColor": {
-     "label": "Warna Tona"
     },
     "mask": {
      "label": "Topeng Ke Lapisan"
     },
+    "own": {
+     "label": "Warna Imej"
+    },
     "smoothing": {
      "label": "Pelicinan"
+    },
+    "spread": {
+     "label": "Sebaran"
     },
     "strength": {
      "label": "Kekuatan"
@@ -2464,8 +2558,14 @@
       "Standard"
      ]
     },
-    "hardEdges": {
-     "label": "Campuran Tepi Keras"
+    "threshold": {
+     "label": "Ambang"
+    },
+    "tint": {
+     "label": "Tona"
+    },
+    "tintColor": {
+     "label": "Warna Tona"
     }
    }
   },
@@ -2484,6 +2584,13 @@
     },
     "contourAngle": {
      "label": "Sudut Kontur"
+    },
+    "contourStyle": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Garis Nipis"
+     ]
     },
     "contours": {
      "label": "Render Kontur"
@@ -2535,13 +2642,6 @@
     },
     "thickness": {
      "label": "Ketebalan"
-    },
-    "contourStyle": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Garis Nipis"
-     ]
     }
    }
   },
@@ -2549,11 +2649,47 @@
    "description": "Membalut lapisan pada sfera yang boleh dihimpit dan diratakan.",
    "name": "Elipsoid",
    "params": {
+    "alElev": {
+     "label": "Ketinggian"
+    },
+    "alLight": {
+     "label": "Arah"
+    },
+    "alZ": {
+     "label": "Kedudukan Z"
+    },
+    "alight": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
+    "ambient": {
+     "label": "Ambien"
+    },
     "flattenRatio": {
      "label": "Ratakan"
     },
+    "glossiness": {
+     "label": "Kekilatan"
+    },
     "light": {
      "label": "Sudut Cahaya"
+    },
+    "lightColor": {
+     "label": "Warna Cahaya"
+    },
+    "lightHeight": {
+     "label": "Ketinggian Cahaya"
+    },
+    "lighting": {
+     "label": "Pencahayaan",
+     "options": [
+      "Klasik",
+      "Lembut",
+      "Langsung"
+     ]
     },
     "perspective": {
      "label": "Perspektif"
@@ -2585,25 +2721,21 @@
     "squeezeRatio": {
      "label": "Himpit"
     },
-    "lighting": {
-     "label": "Pencahayaan",
+    "texAnchor": {
+     "label": "Penambat Tekstur",
      "options": [
-      "Klasik",
-      "Lembut",
-      "Langsung"
+      "Pusat",
+      "Penjuru"
      ]
     },
-    "ambient": {
-     "label": "Ambien"
+    "texAngle": {
+     "label": "Sudut Tekstur"
     },
-    "lightHeight": {
-     "label": "Ketinggian Cahaya"
+    "texCrop": {
+     "label": "Pangkas Tekstur"
     },
-    "lightColor": {
-     "label": "Warna Cahaya"
-    },
-    "glossiness": {
-     "label": "Kekilatan"
+    "texMirror": {
+     "label": "Cermin"
     },
     "texMode": {
      "label": "Tekstur",
@@ -2613,46 +2745,14 @@
       "Regang"
      ]
     },
+    "texOffset": {
+     "label": "Ofset Tekstur"
+    },
     "texRepeatX": {
      "label": "Ulang X"
     },
     "texRepeatY": {
      "label": "Ulang Y"
-    },
-    "texMirror": {
-     "label": "Cermin"
-    },
-    "texAngle": {
-     "label": "Sudut Tekstur"
-    },
-    "texOffset": {
-     "label": "Ofset Tekstur"
-    },
-    "texCrop": {
-     "label": "Pangkas Tekstur"
-    },
-    "texAnchor": {
-     "label": "Penambat Tekstur",
-     "options": [
-      "Pusat",
-      "Penjuru"
-     ]
-    },
-    "alight": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
-    },
-    "alZ": {
-     "label": "Kedudukan Z"
-    },
-    "alLight": {
-     "label": "Arah"
-    },
-    "alElev": {
-     "label": "Ketinggian"
     }
    }
   },
@@ -2796,8 +2896,8 @@
    "description": "Melembutkan tepi alfa lapisan, memudarkannya dari garis luar. Lebih banyak Lelaran menghasilkan pudaran yang lebih licin dan dalam. Gaya Klasik: Ke dalam memudar ke garis luar sedia ada; Kabur Alfa juga menyebarkan tepi lembut ke luarnya.",
    "name": "Lembutkan Tepi",
    "params": {
-    "strength": {
-     "label": "Kekuatan"
+    "iter": {
+     "label": "Lelaran"
     },
     "mode": {
      "label": "Tepi",
@@ -2806,8 +2906,8 @@
       "Kabur Alfa"
      ]
     },
-    "iter": {
-     "label": "Lelaran"
+    "strength": {
+     "label": "Kekuatan"
     },
     "style": {
      "label": "Gaya",
@@ -2937,6 +3037,12 @@
    "description": "Memusingkan lapisan seperti kad dalam 3D, dengan bahagian belakangnya lutsinar, gambar atau warna.",
    "name": "Balik Lapisan",
    "params": {
+    "alZ": {
+     "label": "Kedudukan Z"
+    },
+    "ambient": {
+     "label": "Ambien"
+    },
     "axis": {
      "label": "Paksi"
     },
@@ -2951,11 +3057,37 @@
     "backColor": {
      "label": "Warna Belakang"
     },
+    "depthTravel": {
+     "label": "Lencongan Kedalaman"
+    },
+    "glossiness": {
+     "label": "Kekilatan"
+    },
     "light": {
      "label": "Sudut Cahaya"
     },
+    "lightColor": {
+     "label": "Warna Cahaya"
+    },
+    "lightHeight": {
+     "label": "Ketinggian Cahaya"
+    },
+    "lighting": {
+     "label": "Pencahayaan",
+     "options": [
+      "Klasik",
+      "Lembut",
+      "Langsung"
+     ]
+    },
     "perspective": {
      "label": "Perspektif"
+    },
+    "pivot": {
+     "label": "Pangsi"
+    },
+    "pivotDepth": {
+     "label": "Kedalaman Pangsi"
     },
     "position": {
      "label": "Kedudukan"
@@ -2978,31 +3110,28 @@
     "shine": {
      "label": "Kilauan"
     },
-    "lighting": {
-     "label": "Pencahayaan",
+    "style": {
+     "label": "Gaya",
      "options": [
       "Klasik",
-      "Lembut",
-      "Langsung"
+      "Standard"
      ]
     },
-    "ambient": {
-     "label": "Ambien"
+    "texAnchor": {
+     "label": "Penambat Tekstur",
+     "options": [
+      "Pusat",
+      "Penjuru"
+     ]
     },
-    "lightHeight": {
-     "label": "Ketinggian Cahaya"
+    "texAngle": {
+     "label": "Sudut Tekstur"
     },
-    "lightColor": {
-     "label": "Warna Cahaya"
+    "texCrop": {
+     "label": "Pangkas Tekstur"
     },
-    "glossiness": {
-     "label": "Kekilatan"
-    },
-    "pivot": {
-     "label": "Pangsi"
-    },
-    "pivotDepth": {
-     "label": "Kedalaman Pangsi"
+    "texMirror": {
+     "label": "Cermin"
     },
     "texMode": {
      "label": "Tekstur",
@@ -3012,43 +3141,14 @@
       "Regang"
      ]
     },
+    "texOffset": {
+     "label": "Ofset Tekstur"
+    },
     "texRepeatX": {
      "label": "Ulang X"
     },
     "texRepeatY": {
      "label": "Ulang Y"
-    },
-    "texMirror": {
-     "label": "Cermin"
-    },
-    "texAngle": {
-     "label": "Sudut Tekstur"
-    },
-    "texOffset": {
-     "label": "Ofset Tekstur"
-    },
-    "texCrop": {
-     "label": "Pangkas Tekstur"
-    },
-    "texAnchor": {
-     "label": "Penambat Tekstur",
-     "options": [
-      "Pusat",
-      "Penjuru"
-     ]
-    },
-    "style": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
-    },
-    "alZ": {
-     "label": "Kedudukan Z"
-    },
-    "depthTravel": {
-     "label": "Lencongan Kedalaman"
     }
    }
   },
@@ -3100,6 +3200,13 @@
     "corner": {
      "label": "Ofset Sudut"
     },
+    "falloff": {
+     "label": "Susutan",
+     "options": [
+      "Jarak",
+      "Licin"
+     ]
+    },
     "opacity": {
      "label": "Kelegapan"
     },
@@ -3117,13 +3224,6 @@
     },
     "softness": {
      "label": "Kelembutan"
-    },
-    "falloff": {
-     "label": "Susutan",
-     "options": [
-      "Jarak",
-      "Licin"
-     ]
     },
     "style": {
      "label": "Gaya",
@@ -3205,6 +3305,13 @@
     "scale": {
      "label": "Skala"
     },
+    "screenSize": {
+     "label": "Saiz Mengikut",
+     "options": [
+      "Lapisan",
+      "Skrin"
+     ]
+    },
     "screenSpace": {
      "label": "Ruang Skrin"
     },
@@ -3213,13 +3320,6 @@
     },
     "strength": {
      "label": "Kekuatan"
-    },
-    "screenSize": {
-     "label": "Saiz Mengikut",
-     "options": [
-      "Lapisan",
-      "Skrin"
-     ]
     }
    }
   },
@@ -3290,6 +3390,13 @@
     "feather": {
      "label": "Kelembutan"
     },
+    "style": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
     "threshold1": {
      "label": "Julat 1"
     },
@@ -3298,13 +3405,6 @@
     },
     "threshold3": {
      "label": "Julat 3"
-    },
-    "style": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
     }
    }
   },
@@ -3498,15 +3598,15 @@
     "scaleBrightness": {
      "label": "Skala Kecerahan"
     },
+    "squeeze": {
+     "label": "Himpit"
+    },
     "style": {
      "label": "Gaya",
      "options": [
       "Kecerunan",
       "Spektrum"
      ]
-    },
-    "squeeze": {
-     "label": "Himpit"
     },
     "useStopAlpha": {
      "label": "Guna Alfa Henti"
@@ -3543,6 +3643,13 @@
     "color2": {
      "label": "Warna 2"
     },
+    "look": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
     "offset": {
      "label": "Anjakan"
     },
@@ -3566,13 +3673,6 @@
      "options": [
       "Kotak",
       "Bujur"
-     ]
-    },
-    "look": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
      ]
     }
    }
@@ -3604,17 +3704,14 @@
     "punch": {
      "label": "Tebuk Keluar"
     },
-    "stretch": {
-     "label": "Regang"
-    },
-    "width": {
-     "label": "Lebar"
+    "smoothing": {
+     "label": "Pelicinan"
     },
     "spacing": {
      "label": "Jarak"
     },
-    "smoothing": {
-     "label": "Pelicinan"
+    "stretch": {
+     "label": "Regang"
     },
     "style": {
      "label": "Gaya",
@@ -3622,6 +3719,9 @@
       "Klasik",
       "Standard"
      ]
+    },
+    "width": {
+     "label": "Lebar"
     }
    }
   },
@@ -3629,6 +3729,13 @@
    "description": "Menjana berbilang salinan lapisan secara dinamik, disusun dalam grid.",
    "name": "Ulangan Grid",
    "params": {
+    "alight": {
+     "label": "Susun Atur",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
     "copyDelay": {
      "label": "Lengahan Setiap Salinan"
     },
@@ -3701,13 +3808,6 @@
       "Klasik",
       "Standard"
      ]
-    },
-    "alight": {
-     "label": "Susun Atur",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
     }
    }
   },
@@ -3727,6 +3827,9 @@
     "grain": {
      "label": "Butiran"
     },
+    "legacy": {
+     "label": "Koordinat Lama"
+    },
     "scale": {
      "label": "Saiz kotoran"
     },
@@ -3735,6 +3838,60 @@
     },
     "strength": {
      "label": "Kekuatan"
+    },
+    "t1active": {
+     "label": "Tekstur"
+    },
+    "t1alpha": {
+     "label": "Kelegapan"
+    },
+    "t1angle": {
+     "label": "Sudut Tekstur"
+    },
+    "t1blendMode": {
+     "label": "Mod campuran"
+    },
+    "t1burn": {
+     "label": "Tepi terbakar"
+    },
+    "t1color": {
+     "label": "Warna Tekstur"
+    },
+    "t1grain": {
+     "label": "Butiran"
+    },
+    "t1region": {
+     "label": "Tepi"
+    },
+    "t1scale": {
+     "label": "Skala Tekstur"
+    },
+    "t2active": {
+     "label": "Tekstur"
+    },
+    "t2alpha": {
+     "label": "Kelegapan"
+    },
+    "t2angle": {
+     "label": "Sudut Tekstur"
+    },
+    "t2blendMode": {
+     "label": "Mod campuran"
+    },
+    "t2burn": {
+     "label": "Tepi terbakar"
+    },
+    "t2color": {
+     "label": "Warna Tekstur"
+    },
+    "t2grain": {
+     "label": "Butiran"
+    },
+    "t2region": {
+     "label": "Tepi"
+    },
+    "t2scale": {
+     "label": "Skala Tekstur"
     },
     "tint": {
      "label": "Ton"
@@ -3802,6 +3959,13 @@
     "color2": {
      "label": "Warna 2"
     },
+    "edgeStyle": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
     "phase": {
      "label": "Fasa"
     },
@@ -3814,13 +3978,6 @@
       "Klasik",
       "Standard"
      ]
-    },
-    "edgeStyle": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
     }
    }
   },
@@ -3828,14 +3985,50 @@
    "description": "Memotong lapisan menjadi bentuk hati yang gebu.",
    "name": "Hati",
    "params": {
+    "alElev": {
+     "label": "Ketinggian"
+    },
+    "alLight": {
+     "label": "Arah"
+    },
+    "alZ": {
+     "label": "Kedudukan Z"
+    },
+    "alight": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
+    "ambient": {
+     "label": "Ambien"
+    },
     "depth": {
      "label": "Kedalaman"
+    },
+    "glossiness": {
+     "label": "Kekilatan"
     },
     "heartSize": {
      "label": "Saiz"
     },
     "light": {
      "label": "Sudut Cahaya"
+    },
+    "lightColor": {
+     "label": "Warna Cahaya"
+    },
+    "lightHeight": {
+     "label": "Ketinggian Cahaya"
+    },
+    "lighting": {
+     "label": "Pencahayaan",
+     "options": [
+      "Klasik",
+      "Lembut",
+      "Langsung"
+     ]
     },
     "perspective": {
      "label": "Perspektif"
@@ -3864,25 +4057,28 @@
     "smoothing": {
      "label": "Pelicinan"
     },
-    "lighting": {
-     "label": "Pencahayaan",
+    "style": {
+     "label": "Gaya",
      "options": [
       "Klasik",
-      "Lembut",
-      "Langsung"
+      "Standard"
      ]
     },
-    "ambient": {
-     "label": "Ambien"
+    "texAnchor": {
+     "label": "Penambat Tekstur",
+     "options": [
+      "Pusat",
+      "Penjuru"
+     ]
     },
-    "lightHeight": {
-     "label": "Ketinggian Cahaya"
+    "texAngle": {
+     "label": "Sudut Tekstur"
     },
-    "lightColor": {
-     "label": "Warna Cahaya"
+    "texCrop": {
+     "label": "Pangkas Tekstur"
     },
-    "glossiness": {
-     "label": "Kekilatan"
+    "texMirror": {
+     "label": "Cermin"
     },
     "texMode": {
      "label": "Tekstur",
@@ -3892,53 +4088,14 @@
       "Regang"
      ]
     },
+    "texOffset": {
+     "label": "Ofset Tekstur"
+    },
     "texRepeatX": {
      "label": "Ulang X"
     },
     "texRepeatY": {
      "label": "Ulang Y"
-    },
-    "texMirror": {
-     "label": "Cermin"
-    },
-    "texAngle": {
-     "label": "Sudut Tekstur"
-    },
-    "texOffset": {
-     "label": "Ofset Tekstur"
-    },
-    "texCrop": {
-     "label": "Pangkas Tekstur"
-    },
-    "texAnchor": {
-     "label": "Penambat Tekstur",
-     "options": [
-      "Pusat",
-      "Penjuru"
-     ]
-    },
-    "style": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
-    },
-    "alight": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
-    },
-    "alZ": {
-     "label": "Kedudukan Z"
-    },
-    "alLight": {
-     "label": "Arah"
-    },
-    "alElev": {
-     "label": "Ketinggian"
     }
    }
   },
@@ -3949,8 +4106,18 @@
     "angle": {
      "label": "Sudut"
     },
+    "cellSize": {
+     "label": "Saiz Sel"
+    },
     "count": {
      "label": "Bilangan"
+    },
+    "edgeStyle": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
     },
     "offset": {
      "label": "Ofset"
@@ -3964,12 +4131,11 @@
     "seed": {
      "label": "Benih"
     },
-    "edgeStyle": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
+    "twirl": {
+     "label": "Pusaran"
+    },
+    "warpAngle": {
+     "label": "Sudut Pelengkungan"
     }
    }
   },
@@ -4004,12 +4170,25 @@
     "crop": {
      "label": "Pangkas"
     },
+    "edgeStyle": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
+    "feather": {
+     "label": "Lembut tepi"
+    },
     "fit": {
      "label": "Gambar",
      "options": [
       "Saiz Penuh",
       "Dalam Setiap Jubin"
      ]
+    },
+    "lineWidth": {
+     "label": "Lebar Garis"
     },
     "mask": {
      "label": "Topeng Ke Lapisan"
@@ -4028,19 +4207,6 @@
     },
     "stretch": {
      "label": "Regangan"
-    },
-    "lineWidth": {
-     "label": "Lebar Garis"
-    },
-    "feather": {
-     "label": "Lembut tepi"
-    },
-    "edgeStyle": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
     }
    }
   },
@@ -4048,6 +4214,14 @@
    "description": "Menutupi lapisan dengan kekisi heksagon yang diisi dengan satu hingga tiga warna, dengan tepi lembut dan jurang antaranya.",
    "name": "Susunan Heksagon",
    "params": {
+    "alight": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard",
+      "Gambar"
+     ]
+    },
     "angle": {
      "label": "Sudut"
     },
@@ -4102,14 +4276,6 @@
     },
     "stretch": {
      "label": "Regangan"
-    },
-    "alight": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard",
-      "Gambar"
-     ]
     }
    }
   },
@@ -4117,11 +4283,47 @@
    "description": "Meletakkan lapisan pada bahagian hadapan dan belakang prisma enam sisi.",
    "name": "Prisma Heksagon",
    "params": {
+    "alElev": {
+     "label": "Ketinggian"
+    },
+    "alLight": {
+     "label": "Arah"
+    },
+    "alZ": {
+     "label": "Kedudukan Z"
+    },
+    "alight": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
+    "ambient": {
+     "label": "Ambien"
+    },
     "depth": {
      "label": "Kedalaman"
     },
+    "glossiness": {
+     "label": "Kekilatan"
+    },
     "light": {
      "label": "Sudut Cahaya"
+    },
+    "lightColor": {
+     "label": "Warna Cahaya"
+    },
+    "lightHeight": {
+     "label": "Ketinggian Cahaya"
+    },
+    "lighting": {
+     "label": "Pencahayaan",
+     "options": [
+      "Klasik",
+      "Lembut",
+      "Langsung"
+     ]
     },
     "perspective": {
      "label": "Perspektif"
@@ -4153,25 +4355,21 @@
     "smoothing": {
      "label": "Pelicinan"
     },
-    "lighting": {
-     "label": "Pencahayaan",
+    "texAnchor": {
+     "label": "Penambat Tekstur",
      "options": [
-      "Klasik",
-      "Lembut",
-      "Langsung"
+      "Pusat",
+      "Penjuru"
      ]
     },
-    "ambient": {
-     "label": "Ambien"
+    "texAngle": {
+     "label": "Sudut Tekstur"
     },
-    "lightHeight": {
-     "label": "Ketinggian Cahaya"
+    "texCrop": {
+     "label": "Pangkas Tekstur"
     },
-    "lightColor": {
-     "label": "Warna Cahaya"
-    },
-    "glossiness": {
-     "label": "Kekilatan"
+    "texMirror": {
+     "label": "Cermin"
     },
     "texMode": {
      "label": "Tekstur",
@@ -4181,46 +4379,14 @@
       "Regang"
      ]
     },
+    "texOffset": {
+     "label": "Ofset Tekstur"
+    },
     "texRepeatX": {
      "label": "Ulang X"
     },
     "texRepeatY": {
      "label": "Ulang Y"
-    },
-    "texMirror": {
-     "label": "Cermin"
-    },
-    "texAngle": {
-     "label": "Sudut Tekstur"
-    },
-    "texOffset": {
-     "label": "Ofset Tekstur"
-    },
-    "texCrop": {
-     "label": "Pangkas Tekstur"
-    },
-    "texAnchor": {
-     "label": "Penambat Tekstur",
-     "options": [
-      "Pusat",
-      "Penjuru"
-     ]
-    },
-    "alight": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
-    },
-    "alZ": {
-     "label": "Kedudukan Z"
-    },
-    "alLight": {
-     "label": "Arah"
-    },
-    "alElev": {
-     "label": "Ketinggian"
     }
    }
   },
@@ -4250,8 +4416,30 @@
    "description": "Kotak dengan bahagian atas dan bawah terbuka: lapisan menutupi bahagian luar dan bahagian dalam mengambil warna dalaman.",
    "name": "Kotak Berongga",
    "params": {
+    "alElev": {
+     "label": "Ketinggian"
+    },
+    "alLight": {
+     "label": "Arah"
+    },
+    "alZ": {
+     "label": "Kedudukan Z"
+    },
+    "alight": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
+    "ambient": {
+     "label": "Ambien"
+    },
     "depth": {
      "label": "Kedalaman"
+    },
+    "glossiness": {
+     "label": "Kekilatan"
     },
     "height": {
      "label": "Tinggi"
@@ -4261,6 +4449,20 @@
     },
     "light": {
      "label": "Sudut Cahaya"
+    },
+    "lightColor": {
+     "label": "Warna Cahaya"
+    },
+    "lightHeight": {
+     "label": "Ketinggian Cahaya"
+    },
+    "lighting": {
+     "label": "Pencahayaan",
+     "options": [
+      "Klasik",
+      "Lembut",
+      "Langsung"
+     ]
     },
     "perspective": {
      "label": "Perspektif"
@@ -4289,31 +4491,28 @@
     "smoothing": {
      "label": "Pelicinan"
     },
-    "thickness": {
-     "label": "Ketebalan"
-    },
-    "width": {
-     "label": "Lebar"
-    },
-    "lighting": {
-     "label": "Pencahayaan",
+    "style": {
+     "label": "Gaya",
      "options": [
       "Klasik",
-      "Lembut",
-      "Langsung"
+      "Standard"
      ]
     },
-    "ambient": {
-     "label": "Ambien"
+    "texAnchor": {
+     "label": "Penambat Tekstur",
+     "options": [
+      "Pusat",
+      "Penjuru"
+     ]
     },
-    "lightHeight": {
-     "label": "Ketinggian Cahaya"
+    "texAngle": {
+     "label": "Sudut Tekstur"
     },
-    "lightColor": {
-     "label": "Warna Cahaya"
+    "texCrop": {
+     "label": "Pangkas Tekstur"
     },
-    "glossiness": {
-     "label": "Kekilatan"
+    "texMirror": {
+     "label": "Cermin"
     },
     "texMode": {
      "label": "Tekstur",
@@ -4323,53 +4522,20 @@
       "Regang"
      ]
     },
+    "texOffset": {
+     "label": "Ofset Tekstur"
+    },
     "texRepeatX": {
      "label": "Ulang X"
     },
     "texRepeatY": {
      "label": "Ulang Y"
     },
-    "texMirror": {
-     "label": "Cermin"
+    "thickness": {
+     "label": "Ketebalan"
     },
-    "texAngle": {
-     "label": "Sudut Tekstur"
-    },
-    "texOffset": {
-     "label": "Ofset Tekstur"
-    },
-    "texCrop": {
-     "label": "Pangkas Tekstur"
-    },
-    "texAnchor": {
-     "label": "Penambat Tekstur",
-     "options": [
-      "Pusat",
-      "Penjuru"
-     ]
-    },
-    "style": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
-    },
-    "alight": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
-    },
-    "alZ": {
-     "label": "Kedudukan Z"
-    },
-    "alLight": {
-     "label": "Arah"
-    },
-    "alElev": {
-     "label": "Ketinggian"
+    "width": {
+     "label": "Lebar"
     }
    }
   },
@@ -4536,20 +4702,20 @@
    "description": "Mencembungkan lapisan atau mencubitnya ke dalam di dalam bulatan Jejari di sekeliling Pusat, sementara tepi lapisan kekal di tempatnya. Kelembutan menentukan sejauh mana dari tepi lapisan mula bergerak; Gaussian mengekalkan bahagian tengah dibesarkan sekata dengan susutan yang lebih pendek.",
    "name": "Cubit/Cembung Dalam",
    "params": {
-    "strength": {
-     "label": "Kekuatan"
-    },
     "center": {
      "label": "Pusat"
-    },
-    "radius": {
-     "label": "Jejari"
     },
     "feather": {
      "label": "Kelembutan"
     },
     "gaussian": {
      "label": "Gaussian"
+    },
+    "radius": {
+     "label": "Jejari"
+    },
+    "strength": {
+     "label": "Kekuatan"
     },
     "style": {
      "label": "Gaya",
@@ -4564,15 +4730,6 @@
    "description": "Menambah cahaya di sepanjang tepi dalam bahagian legap lapisan.",
    "name": "Cahaya Dalam",
    "params": {
-    "blur": {
-     "label": "Saiz"
-    },
-    "color": {
-     "label": "Warna"
-    },
-    "intensity": {
-     "label": "Keamatan"
-    },
     "blend": {
      "label": "Campuran",
      "options": [
@@ -4580,8 +4737,11 @@
       "Normal"
      ]
     },
-    "opacity": {
-     "label": "Kelegapan"
+    "blur": {
+     "label": "Saiz"
+    },
+    "color": {
+     "label": "Warna"
     },
     "corners": {
      "label": "Penjuru",
@@ -4589,6 +4749,12 @@
       "Bulat",
       "Bersegi"
      ]
+    },
+    "intensity": {
+     "label": "Keamatan"
+    },
+    "opacity": {
+     "label": "Kelegapan"
     },
     "style": {
      "label": "Gaya",
@@ -4606,17 +4772,17 @@
     "amount": {
      "label": "Jumlah"
     },
+    "blue": {
+     "label": "Biru"
+    },
+    "green": {
+     "label": "Hijau"
+    },
     "invert_alpha": {
      "label": "Songsang Alfa"
     },
     "red": {
      "label": "Merah"
-    },
-    "green": {
-     "label": "Hijau"
-    },
-    "blue": {
-     "label": "Biru"
     }
    }
   },
@@ -4678,18 +4844,18 @@
       "Lawan Jam"
      ]
     },
-    "mirror": {
-     "label": "Cermin"
-    },
-    "segments": {
-     "label": "Segmen"
-    },
     "edgeStyle": {
      "label": "Gaya",
      "options": [
       "Klasik",
       "Standard"
      ]
+    },
+    "mirror": {
+     "label": "Cermin"
+    },
+    "segments": {
+     "label": "Segmen"
     }
    }
   },
@@ -4713,15 +4879,15 @@
     "radius": {
      "label": "Jejari"
     },
-    "sweep": {
-     "label": "Sudut"
-    },
     "style": {
      "label": "Gaya",
      "options": [
       "Klasik",
       "Standard"
      ]
+    },
+    "sweep": {
+     "label": "Sudut"
     }
    }
   },
@@ -4752,6 +4918,9 @@
     "color": {
      "label": "Warna"
     },
+    "importProfile": {
+     "label": "Profil Import"
+    },
     "points": {
      "label": "Bucu"
     },
@@ -4767,9 +4936,6 @@
       "Klasik",
       "Standard"
      ]
-    },
-    "importProfile": {
-     "label": "Profil Import"
     }
    }
   },
@@ -4810,17 +4976,14 @@
     "intensity": {
      "label": "Keamatan"
     },
+    "mask": {
+     "label": "Topeng Ke Lapisan"
+    },
     "opacity": {
      "label": "Kelegapan"
     },
-    "threshold": {
-     "label": "Ambang"
-    },
     "soften": {
      "label": "Lembutkan"
-    },
-    "mask": {
-     "label": "Topeng Ke Lapisan"
     },
     "style": {
      "label": "Gaya",
@@ -4828,6 +4991,9 @@
       "Klasik",
       "Standard"
      ]
+    },
+    "threshold": {
+     "label": "Ambang"
     }
    }
   },
@@ -4861,10 +5027,41 @@
     }
    }
   },
+  "lightsweep": {
+   "description": "Sweeps a soft band of light across the layer.",
+   "name": "Light Sweep",
+   "params": {
+    "angle": {
+     "label": "Angle"
+    },
+    "intensity": {
+     "label": "Intensity"
+    },
+    "position": {
+     "label": "Position"
+    },
+    "softness": {
+     "label": "Softness"
+    },
+    "speed": {
+     "label": "Speed"
+    },
+    "width": {
+     "label": "Width"
+    }
+   }
+  },
   "linearrepeat": {
    "description": "Menjana berbilang salinan lapisan secara dinamik, disusun sepanjang satu garis.",
    "name": "Ulangan Linear",
    "params": {
+    "alight": {
+     "label": "Susun Atur",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
     "copyDelay": {
      "label": "Lengahan Setiap Salinan"
     },
@@ -4934,13 +5131,6 @@
       "Klasik",
       "Standard"
      ]
-    },
-    "alight": {
-     "label": "Susun Atur",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
     }
    }
   },
@@ -4957,6 +5147,13 @@
     "bias": {
      "label": "Bias"
     },
+    "copies": {
+     "label": "Salinan",
+     "options": [
+      "Berjarak",
+      "Setiap Piksel"
+     ]
+    },
     "mode": {
      "label": "Campuran",
      "options": [
@@ -4968,13 +5165,6 @@
     },
     "reach": {
      "label": "Panjang"
-    },
-    "copies": {
-     "label": "Salinan",
-     "options": [
-      "Berjarak",
-      "Setiap Piksel"
-     ]
     }
    }
   },
@@ -5024,17 +5214,17 @@
     "fade": {
      "label": "Pudar"
     },
-    "reach": {
-     "label": "Panjang"
-    },
-    "solidity": {
-     "label": "Kepadatan"
-    },
     "fill": {
      "label": "Isi"
     },
+    "reach": {
+     "label": "Panjang"
+    },
     "samples": {
      "label": "Sampel"
+    },
+    "solidity": {
+     "label": "Kepadatan"
     }
    }
   },
@@ -5042,17 +5232,14 @@
    "description": "Buang bahagian gelap lapisan (atau bahagian terang).",
    "name": "Kunci Luma",
    "params": {
+    "high": {
+     "label": "Ambang Atas"
+    },
     "invert": {
      "label": "Songsang"
     },
     "softness": {
      "label": "Kelembutan"
-    },
-    "threshold": {
-     "label": "Ambang"
-    },
-    "high": {
-     "label": "Ambang Atas"
     },
     "style": {
      "label": "Gaya",
@@ -5060,6 +5247,9 @@
       "Klasik",
       "Standard"
      ]
+    },
+    "threshold": {
+     "label": "Ambang"
     },
     "weighting": {
      "label": "Mod",
@@ -5078,6 +5268,13 @@
     "color": {
      "label": "Warna"
     },
+    "compositing": {
+     "label": "Pengkompositan",
+     "options": [
+      "Cap",
+      "Tona"
+     ]
+    },
     "gamma": {
      "label": "Gamma"
     },
@@ -5089,13 +5286,6 @@
     },
     "low": {
      "label": "Titik hitam"
-    },
-    "compositing": {
-     "label": "Pengkompositan",
-     "options": [
-      "Cap",
-      "Tona"
-     ]
     }
    }
   },
@@ -5143,15 +5333,15 @@
     "invert": {
      "label": "Songsang"
     },
-    "softness": {
-     "label": "Kelembutan"
-    },
     "method": {
      "label": "Kaedah",
      "options": [
       "Ambang",
       "Hakisan"
      ]
+    },
+    "softness": {
+     "label": "Kelembutan"
     }
    }
   },
@@ -5165,25 +5355,25 @@
     "angle": {
      "label": "Sudut"
     },
-    "center": {
-     "label": "Pusat"
-    },
-    "style": {
-     "label": "Gaya",
-     "options": [
-      "Lipat",
-      "Kilas"
-     ]
-    },
-    "offset": {
-     "label": "Anjakan"
-    },
     "blend": {
      "label": "Campuran",
      "options": [
       "Normal",
       "Darab",
       "Skrin"
+     ]
+    },
+    "center": {
+     "label": "Pusat"
+    },
+    "offset": {
+     "label": "Anjakan"
+    },
+    "style": {
+     "label": "Gaya",
+     "options": [
+      "Lipat",
+      "Kilas"
      ]
     }
    }
@@ -5198,6 +5388,9 @@
       "Sel",
       "Penjuru"
      ]
+    },
+    "cellSize": {
+     "label": "Saiz"
     },
     "count": {
      "label": "Bilangan"
@@ -5298,12 +5491,69 @@
     }
    }
   },
+  "objecttrack": {
+   "aliases": [
+    "Gerakan Objek"
+   ],
+   "description": "Gerakan objek untuk lapisan video: video bergerak dan mengezum supaya objek yang dipilih kekal di tempat yang sama dalam bingkai. Ia berfungsi pada orang, haiwan, kereta, logo dan watak kartun atau anime. Ketik Pilih Objek, kemudian seret kotak di sekeliling objek pada pratonton. Objek dijejak sekali sepanjang klip dan hasilnya disimpan, jadi pratonton dan eksport terus menggunakannya. Zum menetapkan saiz objek yang dikekalkan (100% ialah saiznya semasa dipilih), Kedudukan ialah tempatnya kekal dalam bingkai, dan Pelicinan menjadikan gerakan lebih stabil.",
+   "name": "Penjejakan Objek",
+   "params": {
+    "position": {
+     "label": "Kedudukan"
+    },
+    "smoothing": {
+     "label": "Pelicinan"
+    },
+    "zoom": {
+     "label": "Zum"
+    }
+   }
+  },
   "octahedron": {
    "description": "Meletakkan lapisan pada lapan permukaan oktahedron.",
    "name": "Oktahedron",
    "params": {
+    "alElev": {
+     "label": "Ketinggian"
+    },
+    "alHeight": {
+     "label": "Tinggi"
+    },
+    "alLight": {
+     "label": "Arah"
+    },
+    "alZ": {
+     "label": "Kedudukan Z"
+    },
+    "alight": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
+    "ambient": {
+     "label": "Ambien"
+    },
+    "glossiness": {
+     "label": "Kekilatan"
+    },
     "light": {
      "label": "Sudut Cahaya"
+    },
+    "lightColor": {
+     "label": "Warna Cahaya"
+    },
+    "lightHeight": {
+     "label": "Ketinggian Cahaya"
+    },
+    "lighting": {
+     "label": "Pencahayaan",
+     "options": [
+      "Klasik",
+      "Lembut",
+      "Langsung"
+     ]
     },
     "perspective": {
      "label": "Perspektif"
@@ -5332,25 +5582,21 @@
     "shine": {
      "label": "Kilauan"
     },
-    "lighting": {
-     "label": "Pencahayaan",
+    "texAnchor": {
+     "label": "Penambat Tekstur",
      "options": [
-      "Klasik",
-      "Lembut",
-      "Langsung"
+      "Pusat",
+      "Penjuru"
      ]
     },
-    "ambient": {
-     "label": "Ambien"
+    "texAngle": {
+     "label": "Sudut Tekstur"
     },
-    "lightHeight": {
-     "label": "Ketinggian Cahaya"
+    "texCrop": {
+     "label": "Pangkas Tekstur"
     },
-    "lightColor": {
-     "label": "Warna Cahaya"
-    },
-    "glossiness": {
-     "label": "Kekilatan"
+    "texMirror": {
+     "label": "Cermin"
     },
     "texMode": {
      "label": "Tekstur",
@@ -5360,49 +5606,14 @@
       "Regang"
      ]
     },
+    "texOffset": {
+     "label": "Ofset Tekstur"
+    },
     "texRepeatX": {
      "label": "Ulang X"
     },
     "texRepeatY": {
      "label": "Ulang Y"
-    },
-    "texMirror": {
-     "label": "Cermin"
-    },
-    "texAngle": {
-     "label": "Sudut Tekstur"
-    },
-    "texOffset": {
-     "label": "Ofset Tekstur"
-    },
-    "texCrop": {
-     "label": "Pangkas Tekstur"
-    },
-    "texAnchor": {
-     "label": "Penambat Tekstur",
-     "options": [
-      "Pusat",
-      "Penjuru"
-     ]
-    },
-    "alight": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
-    },
-    "alZ": {
-     "label": "Kedudukan Z"
-    },
-    "alLight": {
-     "label": "Arah"
-    },
-    "alElev": {
-     "label": "Ketinggian"
-    },
-    "alHeight": {
-     "label": "Tinggi"
     }
    }
   },
@@ -5410,14 +5621,14 @@
    "description": "Menganjak gambar lapisan dan membalutnya semula pada tepi kotak lapisan.",
    "name": "Ofset",
    "params": {
-    "seamFeather": {
-     "label": "Kelembutan"
-    },
     "mask": {
      "label": "Topeng Ke Lapisan"
     },
     "offset": {
      "label": "Ofset"
+    },
+    "seamFeather": {
+     "label": "Kelembutan"
     },
     "style": {
      "label": "Gaya",
@@ -5511,11 +5722,11 @@
     "amount": {
      "label": "Jumlah"
     },
-    "blend": {
-     "label": "Campuran"
-    },
     "bevel": {
      "label": "Serong"
+    },
+    "blend": {
+     "label": "Campuran"
     },
     "color": {
      "label": "Warna"
@@ -5613,11 +5824,14 @@
    "description": "Melukis garis luar padat di sekeliling bahagian luar bentuk lapisan: Warna menetapkan warnanya dan Lebar ketebalannya dalam piksel.",
    "name": "Garis luar",
    "params": {
+    "color": {
+     "label": "Warna"
+    },
     "radius": {
      "label": "Lebar"
     },
-    "color": {
-     "label": "Warna"
+    "rawRadius": {
+     "label": "Jejari Mentah"
     },
     "style": {
      "label": "Gaya",
@@ -5645,33 +5859,16 @@
     "follow": {
      "label": "Ikut Bentuk"
     },
+    "frontShadow": {
+     "label": "Bayang Hadapan"
+    },
     "progress": {
      "label": "Kemajuan"
     },
     "radius": {
      "label": "Jejari"
     },
-    "shadow": {
-     "label": "Bayang"
-    },
-    "shine": {
-     "label": "Kilauan"
-    },
-    "style": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
-    },
     "roll": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
-    },
-    "space": {
      "label": "Gaya",
      "options": [
       "Klasik",
@@ -5681,8 +5878,25 @@
     "rollAlpha": {
      "label": "Alfa"
     },
-    "frontShadow": {
-     "label": "Bayang Hadapan"
+    "shadow": {
+     "label": "Bayang"
+    },
+    "shine": {
+     "label": "Kilauan"
+    },
+    "space": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
+    "style": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
     }
    }
   },
@@ -6014,6 +6228,16 @@
     "blockSize": {
      "label": "Saiz"
     },
+    "centerCell": {
+     "label": "Sel Tengah"
+    },
+    "edgeStyle": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
     "edges": {
      "label": "Tepi",
      "options": [
@@ -6024,17 +6248,14 @@
     "offset": {
      "label": "Ofset"
     },
+    "saturation": {
+     "label": "Ketepuan"
+    },
     "screenSpace": {
      "label": "Ruang Skrin"
     },
     "stretch": {
      "label": "Regangan"
-    },
-    "threshold": {
-     "label": "Ambang"
-    },
-    "vignette": {
-     "label": "Vignet"
     },
     "style": {
      "label": "Gaya",
@@ -6043,18 +6264,11 @@
       "Standard"
      ]
     },
-    "edgeStyle": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
+    "threshold": {
+     "label": "Ambang"
     },
-    "saturation": {
-     "label": "Ketepuan"
-    },
-    "centerCell": {
-     "label": "Sel Tengah"
+    "vignette": {
+     "label": "Vignet"
     }
    }
   },
@@ -6150,6 +6364,9 @@
     "amount": {
      "label": "Interpolasi"
     },
+    "angle": {
+     "label": "Sudut"
+    },
     "direction": {
      "label": "Jenis",
      "options": [
@@ -6164,8 +6381,17 @@
       "Bawah di Tengah"
      ]
     },
+    "mirror": {
+     "label": "Cermin"
+    },
     "radius": {
      "label": "Jejari"
+    },
+    "repeat": {
+     "label": "Ulang"
+    },
+    "scale": {
+     "label": "Skala"
     },
     "style": {
      "label": "Gaya",
@@ -6173,18 +6399,6 @@
       "Klasik",
       "Standard"
      ]
-    },
-    "angle": {
-     "label": "Sudut"
-    },
-    "scale": {
-     "label": "Skala"
-    },
-    "repeat": {
-     "label": "Ulang"
-    },
-    "mirror": {
-     "label": "Cermin"
     }
    }
   },
@@ -6195,28 +6409,8 @@
     "angle": {
      "label": "Sudut"
     },
-    "phi": {
-     "label": "φ",
-     "options": [
-      "Lum",
-      "R",
-      "G",
-      "B",
-      "Alfa"
-     ]
-    },
     "center": {
      "label": "Pusat"
-    },
-    "rho": {
-     "label": "ρ",
-     "options": [
-      "Lum",
-      "R",
-      "G",
-      "B",
-      "Alfa"
-     ]
     },
     "edges": {
      "label": "Tepi",
@@ -6233,8 +6427,28 @@
     "invert": {
      "label": "Songsang"
     },
+    "phi": {
+     "label": "φ",
+     "options": [
+      "Lum",
+      "R",
+      "G",
+      "B",
+      "Alfa"
+     ]
+    },
     "reach": {
      "label": "Sisip/Keluar"
+    },
+    "rho": {
+     "label": "ρ",
+     "options": [
+      "Lum",
+      "R",
+      "G",
+      "B",
+      "Alfa"
+     ]
     }
    }
   },
@@ -6295,19 +6509,19 @@
     "shrink": {
      "label": "Kecilkan"
     },
-    "wave": {
-     "label": "Gelombang",
-     "options": [
-      "Sinus",
-      "Segi tiga"
-     ]
-    },
     "style": {
      "label": "Gaya",
      "options": [
       "Klasik",
       "Standard",
       "Standard"
+     ]
+    },
+    "wave": {
+     "label": "Gelombang",
+     "options": [
+      "Sinus",
+      "Segi tiga"
      ]
     }
    }
@@ -6360,14 +6574,50 @@
    "description": "Meletakkan lapisan pada muka piramid segi empat sama.",
    "name": "Piramid",
    "params": {
+    "alElev": {
+     "label": "Ketinggian"
+    },
+    "alLight": {
+     "label": "Arah"
+    },
+    "alZ": {
+     "label": "Kedudukan Z"
+    },
+    "alight": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
+    "ambient": {
+     "label": "Ambien"
+    },
     "base": {
      "label": "Tapak"
+    },
+    "glossiness": {
+     "label": "Kekilatan"
     },
     "height": {
      "label": "Tinggi"
     },
     "light": {
      "label": "Sudut Cahaya"
+    },
+    "lightColor": {
+     "label": "Warna Cahaya"
+    },
+    "lightHeight": {
+     "label": "Ketinggian Cahaya"
+    },
+    "lighting": {
+     "label": "Pencahayaan",
+     "options": [
+      "Klasik",
+      "Lembut",
+      "Langsung"
+     ]
     },
     "perspective": {
      "label": "Perspektif"
@@ -6393,25 +6643,21 @@
     "shine": {
      "label": "Kilauan"
     },
-    "lighting": {
-     "label": "Pencahayaan",
+    "texAnchor": {
+     "label": "Penambat Tekstur",
      "options": [
-      "Klasik",
-      "Lembut",
-      "Langsung"
+      "Pusat",
+      "Penjuru"
      ]
     },
-    "ambient": {
-     "label": "Ambien"
+    "texAngle": {
+     "label": "Sudut Tekstur"
     },
-    "lightHeight": {
-     "label": "Ketinggian Cahaya"
+    "texCrop": {
+     "label": "Pangkas Tekstur"
     },
-    "lightColor": {
-     "label": "Warna Cahaya"
-    },
-    "glossiness": {
-     "label": "Kekilatan"
+    "texMirror": {
+     "label": "Cermin"
     },
     "texMode": {
      "label": "Tekstur",
@@ -6421,46 +6667,14 @@
       "Regang"
      ]
     },
+    "texOffset": {
+     "label": "Ofset Tekstur"
+    },
     "texRepeatX": {
      "label": "Ulang X"
     },
     "texRepeatY": {
      "label": "Ulang Y"
-    },
-    "texMirror": {
-     "label": "Cermin"
-    },
-    "texAngle": {
-     "label": "Sudut Tekstur"
-    },
-    "texOffset": {
-     "label": "Ofset Tekstur"
-    },
-    "texCrop": {
-     "label": "Pangkas Tekstur"
-    },
-    "texAnchor": {
-     "label": "Penambat Tekstur",
-     "options": [
-      "Pusat",
-      "Penjuru"
-     ]
-    },
-    "alight": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
-    },
-    "alZ": {
-     "label": "Kedudukan Z"
-    },
-    "alLight": {
-     "label": "Arah"
-    },
-    "alElev": {
-     "label": "Ketinggian"
     }
    }
   },
@@ -6474,15 +6688,15 @@
     "center": {
      "label": "Pusat"
     },
-    "zoom": {
-     "label": "Kekuatan"
-    },
     "style": {
      "label": "Gaya",
      "options": [
       "Klasik",
       "Standard"
      ]
+    },
+    "zoom": {
+     "label": "Kekuatan"
     }
    }
   },
@@ -6490,6 +6704,13 @@
    "description": "Mengecat sinar pejal memancar dari satu titik pada bahagian legap lapisan.",
    "name": "Sinar Jejari",
    "params": {
+    "alight": {
+     "label": "Susun Atur",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
     "alpha": {
      "label": "Alfa"
     },
@@ -6507,13 +6728,6 @@
     },
     "width": {
      "label": "Lebar"
-    },
-    "alight": {
-     "label": "Susun Atur",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
     }
    }
   },
@@ -6521,6 +6735,13 @@
    "description": "Menjana berbilang salinan lapisan secara dinamik, disusun dalam corak bulatan.",
    "name": "Ulang Jejari",
    "params": {
+    "alight": {
+     "label": "Susun Atur",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
     "angle": {
      "label": "Sudut"
     },
@@ -6602,13 +6823,6 @@
     },
     "sweep": {
      "label": "Sapuan"
-    },
-    "alight": {
-     "label": "Susun Atur",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
     }
    }
   },
@@ -6625,14 +6839,14 @@
     "fade": {
      "label": "Pudar"
     },
+    "fill": {
+     "label": "Isi"
+    },
     "light": {
      "label": "Cahaya"
     },
     "reach": {
      "label": "Saiz"
-    },
-    "fill": {
-     "label": "Isi"
     },
     "style": {
      "label": "Gaya",
@@ -6670,15 +6884,15 @@
     "start": {
      "label": "Sudut Mula"
     },
+    "symmetricFeather": {
+     "label": "Pelembutan Simetri"
+    },
     "wedges": {
      "label": "Baji",
      "options": [
       "Penuh",
       "Tepat"
      ]
-    },
-    "symmetricFeather": {
-     "label": "Pelembutan Simetri"
     }
    }
   },
@@ -6738,14 +6952,43 @@
    "description": "Menolak gambar lapisan keluar menjadi blok padu; sisinya mengambil warna dalaman.",
    "name": "Ekstrud raster",
    "params": {
+    "alElev": {
+     "label": "Ketinggian"
+    },
+    "alLight": {
+     "label": "Arah"
+    },
+    "alZ": {
+     "label": "Kedudukan Z"
+    },
+    "ambient": {
+     "label": "Ambien"
+    },
     "depth": {
      "label": "Kedalaman"
+    },
+    "glossiness": {
+     "label": "Kekilatan"
     },
     "interior": {
      "label": "Warna Dalaman"
     },
     "light": {
      "label": "Sudut Cahaya"
+    },
+    "lightColor": {
+     "label": "Warna Cahaya"
+    },
+    "lightHeight": {
+     "label": "Ketinggian Cahaya"
+    },
+    "lighting": {
+     "label": "Pencahayaan",
+     "options": [
+      "Klasik",
+      "Lembut",
+      "Langsung"
+     ]
     },
     "perspective": {
      "label": "Perspektif"
@@ -6771,38 +7014,12 @@
     "shine": {
      "label": "Kilauan"
     },
-    "lighting": {
-     "label": "Pencahayaan",
-     "options": [
-      "Klasik",
-      "Lembut",
-      "Langsung"
-     ]
-    },
-    "ambient": {
-     "label": "Ambien"
-    },
-    "lightHeight": {
-     "label": "Ketinggian Cahaya"
-    },
-    "lightColor": {
-     "label": "Warna Cahaya"
-    },
-    "glossiness": {
-     "label": "Kekilatan"
-    },
     "style": {
      "label": "Gaya",
      "options": [
       "Klasik",
       "Standard"
      ]
-    },
-    "alLight": {
-     "label": "Arah"
-    },
-    "alElev": {
-     "label": "Ketinggian"
     }
    },
    "shortcuts": {
@@ -6866,6 +7083,13 @@
     "intensity": {
      "label": "Keamatan"
     },
+    "look": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
     "reach": {
      "label": "Panjang"
     },
@@ -6881,13 +7105,6 @@
     },
     "thresholdAdd": {
      "label": "Tambah ambang"
-    },
-    "look": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
     }
    }
   },
@@ -6935,15 +7152,15 @@
     "scale": {
      "label": "Skala"
     },
-    "time": {
-     "label": "Masa"
-    },
     "style": {
      "label": "Gaya",
      "options": [
       "Klasik",
       "Standard"
      ]
+    },
+    "time": {
+     "label": "Masa"
     }
    }
   },
@@ -7042,11 +7259,18 @@
     "choke": {
      "label": "Cekikan"
     },
-    "softness": {
-     "label": "Kelembutan"
-    },
     "lockLuminance": {
      "label": "Kunci luminans"
+    },
+    "match": {
+     "label": "Padanan",
+     "options": [
+      "RGB",
+      "Kroma"
+     ]
+    },
+    "softness": {
+     "label": "Kelembutan"
     },
     "source": {
      "label": "Ganti warna"
@@ -7056,13 +7280,6 @@
     },
     "tolerance": {
      "label": "Ambang"
-    },
-    "match": {
-     "label": "Padanan",
-     "options": [
-      "RGB",
-      "Kroma"
-     ]
     }
    }
   },
@@ -7153,20 +7370,14 @@
    "description": "Melukis reben berpilin yang lebarnya berubah merentasi bahagian legap lapisan; animasikan Fasa supaya ia mengalir, atau tebuk keluar daripada lapisan.",
    "name": "Reben",
    "params": {
-    "tilt": {
-     "label": "Sudut"
+    "amplitude": {
+     "label": "Magnitud"
     },
     "color": {
      "label": "Warna"
     },
-    "waves": {
-     "label": "Frekuensi"
-    },
-    "amplitude": {
-     "label": "Magnitud"
-    },
-    "shift": {
-     "label": "Ofset"
+    "legacy": {
+     "label": "Koordinat Lama"
     },
     "phase": {
      "label": "Fasa"
@@ -7174,8 +7385,14 @@
     "punch": {
      "label": "Tebuk Keluar"
     },
+    "shift": {
+     "label": "Ofset"
+    },
     "soften": {
      "label": "Pelicinan"
+    },
+    "tilt": {
+     "label": "Sudut"
     },
     "tint": {
      "label": "Tona"
@@ -7183,7 +7400,91 @@
     "tintAmount": {
      "label": "Warna Tona"
     },
+    "waves": {
+     "label": "Frekuensi"
+    },
     "width": {
+     "label": "Lebar"
+    }
+   }
+  },
+  "ring": {
+   "description": "Membalut lapisan pada cincin bersisi rata, seperti paip pendek, dengan cahaya dan kedalaman.",
+   "name": "Cincin",
+   "params": {
+    "alZ": {
+     "label": "Kedudukan Z"
+    },
+    "ambient": {
+     "label": "Ambien"
+    },
+    "height": {
+     "label": "Panjang"
+    },
+    "intensity": {
+     "label": "Keamatan cahaya"
+    },
+    "lightColor": {
+     "label": "Warna"
+    },
+    "lightDepth": {
+     "label": "Ketinggian"
+    },
+    "lightDir": {
+     "label": "Arah"
+    },
+    "orientA": {
+     "label": "Orientasi α"
+    },
+    "orientB": {
+     "label": "Orientasi β"
+    },
+    "orientG": {
+     "label": "Orientasi γ"
+    },
+    "position": {
+     "label": "Kedudukan"
+    },
+    "radius": {
+     "label": "Jejari"
+    },
+    "rotX": {
+     "label": "Putaran X"
+    },
+    "rotY": {
+     "label": "Putaran Y"
+    },
+    "rotZ": {
+     "label": "Putaran Z"
+    },
+    "scale": {
+     "label": "Skala"
+    },
+    "shine": {
+     "label": "Kilauan"
+    },
+    "smoothing": {
+     "label": "Pelicinan"
+    },
+    "spec": {
+     "label": "Spekulariti"
+    },
+    "texAngle": {
+     "label": "Sudut Tekstur"
+    },
+    "texCrop": {
+     "label": "Pangkas"
+    },
+    "texMirror": {
+     "label": "Cermin"
+    },
+    "texRepeatX": {
+     "label": "Ulang X"
+    },
+    "texRepeatY": {
+     "label": "Ulang Y"
+    },
+    "thickness": {
      "label": "Lebar"
     }
    }
@@ -7213,20 +7514,23 @@
     "blur": {
      "label": "Sempadan"
     },
+    "detail": {
+     "label": "Butiran"
+    },
     "evolution": {
      "label": "Evolusi"
+    },
+    "inside": {
+     "label": "Kekalkan bahagian dalam"
     },
     "octaves": {
      "label": "Oktav"
     },
-    "strength": {
-     "label": "Kekuatan"
-    },
-    "detail": {
-     "label": "Butiran"
-    },
     "seed": {
      "label": "Benih"
+    },
+    "strength": {
+     "label": "Kekuatan"
     }
    }
   },
@@ -7524,11 +7828,11 @@
    "description": "Menajamkan butiran halus menggunakan topeng unsharp 3x3.",
    "name": "Pertajam",
    "params": {
-    "sharpness": {
-     "label": "Kekuatan"
-    },
     "radius": {
      "label": "Jejari"
+    },
+    "sharpness": {
+     "label": "Kekuatan"
     },
     "style": {
      "label": "Gaya",
@@ -7689,9 +7993,6 @@
     "blend": {
      "label": "Campuran"
     },
-    "diffusion": {
-     "label": "Resapan"
-    },
     "brightness": {
      "label": "Kecerahan"
     },
@@ -7700,6 +8001,19 @@
     },
     "contrast": {
      "label": "Kontras"
+    },
+    "diffusion": {
+     "label": "Resapan"
+    },
+    "falloff": {
+     "label": "Susutan",
+     "options": [
+      "Sekata",
+      "Lapisan"
+     ]
+    },
+    "highlightRolloff": {
+     "label": "Rolloff Sorotan"
     },
     "highlights": {
      "label": "Sorotan"
@@ -7710,22 +8024,12 @@
     "outside": {
      "label": "Cahaya Luar"
     },
-    "falloff": {
-     "label": "Susutan",
-     "options": [
-      "Sekata",
-      "Lapisan"
-     ]
-    },
     "style": {
      "label": "Gaya",
      "options": [
       "Klasik",
       "Standard"
      ]
-    },
-    "highlightRolloff": {
-     "label": "Rolloff Sorotan"
     }
    }
   },
@@ -7816,11 +8120,47 @@
    "description": "Membalut lapisan pada sfera menggunakan unjuran hadapan atau tekstur ekuisegi empat tepat.",
    "name": "Bulatkan",
    "params": {
+    "alElev": {
+     "label": "Ketinggian"
+    },
+    "alLight": {
+     "label": "Arah"
+    },
+    "alZ": {
+     "label": "Kedudukan Z"
+    },
+    "alight": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
+    "ambient": {
+     "label": "Ambien"
+    },
     "coverage": {
      "label": "Liputan"
     },
+    "glossiness": {
+     "label": "Kekilatan"
+    },
     "light": {
      "label": "Sudut Cahaya"
+    },
+    "lightColor": {
+     "label": "Warna Cahaya"
+    },
+    "lightHeight": {
+     "label": "Ketinggian Cahaya"
+    },
+    "lighting": {
+     "label": "Pencahayaan",
+     "options": [
+      "Klasik",
+      "Lembut",
+      "Langsung"
+     ]
     },
     "perspective": {
      "label": "Perspektif"
@@ -7856,25 +8196,21 @@
     "shine": {
      "label": "Kilauan"
     },
-    "lighting": {
-     "label": "Pencahayaan",
+    "texAnchor": {
+     "label": "Penambat Tekstur",
      "options": [
-      "Klasik",
-      "Lembut",
-      "Langsung"
+      "Pusat",
+      "Penjuru"
      ]
     },
-    "ambient": {
-     "label": "Ambien"
+    "texAngle": {
+     "label": "Sudut Tekstur"
     },
-    "lightHeight": {
-     "label": "Ketinggian Cahaya"
+    "texCrop": {
+     "label": "Pangkas Tekstur"
     },
-    "lightColor": {
-     "label": "Warna Cahaya"
-    },
-    "glossiness": {
-     "label": "Kekilatan"
+    "texMirror": {
+     "label": "Cermin"
     },
     "texMode": {
      "label": "Tekstur",
@@ -7884,46 +8220,14 @@
       "Regang"
      ]
     },
+    "texOffset": {
+     "label": "Ofset Tekstur"
+    },
     "texRepeatX": {
      "label": "Ulang X"
     },
     "texRepeatY": {
      "label": "Ulang Y"
-    },
-    "texMirror": {
-     "label": "Cermin"
-    },
-    "texAngle": {
-     "label": "Sudut Tekstur"
-    },
-    "texOffset": {
-     "label": "Ofset Tekstur"
-    },
-    "texCrop": {
-     "label": "Pangkas Tekstur"
-    },
-    "texAnchor": {
-     "label": "Penambat Tekstur",
-     "options": [
-      "Pusat",
-      "Penjuru"
-     ]
-    },
-    "alight": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
-    },
-    "alZ": {
-     "label": "Kedudukan Z"
-    },
-    "alLight": {
-     "label": "Arah"
-    },
-    "alElev": {
-     "label": "Ketinggian"
     }
    }
   },
@@ -7970,15 +8274,15 @@
     "center": {
      "label": "Pusat"
     },
-    "sweep": {
-     "label": "Sudut"
-    },
     "style": {
      "label": "Gaya",
      "options": [
       "Klasik",
       "Standard"
      ]
+    },
+    "sweep": {
+     "label": "Sudut"
     }
    }
   },
@@ -8083,18 +8387,68 @@
     "feather": {
      "label": "Pelembutan"
     },
-    "sat": {
-     "label": "Ketepuan"
-    },
-    "threshold": {
-     "label": "Ambang"
-    },
     "grey": {
      "label": "Kelabu",
      "options": [
       "HD",
       "SD"
      ]
+    },
+    "sat": {
+     "label": "Ketepuan"
+    },
+    "threshold": {
+     "label": "Ambang"
+    }
+   }
+  },
+  "spritecontroller": {
+   "aliases": [
+    "Sprite Controller",
+    "Joystick",
+    "Watak Permainan"
+   ],
+   "description": "Menukarkan lapisan gambar menjadi watak permainan 2D. Ketik Buka Controller untuk memberinya sprite ketika diam dan ketika berjalan ke atas, bawah, kiri dan kanan, kemudian tekan Rakam dan kawal dengan joystick (kekunci anak panah atau WASD pada komputer, Shift untuk berlari). Watak berjalan pada kelajuannya sendiri dalam piksel sesaat dan laluannya disimpan sebagai kerangka kunci kedudukan, jadi ia dimainkan dan dieksport seperti gerakan lain. Sprite yang betul dimainkan sendiri semasa ia bergerak. Lari dan Pecut menambah kelajuan, dan dinding 2D Collider akan menghalangnya.",
+   "name": "2D Sprite Controller",
+   "params": {
+    "directions": {
+     "label": "Arah",
+     "options": [
+      "Atas, Bawah, Kiri, Kanan",
+      "Kiri dan Kanan",
+      "Kerangka Kunci Sahaja"
+     ]
+    },
+    "hitSize": {
+     "label": "Saiz Pelanggaran"
+    },
+    "moveFrom": {
+     "label": "Bergerak Dari"
+    },
+    "pixelArt": {
+     "label": "Piksel Tajam"
+    },
+    "run": {
+     "label": "Lari"
+    },
+    "runSpeed": {
+     "label": "Kelajuan Berlari"
+    },
+    "sprint": {
+     "label": "Pecut"
+    },
+    "sprintSpeed": {
+     "label": "Kelajuan Pecut"
+    },
+    "stopped": {
+     "label": "Apabila Berhenti",
+     "options": [
+      "Hadap Arah Terakhir",
+      "Diam"
+     ]
+    },
+    "walkSpeed": {
+     "label": "Kelajuan Berjalan"
     }
    }
   },
@@ -8111,6 +8465,21 @@
       "Cubit/Gelembung",
       "Legasi",
       "Jam Pasir"
+     ]
+    }
+   }
+  },
+  "stabilizer": {
+   "description": "Menstabilkan lapisan video yang bergoyang. Pilih Rendah, Sederhana atau Tinggi dan pergerakan kamera klip diukur sekali lalu disimpan bersama projek; kemudian gambar digerakkan dan diputar melawan goncangan dengan zum secukupnya untuk menyembunyikan tepi. Tahap yang lebih tinggi mengekalkan gambar lebih stabil.",
+   "name": "Penstabil",
+   "params": {
+    "stabilization": {
+     "label": "Penstabilan",
+     "options": [
+      "Mati",
+      "Rendah",
+      "Sederhana",
+      "Tinggi"
      ]
     }
    }
@@ -8145,6 +8514,13 @@
     "color": {
      "label": "Warna"
     },
+    "edgeStyle": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
     "points": {
      "label": "Bucu"
     },
@@ -8156,13 +8532,6 @@
     },
     "shine": {
      "label": "Kilauan"
-    },
-    "edgeStyle": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
     }
    }
   },
@@ -8188,6 +8557,71 @@
    "description": "Meletakkan lapisan pada bintang yang hujungnya naik ke rabung di depan dan belakang, dengan cahaya dan kedalaman.",
    "name": "Polihedron bintang",
    "params": {
+    "alAmbient": {
+     "label": "Ambien"
+    },
+    "alColor": {
+     "label": "Warna"
+    },
+    "alCrop": {
+     "label": "Pangkas"
+    },
+    "alMirror": {
+     "label": "Cermin"
+    },
+    "alPos": {
+     "label": "Kedudukan"
+    },
+    "alRepeatX": {
+     "label": "Ulang X"
+    },
+    "alRepeatY": {
+     "label": "Ulang Y"
+    },
+    "alScale": {
+     "label": "Skala"
+    },
+    "alShine": {
+     "label": "Kilauan"
+    },
+    "alTexAngle": {
+     "label": "Sudut Tekstur"
+    },
+    "alZ": {
+     "label": "Kedudukan Z"
+    },
+    "ambient": {
+     "label": "Ambien"
+    },
+    "glossiness": {
+     "label": "Kekilatan"
+    },
+    "intensity": {
+     "label": "Keamatan cahaya"
+    },
+    "light": {
+     "label": "Sudut Cahaya"
+    },
+    "lightColor": {
+     "label": "Warna Cahaya"
+    },
+    "lightDepth": {
+     "label": "Ketinggian"
+    },
+    "lightDir": {
+     "label": "Arah"
+    },
+    "lightHeight": {
+     "label": "Ketinggian Cahaya"
+    },
+    "lighting": {
+     "label": "Pencahayaan",
+     "options": [
+      "Klasik",
+      "Lembut",
+      "Langsung"
+     ]
+    },
     "orientA": {
      "label": "Orientasi α"
     },
@@ -8196,6 +8630,21 @@
     },
     "orientG": {
      "label": "Orientasi γ"
+    },
+    "perspective": {
+     "label": "Perspektif"
+    },
+    "pointLength": {
+     "label": "Panjang Hujung"
+    },
+    "points": {
+     "label": "Bucu"
+    },
+    "position": {
+     "label": "Kedudukan"
+    },
+    "radius": {
+     "label": "Jejari"
     },
     "rotX": {
      "label": "Putaran X"
@@ -8206,106 +8655,49 @@
     "rotZ": {
      "label": "Putaran Z"
     },
-    "starSize": {
-     "label": "Saiz"
-    },
-    "starDepth": {
-     "label": "Kedalaman"
-    },
-    "pointLength": {
-     "label": "Panjang Hujung"
-    },
-    "smoothing": {
-     "label": "Pelicinan"
-    },
-    "points": {
-     "label": "Bucu"
-    },
-    "alPos": {
-     "label": "Kedudukan"
-    },
-    "alZ": {
-     "label": "Kedudukan Z"
-    },
-    "alScale": {
-     "label": "Skala"
-    },
-    "intensity": {
-     "label": "Keamatan cahaya"
-    },
-    "alShine": {
-     "label": "Kilauan"
-    },
-    "spec": {
-     "label": "Spekulariti"
-    },
-    "alAmbient": {
-     "label": "Ambien"
-    },
-    "alColor": {
-     "label": "Warna"
-    },
-    "lightDir": {
-     "label": "Arah"
-    },
-    "lightDepth": {
-     "label": "Ketinggian"
-    },
-    "alMirror": {
-     "label": "Cermin"
-    },
-    "alRepeatX": {
-     "label": "Ulang X"
-    },
-    "alRepeatY": {
-     "label": "Ulang Y"
-    },
-    "alTexAngle": {
-     "label": "Sudut Tekstur"
-    },
-    "alCrop": {
-     "label": "Pangkas"
-    },
-    "radius": {
-     "label": "Jejari"
-    },
-    "position": {
-     "label": "Kedudukan"
-    },
     "scale": {
      "label": "Skala"
-    },
-    "perspective": {
-     "label": "Perspektif"
     },
     "shading": {
      "label": "Lorekan"
     },
-    "light": {
-     "label": "Sudut Cahaya"
-    },
     "shine": {
      "label": "Kilauan"
     },
-    "lighting": {
-     "label": "Pencahayaan",
+    "smoothing": {
+     "label": "Pelicinan"
+    },
+    "spec": {
+     "label": "Spekulariti"
+    },
+    "starDepth": {
+     "label": "Kedalaman"
+    },
+    "starSize": {
+     "label": "Saiz"
+    },
+    "style": {
+     "label": "Gaya",
      "options": [
       "Klasik",
-      "Lembut",
-      "Langsung"
+      "Standard"
      ]
     },
-    "ambient": {
-     "label": "Ambien"
+    "texAnchor": {
+     "label": "Penambat Tekstur",
+     "options": [
+      "Pusat",
+      "Penjuru"
+     ]
     },
-    "lightHeight": {
-     "label": "Ketinggian Cahaya"
+    "texAngle": {
+     "label": "Sudut Tekstur"
     },
-    "lightColor": {
-     "label": "Warna Cahaya"
+    "texCrop": {
+     "label": "Pangkas Tekstur"
     },
-    "glossiness": {
-     "label": "Kekilatan"
+    "texMirror": {
+     "label": "Cermin"
     },
     "texMode": {
      "label": "Tekstur",
@@ -8315,37 +8707,14 @@
       "Regang"
      ]
     },
+    "texOffset": {
+     "label": "Ofset Tekstur"
+    },
     "texRepeatX": {
      "label": "Ulang X"
     },
     "texRepeatY": {
      "label": "Ulang Y"
-    },
-    "texMirror": {
-     "label": "Cermin"
-    },
-    "texAngle": {
-     "label": "Sudut Tekstur"
-    },
-    "texOffset": {
-     "label": "Ofset Tekstur"
-    },
-    "texCrop": {
-     "label": "Pangkas Tekstur"
-    },
-    "texAnchor": {
-     "label": "Penambat Tekstur",
-     "options": [
-      "Pusat",
-      "Penjuru"
-     ]
-    },
-    "style": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
     }
    }
   },
@@ -8353,14 +8722,50 @@
    "description": "Memotong lapisan menjadi bintang dan memberinya kedalaman.",
    "name": "Prisma bintang",
    "params": {
+    "alElev": {
+     "label": "Ketinggian"
+    },
+    "alLight": {
+     "label": "Arah"
+    },
+    "alZ": {
+     "label": "Kedudukan Z"
+    },
+    "alight": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
+    "ambient": {
+     "label": "Ambien"
+    },
     "depth": {
      "label": "Kedalaman"
+    },
+    "glossiness": {
+     "label": "Kekilatan"
     },
     "inner": {
      "label": "Jejari dalam"
     },
     "light": {
      "label": "Sudut Cahaya"
+    },
+    "lightColor": {
+     "label": "Warna Cahaya"
+    },
+    "lightHeight": {
+     "label": "Ketinggian Cahaya"
+    },
+    "lighting": {
+     "label": "Pencahayaan",
+     "options": [
+      "Klasik",
+      "Lembut",
+      "Langsung"
+     ]
     },
     "perspective": {
      "label": "Perspektif"
@@ -8402,25 +8807,28 @@
       "Runcing"
      ]
     },
-    "lighting": {
-     "label": "Pencahayaan",
+    "style": {
+     "label": "Gaya",
      "options": [
       "Klasik",
-      "Lembut",
-      "Langsung"
+      "Standard"
      ]
     },
-    "ambient": {
-     "label": "Ambien"
+    "texAnchor": {
+     "label": "Penambat Tekstur",
+     "options": [
+      "Pusat",
+      "Penjuru"
+     ]
     },
-    "lightHeight": {
-     "label": "Ketinggian Cahaya"
+    "texAngle": {
+     "label": "Sudut Tekstur"
     },
-    "lightColor": {
-     "label": "Warna Cahaya"
+    "texCrop": {
+     "label": "Pangkas Tekstur"
     },
-    "glossiness": {
-     "label": "Kekilatan"
+    "texMirror": {
+     "label": "Cermin"
     },
     "texMode": {
      "label": "Tekstur",
@@ -8430,53 +8838,14 @@
       "Regang"
      ]
     },
+    "texOffset": {
+     "label": "Ofset Tekstur"
+    },
     "texRepeatX": {
      "label": "Ulang X"
     },
     "texRepeatY": {
      "label": "Ulang Y"
-    },
-    "texMirror": {
-     "label": "Cermin"
-    },
-    "texAngle": {
-     "label": "Sudut Tekstur"
-    },
-    "texOffset": {
-     "label": "Ofset Tekstur"
-    },
-    "texCrop": {
-     "label": "Pangkas Tekstur"
-    },
-    "texAnchor": {
-     "label": "Penambat Tekstur",
-     "options": [
-      "Pusat",
-      "Penjuru"
-     ]
-    },
-    "style": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
-    },
-    "alight": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
-    },
-    "alZ": {
-     "label": "Kedudukan Z"
-    },
-    "alLight": {
-     "label": "Arah"
-    },
-    "alElev": {
-     "label": "Ketinggian"
     }
    }
   },
@@ -8520,17 +8889,17 @@
     "cutAngle": {
      "label": "Sudut"
     },
-    "shift": {
-     "label": "Ofset"
-    },
     "relative": {
      "label": "Ukur dalam Saiz Lapisan"
     },
-    "spread": {
-     "label": "Sebaran"
+    "shift": {
+     "label": "Ofset"
     },
     "span": {
      "label": "Regang"
+    },
+    "spread": {
+     "label": "Sebaran"
     },
     "style": {
      "label": "Gaya",
@@ -8647,18 +9016,18 @@
     "phase": {
      "label": "Fasa"
     },
-    "wave": {
-     "label": "Gelombang",
-     "options": [
-      "Sinus",
-      "Segi Tiga"
-     ]
-    },
     "style": {
      "label": "Gaya",
      "options": [
       "Klasik",
       "Standard"
+     ]
+    },
+    "wave": {
+     "label": "Gelombang",
+     "options": [
+      "Sinus",
+      "Segi Tiga"
      ]
     }
    }
@@ -8824,19 +9193,19 @@
     "start": {
      "label": "Mula"
     },
+    "style": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
     "unit": {
      "label": "Berdasarkan",
      "options": [
       "Aksara",
       "Perkataan",
       "Baris"
-     ]
-    },
-    "style": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
      ]
     }
    },
@@ -8986,11 +9355,25 @@
    "description": "Menggerakkan, menskala, memutar, memudarkan dan mewarnakan huruf, perkataan atau baris dalam julat. Penambat menetapkan sama ada penskalaan dan putaran menggunakan setiap komponen atau pusat lapisan. Gerakkan julat dengan Fasa supaya perubahan merentasi teks.",
    "name": "Transformasi Teks",
    "params": {
+    "alpha": {
+     "label": "Kelegapan"
+    },
     "anchorTo": {
      "label": "Penambat",
      "options": [
       "Lapisan",
       "Komponen"
+     ]
+    },
+    "curve": {
+     "label": "Bentuk",
+     "options": [
+      "Segi empat sama",
+      "Licin",
+      "Segi tiga",
+      "Cerun Naik",
+      "Cerun Turun",
+      "Bulat"
      ]
     },
     "easeIn": {
@@ -9004,9 +9387,6 @@
     },
     "offset": {
      "label": "Fasa"
-    },
-    "alpha": {
-     "label": "Kelegapan"
     },
     "overlap": {
      "label": "Pertindihan"
@@ -9026,17 +9406,6 @@
     "seed": {
      "label": "Benih"
     },
-    "curve": {
-     "label": "Bentuk",
-     "options": [
-      "Segi empat sama",
-      "Licin",
-      "Segi tiga",
-      "Cerun Naik",
-      "Cerun Turun",
-      "Bulat"
-     ]
-    },
     "smoothness": {
      "label": "Kehalusan"
     },
@@ -9045,6 +9414,13 @@
     },
     "stretch": {
      "label": "Regang"
+    },
+    "style": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
     },
     "tint": {
      "label": "Warna"
@@ -9062,13 +9438,6 @@
      "label": "Julat",
      "options": [
       "Lama",
-      "Standard"
-     ]
-    },
-    "style": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
       "Standard"
      ]
     }
@@ -9099,14 +9468,14 @@
       "Bakar warna"
      ]
     },
+    "feather": {
+     "label": "Kelembutan"
+    },
     "invert": {
      "label": "Songsang"
     },
     "level": {
      "label": "Ambang"
-    },
-    "feather": {
-     "label": "Kelembutan"
     }
    }
   },
@@ -9134,6 +9503,13 @@
     },
     "count": {
      "label": "Bilangan"
+    },
+    "edgeStyle": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
     },
     "edges": {
      "label": "Tepi",
@@ -9166,13 +9542,6 @@
       "Klasik",
       "Standard"
      ]
-    },
-    "edgeStyle": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
     }
    }
   },
@@ -9189,6 +9558,9 @@
     "offset": {
      "label": "Anjakan"
     },
+    "sampleInset": {
+     "label": "Inset Persampelan"
+    },
     "sizing": {
      "label": "Saiz",
      "options": [
@@ -9202,9 +9574,6 @@
     },
     "zoom": {
      "label": "Pangkas"
-    },
-    "sampleInset": {
-     "label": "Inset Persampelan"
     }
    }
   },
@@ -9217,6 +9586,13 @@
     },
     "count": {
      "label": "Bilangan"
+    },
+    "edgeStyle": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
     },
     "edges": {
      "label": "Tepi",
@@ -9241,13 +9617,6 @@
      "label": "Regang"
     },
     "style": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
-    },
-    "edgeStyle": {
      "label": "Gaya",
      "options": [
       "Klasik",
@@ -9325,8 +9694,44 @@
    "description": "Membalut lapisan mengelilingi cincin.",
    "name": "Torus",
    "params": {
+    "alElev": {
+     "label": "Ketinggian"
+    },
+    "alLight": {
+     "label": "Arah"
+    },
+    "alZ": {
+     "label": "Kedudukan Z"
+    },
+    "alight": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
+    "ambient": {
+     "label": "Ambien"
+    },
+    "glossiness": {
+     "label": "Kekilatan"
+    },
     "light": {
      "label": "Sudut Cahaya"
+    },
+    "lightColor": {
+     "label": "Warna Cahaya"
+    },
+    "lightHeight": {
+     "label": "Ketinggian Cahaya"
+    },
+    "lighting": {
+     "label": "Pencahayaan",
+     "options": [
+      "Klasik",
+      "Lembut",
+      "Langsung"
+     ]
     },
     "perspective": {
      "label": "Perspektif"
@@ -9355,28 +9760,21 @@
     "shine": {
      "label": "Kilauan"
     },
-    "thickness": {
-     "label": "Ketebalan"
-    },
-    "lighting": {
-     "label": "Pencahayaan",
+    "texAnchor": {
+     "label": "Penambat Tekstur",
      "options": [
-      "Klasik",
-      "Lembut",
-      "Langsung"
+      "Pusat",
+      "Penjuru"
      ]
     },
-    "ambient": {
-     "label": "Ambien"
+    "texAngle": {
+     "label": "Sudut Tekstur"
     },
-    "lightHeight": {
-     "label": "Ketinggian Cahaya"
+    "texCrop": {
+     "label": "Pangkas Tekstur"
     },
-    "lightColor": {
-     "label": "Warna Cahaya"
-    },
-    "glossiness": {
-     "label": "Kekilatan"
+    "texMirror": {
+     "label": "Cermin"
     },
     "texMode": {
      "label": "Tekstur",
@@ -9386,46 +9784,17 @@
       "Regang"
      ]
     },
+    "texOffset": {
+     "label": "Ofset Tekstur"
+    },
     "texRepeatX": {
      "label": "Ulang X"
     },
     "texRepeatY": {
      "label": "Ulang Y"
     },
-    "texMirror": {
-     "label": "Cermin"
-    },
-    "texAngle": {
-     "label": "Sudut Tekstur"
-    },
-    "texOffset": {
-     "label": "Ofset Tekstur"
-    },
-    "texCrop": {
-     "label": "Pangkas Tekstur"
-    },
-    "texAnchor": {
-     "label": "Penambat Tekstur",
-     "options": [
-      "Pusat",
-      "Penjuru"
-     ]
-    },
-    "alight": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
-    },
-    "alZ": {
-     "label": "Kedudukan Z"
-    },
-    "alLight": {
-     "label": "Arah"
-    },
-    "alElev": {
-     "label": "Ketinggian"
+    "thickness": {
+     "label": "Ketebalan"
     }
    }
   },
@@ -9433,6 +9802,9 @@
    "description": "Membentuk terowong tanpa hujung dengan lapisan dan terbang melaluinya. Fasa menggeser tekstur sepanjang panjangnya.",
    "name": "Terowong",
    "params": {
+    "depth": {
+     "label": "Kedalaman"
+    },
     "fog": {
      "label": "Kabus"
     },
@@ -9463,9 +9835,6 @@
     "speed": {
      "label": "Kelajuan"
     },
-    "twist": {
-     "label": "Pintal"
-    },
     "style": {
      "label": "Gaya",
      "options": [
@@ -9473,15 +9842,15 @@
       "Standard"
      ]
     },
+    "twist": {
+     "label": "Pintal"
+    },
     "wrapStyle": {
      "label": "Gaya",
      "options": [
       "Klasik",
       "Standard"
      ]
-    },
-    "depth": {
-     "label": "Kedalaman"
     }
    }
   },
@@ -9578,6 +9947,9 @@
     "evolution": {
      "label": "Evolusi"
     },
+    "legacy": {
+     "label": "Koordinat Lama"
+    },
     "octaves": {
      "label": "Oktaf"
     },
@@ -9590,8 +9962,14 @@
     "scale": {
      "label": "Skala"
     },
+    "screenSpace": {
+     "label": "Ruang Skrin"
+    },
     "seed": {
      "label": "Benih"
+    },
+    "singleAxis": {
+     "label": "Satu Paksi"
     },
     "strength": {
      "label": "Kekuatan"
@@ -9599,18 +9977,12 @@
     "stretch": {
      "label": "Regangan"
     },
-    "screenSpace": {
-     "label": "Ruang Skrin"
-    },
     "style": {
      "label": "Gaya",
      "options": [
       "Klasik",
       "Standard"
      ]
-    },
-    "singleAxis": {
-     "label": "Satu Paksi"
     }
    }
   },
@@ -9621,11 +9993,15 @@
     "center": {
      "label": "Pusat"
     },
+    "edgeStyle": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
     "radius": {
      "label": "Jejari"
-    },
-    "strength": {
-     "label": "Kekuatan"
     },
     "reach": {
      "label": "Ukur Mengikut",
@@ -9634,12 +10010,8 @@
       "Skrin"
      ]
     },
-    "edgeStyle": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
+    "strength": {
+     "label": "Kekuatan"
     }
    }
   },
@@ -9653,12 +10025,6 @@
     "blurRadius": {
      "label": "Kekuatan"
     },
-    "showMask": {
-     "label": "Tunjuk Topeng"
-    },
-    "threshold": {
-     "label": "Ambang"
-    },
     "maskColor": {
      "label": "Warna Topeng",
      "options": [
@@ -9666,12 +10032,18 @@
       "Merah"
      ]
     },
+    "showMask": {
+     "label": "Tunjuk Topeng"
+    },
     "style": {
      "label": "Gaya",
      "options": [
       "Klasik",
       "Standard"
      ]
+    },
+    "threshold": {
+     "label": "Ambang"
     }
    }
   },
@@ -9759,17 +10131,27 @@
    "description": "Memaparkan lapisan panoram 360° melalui kamera maya yang boleh diputar dan dizum.",
    "name": "Pemapar 360º",
    "params": {
+    "alight": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
+    },
+    "eyeDistance": {
+     "label": "Jarak"
+    },
     "fov": {
      "label": "Medan Pandangan"
     },
+    "frame": {
+     "label": "Nisbah Bingkai"
+    },
+    "mirror": {
+     "label": "Cermin"
+    },
     "pitch": {
      "label": "Dongak"
-    },
-    "roll": {
-     "label": "Guling"
-    },
-    "yaw": {
-     "label": "Geliang"
     },
     "projection": {
      "label": "Output",
@@ -9778,11 +10160,14 @@
       "Panorama"
      ]
     },
-    "eyeDistance": {
-     "label": "Jarak"
+    "roll": {
+     "label": "Guling"
     },
-    "frame": {
-     "label": "Nisbah Bingkai"
+    "scale": {
+     "label": "Skala"
+    },
+    "yaw": {
+     "label": "Geliang"
     }
    }
   },
@@ -9824,6 +10209,9 @@
    "description": "Mengisi bahagian legap lapisan dengan corak sel di sekeliling titik yang diletakkan secara rawak.",
    "name": "Sel Voronoi",
    "params": {
+    "cellScale": {
+     "label": "Skala"
+    },
     "color1": {
      "label": "Warna 1"
     },
@@ -9839,9 +10227,6 @@
     "phase": {
      "label": "Fasa"
     },
-    "cellScale": {
-     "label": "Skala"
-    },
     "seed": {
      "label": "Benih"
     }
@@ -9851,17 +10236,11 @@
    "description": "Mengaburkan lapisan dalam pusaran di sekitar Pusat, paling kuat di tengah dan pudar pada Jejari (sebahagian daripada skrin). Aberasi Warna memisahkan saluran merah, hijau dan biru di sekitar Saluran Pusat.",
    "name": "Kabur Pusaran",
    "params": {
-    "center": {
-     "label": "Pusat"
-    },
-    "strength": {
-     "label": "Kekuatan"
-    },
-    "radius": {
-     "label": "Jejari"
-    },
     "aberration": {
      "label": "Aberasi Warna"
+    },
+    "center": {
+     "label": "Pusat"
     },
     "centerChannel": {
      "label": "Saluran Pusat",
@@ -9870,6 +10249,45 @@
       "Hijau",
       "Biru"
      ]
+    },
+    "radius": {
+     "label": "Jejari"
+    },
+    "strength": {
+     "label": "Kekuatan"
+    }
+   }
+  },
+  "warmglow": {
+   "description": "Mengaburkan lapisan dan mengekalkan yang lebih gelap antara kabur dan gambar bagi setiap warna, supaya bayang merebak dengan lembut ke bahagian yang cerah. Topeng menghadkan kesan kepada segi empat tepat, elips atau poligon.",
+   "name": "Cahaya Hangat",
+   "params": {
+    "blur": {
+     "label": "Tahap"
+    },
+    "feather": {
+     "label": "Lembut tepi"
+    },
+    "mask": {
+     "label": "Topeng",
+     "options": [
+      "Tiada",
+      "Segi Empat Tepat",
+      "Elips",
+      "Poligon"
+     ]
+    },
+    "maskCenter": {
+     "label": "Kedudukan Topeng"
+    },
+    "maskHeight": {
+     "label": "Tinggi Topeng"
+    },
+    "maskWidth": {
+     "label": "Lebar Topeng"
+    },
+    "sides": {
+     "label": "Sisi"
     }
    }
   },
@@ -9877,17 +10295,8 @@
    "description": "Mencalitkan lapisan mengikut hingar fraktal licin, jadi setiap titik membentuk jalur dengan panjang dan arah yang berbeza. Arah memilih ke mana jalur bergerak, Satu Paksi mengekalkannya pada arah itu sahaja, dan Bias menolak semua jalur ke arah yang sama.",
    "name": "Kabur Herotan",
    "params": {
-    "parallax": {
-     "label": "Paralaks"
-    },
-    "offset": {
-     "label": "Anjakan"
-    },
-    "strength": {
-     "label": "Kekuatan"
-    },
-    "evolution": {
-     "label": "Evolusi"
+    "bias": {
+     "label": "Bias"
     },
     "direction": {
      "label": "Arah",
@@ -9900,11 +10309,23 @@
       "Pintal"
      ]
     },
+    "evolution": {
+     "label": "Evolusi"
+    },
+    "octaves": {
+     "label": "Oktaf"
+    },
+    "offset": {
+     "label": "Anjakan"
+    },
+    "parallax": {
+     "label": "Paralaks"
+    },
     "scale": {
      "label": "Skala"
     },
-    "stretch": {
-     "label": "Regangan"
+    "screenSpace": {
+     "label": "Ruang Skrin"
     },
     "seed": {
      "label": "Benih"
@@ -9912,14 +10333,11 @@
     "singleAxis": {
      "label": "Satu Paksi"
     },
-    "screenSpace": {
-     "label": "Ruang Skrin"
+    "strength": {
+     "label": "Kekuatan"
     },
-    "octaves": {
-     "label": "Oktaf"
-    },
-    "bias": {
-     "label": "Bias"
+    "stretch": {
+     "label": "Regangan"
     }
    }
   },
@@ -9930,29 +10348,30 @@
     "angle": {
      "label": "Sudut"
     },
-    "magnitude": {
-     "label": "Magnitud"
+    "axes": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standard"
+     ]
     },
-    "phase": {
-     "label": "Fasa"
-    },
-    "spacing": {
-     "label": "Jarak"
-    },
-    "speed": {
-     "label": "Kelajuan"
-    },
-    "warp": {
-     "label": "Sudut Pelengkungan"
-    },
-    "screenSpace": {
-     "label": "Ruang Skrin"
+    "crossMagnitude": {
+     "label": "Magnitud Silang"
     },
     "crossSpacing": {
      "label": "Jarak Silang"
     },
-    "crossMagnitude": {
-     "label": "Magnitud Silang"
+    "damping": {
+     "label": "Pelembapan"
+    },
+    "dampingOrigin": {
+     "label": "Penambat Pelembapan"
+    },
+    "dampingSpace": {
+     "label": "Jarak Pelembapan"
+    },
+    "magnitude": {
+     "label": "Magnitud"
     },
     "origin": {
      "label": "Asal",
@@ -9961,14 +10380,17 @@
       "Kiri Bawah Skrin"
      ]
     },
-    "damping": {
-     "label": "Pelembapan"
+    "phase": {
+     "label": "Fasa"
     },
-    "dampingSpace": {
-     "label": "Jarak Pelembapan"
+    "screenSpace": {
+     "label": "Ruang Skrin"
     },
-    "dampingOrigin": {
-     "label": "Penambat Pelembapan"
+    "spacing": {
+     "label": "Jarak"
+    },
+    "speed": {
+     "label": "Kelajuan"
     },
     "style": {
      "label": "Gaya",
@@ -9977,12 +10399,8 @@
       "Standard"
      ]
     },
-    "axes": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Standard"
-     ]
+    "warp": {
+     "label": "Sudut Pelengkungan"
     }
    }
   },
@@ -10027,6 +10445,15 @@
       "Mati"
      ]
     },
+    "alight": {
+     "label": "Susun Atur",
+     "options": [
+      "Klasik",
+      "Standard",
+      "Standard",
+      "Standard"
+     ]
+    },
     "alpha": {
      "label": "Alfa"
     },
@@ -10065,214 +10492,6 @@
     },
     "zoom": {
      "label": "Kekuatan"
-    },
-    "alight": {
-     "label": "Susun Atur",
-     "options": [
-      "Klasik",
-      "Standard",
-      "Standard",
-      "Standard"
-     ]
-    }
-   }
-  },
-  "ring": {
-   "description": "Membalut lapisan pada cincin bersisi rata, seperti paip pendek, dengan cahaya dan kedalaman.",
-   "name": "Cincin",
-   "params": {
-    "orientA": {
-     "label": "Orientasi α"
-    },
-    "orientB": {
-     "label": "Orientasi β"
-    },
-    "orientG": {
-     "label": "Orientasi γ"
-    },
-    "rotX": {
-     "label": "Putaran X"
-    },
-    "rotY": {
-     "label": "Putaran Y"
-    },
-    "rotZ": {
-     "label": "Putaran Z"
-    },
-    "radius": {
-     "label": "Jejari"
-    },
-    "thickness": {
-     "label": "Lebar"
-    },
-    "height": {
-     "label": "Panjang"
-    },
-    "smoothing": {
-     "label": "Pelicinan"
-    },
-    "position": {
-     "label": "Kedudukan"
-    },
-    "alZ": {
-     "label": "Kedudukan Z"
-    },
-    "scale": {
-     "label": "Skala"
-    },
-    "intensity": {
-     "label": "Keamatan cahaya"
-    },
-    "shine": {
-     "label": "Kilauan"
-    },
-    "spec": {
-     "label": "Spekulariti"
-    },
-    "ambient": {
-     "label": "Ambien"
-    },
-    "lightColor": {
-     "label": "Warna"
-    },
-    "lightDir": {
-     "label": "Arah"
-    },
-    "lightDepth": {
-     "label": "Ketinggian"
-    },
-    "texMirror": {
-     "label": "Cermin"
-    },
-    "texRepeatX": {
-     "label": "Ulang X"
-    },
-    "texRepeatY": {
-     "label": "Ulang Y"
-    },
-    "texAngle": {
-     "label": "Sudut Tekstur"
-    },
-    "texCrop": {
-     "label": "Pangkas"
-    }
-   }
-  },
-  "warmglow": {
-   "description": "Mengaburkan lapisan dan mengekalkan yang lebih gelap antara kabur dan gambar bagi setiap warna, supaya bayang merebak dengan lembut ke bahagian yang cerah. Topeng menghadkan kesan kepada segi empat tepat, elips atau poligon.",
-   "name": "Cahaya Hangat",
-   "params": {
-    "blur": {
-     "label": "Tahap"
-    },
-    "mask": {
-     "label": "Topeng",
-     "options": [
-      "Tiada",
-      "Segi Empat Tepat",
-      "Elips",
-      "Poligon"
-     ]
-    },
-    "maskCenter": {
-     "label": "Kedudukan Topeng"
-    },
-    "maskWidth": {
-     "label": "Lebar Topeng"
-    },
-    "maskHeight": {
-     "label": "Tinggi Topeng"
-    },
-    "sides": {
-     "label": "Sisi"
-    },
-    "feather": {
-     "label": "Lembut tepi"
-    }
-   }
-  },
-  "brokenglass": {
-   "description": "Memecahkan gambar seperti kaca yang dihentam pada titik hentaman: retakan merebak dari situ, kemudian serpihan terlepas dan berterbangan, berputar dalam 3D dan jatuh. Animasikan Kemajuan daripada 0 hingga 100% untuk beralih daripada kaca utuh kepada kepingan yang berterbangan. Projek yang disimpan kekal dengan rupa Klasik.",
-   "name": "Kaca Pecah",
-   "params": {
-    "crackBright": {
-     "label": "Kecerahan Retak"
-    },
-    "crackWidth": {
-     "label": "Lebar Retak"
-    },
-    "cracks": {
-     "label": "Garisan Retak"
-    },
-    "debris": {
-     "label": "Serpihan"
-    },
-    "edges": {
-     "label": "Serlahan Tepi"
-    },
-    "force": {
-     "label": "Daya"
-    },
-    "gravity": {
-     "label": "Graviti"
-    },
-    "impact": {
-     "label": "Titik hentaman"
-    },
-    "pieces": {
-     "label": "Kepingan"
-    },
-    "progress": {
-     "label": "Kemajuan"
-    },
-    "seed": {
-     "label": "Benih"
-    },
-    "spin": {
-     "label": "Putaran"
-    },
-    "style": {
-     "label": "Gaya",
-     "options": [
-      "Klasik",
-      "Hancur"
-     ]
-    },
-    "tilt": {
-     "label": "Condong 3D"
-    }
-   }
-  },
-  "stabilizer": {
-   "description": "Menstabilkan lapisan video yang bergoyang. Pilih Rendah, Sederhana atau Tinggi dan pergerakan kamera klip diukur sekali lalu disimpan bersama projek; kemudian gambar digerakkan dan diputar melawan goncangan dengan zum secukupnya untuk menyembunyikan tepi. Tahap yang lebih tinggi mengekalkan gambar lebih stabil.",
-   "name": "Penstabil",
-   "params": {
-    "stabilization": {
-     "label": "Penstabilan",
-     "options": [
-      "Mati",
-      "Rendah",
-      "Sederhana",
-      "Tinggi"
-     ]
-    }
-   }
-  },
-  "lightsweep": {
-   "name": "Light Sweep",
-   "description": "Sweeps a soft band of light across the layer.",
-   "params": {
-    "angle": {
-     "label": "Angle"
-    },
-    "width": {
-     "label": "Width"
-    },
-    "softness": {
-     "label": "Softness"
-    },
-    "intensity": {
-     "label": "Intensity"
     }
    }
   }

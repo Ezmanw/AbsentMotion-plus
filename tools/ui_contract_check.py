@@ -161,7 +161,8 @@ class UiContracts(unittest.TestCase):
         self.assertLess(text.index('if (fromMs > layer.endTime || toMs < layer.startTime) return null'), text.index('produceState('))
 
     def test_camera_selection_resets_transform_tabs(self):
-        self.assertIn('var tab by remember(selected.kind)', source('ui/editor/LayerTools.kt'))
+        self.assertIn('if (oldKind != newKind) transformTab = 0', source('editor/EditorState.kt'))
+        self.assertIn('val shown = state.transformTab.takeIf(usableTab) ?: 0', source('ui/editor/LayerTools.kt'))
 
     def test_animation_button_floats_over_the_preview_in_both_layouts(self):
         tools = source('ui/editor/LayerTools.kt')
@@ -204,8 +205,10 @@ class UiContracts(unittest.TestCase):
         reset = source('editor/EditorActions.kt').split('internal fun Scene.resetTransform', 1)[1].split('\nfun EditorState.toggleKeyframe', 1)[0]
         for tab, ref in [(1, 'PropRef.Rotation'), (2, 'PropRef.Scale'), (3, 'PropRef.Tilt')]:
             self.assertTrue(any(line.strip().startswith(f'{tab} -> ') and f'resetValue({ref}' in line for line in reset.splitlines()))
-        self.assertIn('val usable = i <= SIZE_TAB || selected.kind != "camera"', text)
-        self.assertIn('PanelIcon(icon, tint, size = 17.dp)\n                    Text(\n                        stringResource(names[if (i == 0 && shown == PIVOT_TAB) PIVOT_TAB else i])', text)
+        self.assertIn('val usableTab: (Int) -> Boolean = { i -> i <= SIZE_TAB || selected.kind != "camera" || (i == TILT_TAB && state.scene.depthOrder) }', text)
+        self.assertIn('val usable = usableTab(i)', text)
+        self.assertIn('val pivotShown = i == 0 && canPivot && shown == PIVOT_TAB', text)
+        self.assertIn('PanelIcon(icon, tint, size = 17.dp)\n                    Text(\n                        stringResource(names[if (pivotShown) PIVOT_TAB else i])', text)
         self.assertIn('2 -> if (layer.kind == "camera") CameraSizeTab(state, layer) else SizeTab(state, layer)', source('ui/editor/panels/MoveTransformPanel.kt'))
 
     def test_scale_link_is_saved_on_the_layer_and_the_ruler_glides(self):
@@ -314,7 +317,7 @@ class UiContracts(unittest.TestCase):
         self.assertIn('TimelineMath.moveTarget(wanted,', text)
         self.assertIn('if (state.settings.vibration) haptic.performHapticFeedback(HapticFeedbackType.LongPress)', text)
 
-    def test_selection_bar_pastes_copied_effects_in_one_edit_onto_visual_layers_only(self):
+    def test_selection_bar_pastes_copied_effects_in_one_edit_onto_layers_with_an_effects_panel(self):
         text = source('ui/editor/StructureUi.kt')
         bar = text.split('internal fun MultiBar', 1)[1].split('private val AlignNames', 1)[0]
         self.assertNotIn('PanelIcons.Effects', text.split('internal fun MultiTopBar', 1)[1].split('private fun pasteEffectsOnSelection', 1)[0])
@@ -330,7 +333,7 @@ class UiContracts(unittest.TestCase):
         self.assertIn('pasteEffectsOnSelection(state, context)', bar)
         self.assertEqual('Paste All Effects', english('effects_paste_all'))
         self.assertIn('if (targets > 0 && effects.isNotEmpty()) edit { it.withEffectsPasted(ids, effects) }', source('editor/EditorActions.kt'))
-        self.assertIn('it.id in ids && it.canAnimate', source('model/Effects.kt'))
+        self.assertIn('it.id in ids && it.takesEffects', source('model/Effects.kt'))
         self.assertIn('EffectClipboard.copy(layer.effects, ticked)', source('ui/editor/panels/EffectsPanel.kt'))
 
 if __name__ == '__main__':
