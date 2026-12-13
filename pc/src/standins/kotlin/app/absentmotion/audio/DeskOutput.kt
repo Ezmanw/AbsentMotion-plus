@@ -13,6 +13,10 @@ internal class DeskOutput {
         private set
 
     @Synchronized fun open() {
+        if (app.absentmotion.desk.DeskOs.linux) line?.let {
+            runCatching { it.close() }
+            line = null
+        }
         val opened = line ?: run {
             val r = nativeRate
             val format = AudioFormat(r.toFloat(), 16, 2, true, false)
