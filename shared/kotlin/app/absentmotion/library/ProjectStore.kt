@@ -266,6 +266,12 @@ class ProjectStore(private val root: File, private val dropProxies: (Collection<
         return id
     }
 
+    fun rename(id: String, title: String): Boolean {
+        val scene = read(id) ?: return false
+        save(id, scene.withTitle(title))
+        return true
+    }
+
     fun duplicate(id: String): String? {
         val source = load(id) ?: return null
         val copy = newId()

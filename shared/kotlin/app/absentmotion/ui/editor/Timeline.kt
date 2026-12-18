@@ -1,5 +1,9 @@
 package app.absentmotion.ui.editor
 
+import app.absentmotion.editor.addMarkersInBetween
+import app.absentmotion.editor.keyframedRefs
+import app.absentmotion.editor.keyframesOnMarkers
+import app.absentmotion.editor.markBeatsNote
 import app.absentmotion.model.withEdgeMotions
 import app.absentmotion.ui.AppDialog
 import app.absentmotion.ui.adaptive.deskLayout
@@ -507,7 +511,15 @@ private fun DesktopTimelineMenu(view: TimelineView) {
                     DropdownMenuItem(colors = menuColors, text = { Text(stringResource(if (proxied) R.string.menu_remove_proxy else R.string.menu_create_proxy), fontSize = 14.sp) },
                         onClick = { close { toggleProxy(context, video.uri, proxied) } }, enabled = proxied || rememberProxyMakeable(video.uri))
                 }
+                if (layer != null && !MultiSelect.active && layer.keyframedRefs().isNotEmpty()) {
+                    val markerContext = androidx.compose.ui.platform.LocalContext.current
+                    val markerHint = stringResource(R.string.pattern_needs_keys)
+                    DropdownMenuItem(colors = menuColors, text = { Text(stringResource(R.string.pattern_keys_on_markers), fontSize = 14.sp) }, onClick = { close { if (!state.keyframesOnMarkers(id)) android.widget.Toast.makeText(markerContext, markerHint, android.widget.Toast.LENGTH_LONG).show() } })
+                }
                 if (layer?.soundUri != null && !MultiSelect.active) {
+                    val beatContext = androidx.compose.ui.platform.LocalContext.current
+                    DropdownMenuItem(colors = menuColors, text = { Text(stringResource(R.string.pattern_mark_beats), fontSize = 14.sp) },
+                        onClick = { close { state.playing = false; scope.launch { android.widget.Toast.makeText(beatContext, state.markBeatsNote(beatContext), android.widget.Toast.LENGTH_SHORT).show() } } })
                     DropdownMenuItem(colors = menuColors, text = { Text(stringResource(R.string.beat_markers_title), fontSize = 14.sp) },
                         onClick = { close { state.playing = false; state.beatMarkersOpen = true } })
                     DropdownMenuItem(colors = menuColors, text = { Text(stringResource(R.string.beat_link), fontSize = 14.sp) },
@@ -515,6 +527,7 @@ private fun DesktopTimelineMenu(view: TimelineView) {
                 }
             } else {
                 DropdownMenuItem(colors = menuColors, text = { Text(stringResource(R.string.timeline_add_bookmark), fontSize = 14.sp) }, onClick = { close { if (state.scene.bookmarks.none { state.scene.frameAt(it) == state.frame }) state.toggleBookmark() } })
+                DropdownMenuItem(colors = menuColors, text = { Text(stringResource(R.string.pattern_markers_between), fontSize = 14.sp) }, enabled = state.scene.bookmarks.size > 1, onClick = { close { state.addMarkersInBetween() } })
                 DropdownMenuItem(colors = menuColors, text = { Text(stringResource(R.string.menu_remove_all_bookmarks), fontSize = 14.sp) }, enabled = state.scene.bookmarks.isNotEmpty(), onClick = { close { state.removeAllBookmarks() } })
                 DropdownMenuItem(colors = menuColors, text = { Text(stringResource(R.string.menu_select_all_layers), fontSize = 14.sp) }, onClick = { close { state.selectAll() } })
             }

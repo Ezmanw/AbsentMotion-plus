@@ -160,6 +160,7 @@ internal fun DeskHome(
     var initialElement by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<String?>(null) }
     var deleting by remember { mutableStateOf<ProjectInfo?>(null) }
+    var renamingProject by remember { mutableStateOf<ProjectInfo?>(null) }
     var duplicating by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -222,7 +223,7 @@ internal fun DeskHome(
                             ProjectsPane(
                                 Modifier.weight(1f), shown, loaded, assets, query, settings, version, selected, { selected = it },
                                 onOpen = { info -> if (info.damaged) onHistory(info) else onOpen(info.id) },
-                                onExport = onExport, onDuplicate = duplicate, onHistory = onHistory, onDelete = { deleting = it },
+                                onExport = onExport, onDuplicate = duplicate, onRename = { renamingProject = it }, onHistory = onHistory, onDelete = { deleting = it },
                                 onNew = newProject, onImport = importToSection, onCollect = onCollect,
                             )
                         }
@@ -233,6 +234,16 @@ internal fun DeskHome(
         HomeImportPillHost(pills, Modifier.align(Alignment.BottomCenter).padding(bottom = 48.dp))
         if (creating) DeskNewProject(store, settings, projects.map { it.title }, initialElement, opening, onClose = { creating = false }, onOpen = { id -> version++; onOpen(id) })
         if (toReport.isNotEmpty()) DeskImportReport(toReport, onImportShown, onOpen = { onImportShown(); toReport.first().let { if (it.template) onTemplate(it.id) else onOpen(it.id) } })
+        renamingProject?.let { target ->
+            DeskRename(target.title, onDone = { name ->
+                renamingProject = null
+                scope.launch {
+                    val renamed = withContext(Dispatchers.IO) { runCatching { store.rename(target.id, name) }.getOrDefault(false) }
+                    if (!renamed) app.absentmotion.platform.Toast.makeText(context, context.getString(R.string.template_rename_failed), app.absentmotion.platform.Toast.LENGTH_SHORT).show()
+                    version++
+                }
+            }, onDismiss = { renamingProject = null })
+        }
         deleting?.let { target ->
             val users by produceState(emptyList<String>(), target.id) { if (target.isElement) value = withContext(Dispatchers.IO) { store.linkedBy(target.id) } }
             DeskConfirm(
@@ -325,7 +336,7 @@ private fun DeskTab(label: String, selected: Boolean, tight: Boolean = false, on
 private fun ProjectsPane(
     modifier: Modifier, shown: List<ProjectInfo>, loaded: Boolean, assets: Boolean, query: String, settings: AppSettings, version: Int,
     selected: String?, onSelect: (String?) -> Unit,
-    onOpen: (ProjectInfo) -> Unit, onExport: (String) -> Unit, onDuplicate: (String) -> Unit, onHistory: (ProjectInfo) -> Unit, onDelete: (ProjectInfo) -> Unit,
+    onOpen: (ProjectInfo) -> Unit, onExport: (String) -> Unit, onDuplicate: (String) -> Unit, onRename: (ProjectInfo) -> Unit, onHistory: (ProjectInfo) -> Unit, onDelete: (ProjectInfo) -> Unit,
     onNew: () -> Unit, onImport: () -> Unit, onCollect: ((String) -> Unit)?,
 ) {
     val context = LocalContext.current
@@ -429,6 +440,7 @@ private fun ProjectsPane(
                                 ) { close ->
                                     if (!info.damaged) {
                                         DeskMenuItem(stringResource(R.string.open), { close(); onOpen(info) }, HomeIcons.ProjectsTabOff, hint = "↵")
+                                        DeskMenuItem(stringResource(R.string.rename), { close(); onRename(info) }, HomeIcons.Pencil)
                                         DeskMenuItem(stringResource(R.string.export), { close(); onExport(info.id) }, HomeIcons.Export)
                                         DeskMenuItem(stringResource(if (info.isElement) R.string.home_duplicate_asset else R.string.home_duplicate), { close(); onDuplicate(info.id) }, HomeIcons.Duplicate)
                                         if (onCollect != null) DeskMenuItem(stringResource(R.string.home_collect_media), { close(); onCollect(info.id) }, HomeIcons.Folder)

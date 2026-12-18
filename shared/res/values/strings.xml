@@ -389,6 +389,14 @@
     <string name="theme_dark">Dark</string>
     <string name="theme_daylight">Daylight</string>
     <string name="theme_light_green">Light Green</string>
+    <string name="pattern_loop_question">Loop this?</string>
+    <string name="pattern_graph_question">Use this graph on every keyframe?</string>
+    <string name="pattern_graph_apply">Use it</string>
+    <string name="pattern_on_markers">Repeat on markers</string>
+    <string name="pattern_keys_on_markers">Keyframes on markers</string>
+    <string name="pattern_markers_between">Add markers in between</string>
+    <string name="pattern_needs_keys">Needs two keyframes and at least one marker inside the layer</string>
+    <string name="pattern_mark_beats">Auto BPM markers</string>
     <string name="theme_familiar">Familiar dark</string>
     <string name="theme_material_green">Material green</string>
     <string name="theme_custom">Custom</string>
