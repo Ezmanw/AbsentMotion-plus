@@ -74,7 +74,7 @@ open class MediaExtractor {
             val stream = streams[track]
             MediaEngine.current.packets(source, stream.index).forEach { list += Sample(track, Math.round(it.seconds * 1_000_000) - stream.startUs, it.size, it.sync) }
         }
-        if (selected.size > 1) list.sortBy { it.timeUs }
+        list.sortBy { it.timeUs }
         at = 0
         return list.also { samples = it }
     }
@@ -92,6 +92,7 @@ open class MediaExtractor {
             if (s.durationUs > 0) setLong(MediaFormat.KEY_DURATION, s.durationUs)
             if (s.bitRate > 0) setInteger(MediaFormat.KEY_BIT_RATE, s.bitRate)
             if (s.language.isNotEmpty()) setString("language", s.language)
+            if (s.title.isNotEmpty()) setString("am-title", s.title)
             if (s.type == "audio") {
                 setInteger(MediaFormat.KEY_SAMPLE_RATE, s.sampleRate)
                 setInteger(MediaFormat.KEY_CHANNEL_COUNT, s.channels)

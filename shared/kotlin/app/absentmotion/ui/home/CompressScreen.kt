@@ -1,5 +1,8 @@
 package app.absentmotion.ui.home
 
+import app.absentmotion.ui.editor.panels.textScale
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -150,6 +153,7 @@ internal fun CompressScreen(initial: android.net.Uri? = null, onClose: () -> Uni
     }
     fun change(block: () -> Unit) { if (!running) { block(); step = Step.Ready } }
     fun start() {
+        if (step is Step.Running || work?.isActive == true) return
         val media = picked ?: return
         step = Step.Running(0, false)
         work = scope.launch {
@@ -234,7 +238,7 @@ private fun ResultPreview(result: Compressed, original: android.net.Uri) {
     Box(Modifier.fillMaxWidth().height(320.dp).clip(RoundedCornerShape(12.dp)).background(Am.Scrim)) {
         if (!full) androidx.compose.runtime.key(before) {
             Box(Modifier.fillMaxSize().then(if (result.video) Modifier else Modifier.clickable { full = true })) {
-                app.absentmotion.platform.ExportMediaPreview(kind, listOf(shown), onTap = { full = true })
+                app.absentmotion.platform.FileDragOut(if (before) emptyList() else listOf(shown)) { app.absentmotion.platform.ExportMediaPreview(kind, listOf(shown), onTap = { full = true }) }
             }
         }
         Box(
@@ -264,7 +268,9 @@ private fun ResultPreview(result: Compressed, original: android.net.Uri) {
                 }
             }
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                androidx.compose.runtime.key(before) { app.absentmotion.platform.ExportMediaPreview(kind, listOf(shown), large = true) }
+                androidx.compose.runtime.key(before) {
+                    app.absentmotion.platform.FileDragOut(if (before) emptyList() else listOf(shown)) { app.absentmotion.platform.ExportMediaPreview(kind, listOf(shown), large = true) }
+                }
             }
         }
     }
@@ -278,7 +284,7 @@ internal fun PickCard(
     val context = LocalContext.current
     val thumb by produceState<ImageBitmap?>(null, picked?.uri) { value = picked?.let { slotPicture(context, it.uri.toString(), it.source.video) } }
     Row(
-        Modifier.fillMaxWidth().height(96.dp).alpha(if (enabled) 1f else 0.6f).clip(RoundedCornerShape(12.dp)).background(Am.Card)
+        Modifier.fillMaxWidth().heightIn(min = 96.dp * textScale).alpha(if (enabled) 1f else 0.6f).clip(RoundedCornerShape(12.dp)).background(Am.Card)
             .clickable(enabled = enabled, onClick = onPick).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -290,10 +296,10 @@ internal fun PickCard(
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             if (picked == null) {
-                Text(stringResource(pick), color = Am.Navy, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+                Text(stringResource(pick), color = Am.Navy, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 Text(
                     stringResource(if (unreadable) problem else R.string.compress_pick_note),
-                    color = if (unreadable) Am.Accent else Am.HomeDim, fontSize = 14.sp, lineHeight = 18.sp, maxLines = 2,
+                    color = if (unreadable) Am.Accent else Am.HomeDim, fontSize = 14.sp, lineHeight = 18.sp,
                 )
             } else {
                 Text(picked.name, color = Am.Navy, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -319,12 +325,12 @@ private fun CompressBar(
     onStart: () -> Unit, onCancel: () -> Unit, onSave: (Step.Done) -> Unit, onShare: (Step.Done) -> Unit,
 ) {
     Column(Modifier.fillMaxWidth().background(Am.Card).padding(16.dp)) {
-        Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.fillMaxWidth().heightIn(min = 48.dp * textScale), contentAlignment = Alignment.CenterStart) {
             when (step) {
                 is Step.Running -> Column(Modifier.fillMaxWidth()) {
                     Text(
                         stringResource(if (step.retry) R.string.compress_retrying else R.string.compress_running, step.percent),
-                        color = Am.Navy, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = Am.Navy, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
                     LinearProgressIndicator(
                         progress = { step.percent / 100f }, Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(4.dp)),
@@ -354,7 +360,7 @@ private fun CompressBar(
                 is Step.Running -> BigButton(stringResource(R.string.cancel), Modifier.weight(1f), primary = false, onClick = onCancel)
                 is Step.Done -> {
                     val add = LocalAddToProject.current
-                    if (add != null) BigButton(stringResource(R.string.tools_add_to_project), Modifier.weight(1f).fillMaxHeight(), HomeIcons.Plus) { add(android.net.Uri.fromFile(step.result.file)) }
+                    if (add != null) BigButton(stringResource(R.string.tools_add_to_project), Modifier.weight(1f).fillMaxHeight(), HomeIcons.Plus) { add(listOf(android.net.Uri.fromFile(step.result.file))) }
                     BigButton(stringResource(if (step.saved) R.string.compress_saved else if (app.absentmotion.platform.PlatformFeatures.desktop) R.string.tools_save else R.string.compress_save), Modifier.weight(1f).fillMaxHeight(), HomeIcons.Download, enabled = !step.saved) { onSave(step) }
                     if (add == null) BigButton(stringResource(R.string.compress_share), Modifier.weight(1f).fillMaxHeight(), ExportIcons.Share, primary = false) { onShare(step) }
                 }
@@ -372,7 +378,7 @@ private fun CompressBar(
 
 @Composable
 internal fun BarText(text: String, color: androidx.compose.ui.graphics.Color) =
-    Text(text, color = color, fontSize = 14.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Text(text, color = color, fontSize = 14.sp, lineHeight = 18.sp)
 
 @Composable
 private fun CustomPanel(video: Boolean, custom: CustomChoice, enabled: Boolean, onChange: (CustomChoice) -> Unit) {
@@ -439,6 +445,6 @@ internal fun ToolChip(text: String, selected: Boolean, enabled: Boolean, onClick
             .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = animatedColor(if (selected) Am.OnNavy else Am.Navy), fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+        Text(text, color = animatedColor(if (selected) Am.OnNavy else Am.Navy), fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

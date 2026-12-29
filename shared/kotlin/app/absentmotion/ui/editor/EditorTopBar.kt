@@ -93,7 +93,7 @@ fun EditorTopBar(state: EditorState, onExit: () -> Unit, modifier: Modifier = Mo
         Box(modifier.background(Am.Button))
         return
     }
-    val inPanel = layer != null && state.panel != EditorPanel.Tools
+    val inPanel = layer != null && !state.showsTools()
     val railEffects = place == BarPlace.Layer && LocalRail.current && state.panel == EditorPanel.Effects && layer != null
     val focus = LocalFocusManager.current
     var settingsOpen by remember { mutableStateOf(false) }
@@ -182,7 +182,7 @@ fun EditorTopBar(state: EditorState, onExit: () -> Unit, modifier: Modifier = Mo
         if (layer == null) {
             ToolBadges()
             TopButton(ChromeIcons.Gear, stringResource(R.string.topbar_project_settings), color, cell.enterFade().tutorialTarget("gear")) { act { settingsOpen = true } }
-            val exportLabel = stringResource(R.string.topbar_export_share)
+            val exportLabel = stringResource(if (state.inGroup) R.string.export_group else R.string.topbar_export_share)
             val export = {
                 act {
                     state.playing = false

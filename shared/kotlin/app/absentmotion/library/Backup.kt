@@ -41,12 +41,30 @@ object Backup {
         val (scenes, rest) = projects.partition { (name, _) -> name.count { it == '/' } == 1 && name.endsWith(".xml") }
         val templates = under("templates").filter { (name, _) -> includeMedia || name.split('/').getOrNull(2) != "media" }
         val media = if (includeMedia) under("media") + under("fonts/imported") + (ai?.let { under(it, "ai/") } ?: emptyList()) else emptyList()
-        val palettes = File(root, PaletteLibrary.FILE).takeIf { it.isFile }?.let { listOf(PaletteLibrary.FILE to it) }.orEmpty()
-        return scenes + rest + under("presets") + palettes + templates + media
+        val single = listOf(PaletteLibrary.FILE, Folders.FILE).map { it to File(root, it) }.filter { (_, file) -> file.isFile }
+        return scenes + rest + under("presets") + single + templates + media
     }
 
     fun write(root: File, out: OutputStream, includeMedia: Boolean, ai: File? = null, progress: (done: Long, total: Long) -> Unit = { _, _ -> }) =
         writeFiles(root, files(root, includeMedia, ai), out, progress, ai.takeIf { includeMedia })
+
+    private fun isPresetEntry(name: String) = name.startsWith("presets/") || name.startsWith("media/preset-")
+
+    fun presetFiles(root: File): List<Pair<String, File>> =
+        (listOf(File(root, "presets")) + File(root, "media").listFiles { f -> f.isDirectory && f.name.startsWith("preset-") }.orEmpty())
+            .flatMap { base -> base.walkTopDown().filter { it.isFile && it.extension != "tmp" && it.extension != "part" }.toList() }
+            .map { it.relativeTo(root).invariantSeparatorsPath to it }
+
+    fun writePresets(root: File, out: OutputStream) = writeFiles(root, presetFiles(root), out)
+
+    fun isBackup(file: File): Boolean = runCatching { java.util.zip.ZipFile(file).use { it.getEntry(MARKER) != null } }.getOrDefault(false)
+
+    fun restorePresets(store: ProjectStore, root: File, backup: File, access: MediaAccess = MediaAccess.forPhone(root)): Int {
+        fun count() = File(root, "presets").listFiles { f -> f.extension == "xml" }.orEmpty().size
+        val before = count()
+        backup.inputStream().use { restoreFiltered(store, root, it, access, ai = null, onlyPresets = true, progress = {}) }
+        return count() - before
+    }
 
     internal fun writeFiles(root: File, files: List<Pair<String, File>>, out: OutputStream, progress: (done: Long, total: Long) -> Unit = { _, _ -> }, ai: File? = null) {
         val total = files.sumOf { it.second.length() }.coerceAtLeast(1)
@@ -75,7 +93,10 @@ object Backup {
         }
     }
 
-    fun restore(store: ProjectStore, root: File, input: InputStream, access: MediaAccess = MediaAccess.forPhone(root), ai: File? = null, progress: (read: Long) -> Unit = {}): Restored {
+    fun restore(store: ProjectStore, root: File, input: InputStream, access: MediaAccess = MediaAccess.forPhone(root), ai: File? = null, progress: (read: Long) -> Unit = {}): Restored =
+        restoreFiltered(store, root, input, access, ai, onlyPresets = false, progress = progress)
+
+    private fun restoreFiltered(store: ProjectStore, root: File, input: InputStream, access: MediaAccess, ai: File?, onlyPresets: Boolean, progress: (read: Long) -> Unit): Restored {
         val projects = File(root, "projects").apply { mkdirs() }
         val renamed = HashMap<String, String>()
         val skipped = HashSet<String>()
@@ -93,6 +114,7 @@ object Backup {
         val texts = ArrayList<File>()
         val staging = File(root, "restore-staging").also { it.deleteRecursively() }
         val held = HashMap<String, Boolean>()
+        var folders: String? = null
         var added = 0
         var oldRoot = ""
         var oldAi = ""
@@ -127,6 +149,7 @@ object Backup {
         }
         fun settle(final: Boolean) {
             for ((id, text) in waiting) {
+                store.restoreTrashed(id)
                 val local = File(projects, "$id.xml")
                 if (local.exists()) {
                     if (runCatching { sameScene(local.readText(), moved(text.readText())) }.getOrDefault(false)) { unsure[id] = text; continue }
@@ -195,6 +218,10 @@ object Backup {
                 fun place(parts: List<String>, input: InputStream) {
                     if (parts.size == 1 && parts[0] == PaletteLibrary.FILE) {
                         PaletteLibrary.at(root).merge(readText(input))
+                        return
+                    }
+                    if (parts.size == 1 && parts[0] == Folders.FILE) {
+                        folders = readText(input)
                         return
                     }
                     fun known(id: String) = id.takeIf { ProjectId.matches(it) && it !in rejected }
@@ -271,6 +298,7 @@ object Backup {
                     if (++entries > MAX_ENTRIES) throw ImportFailed(txt(R.string.library_err_too_many_files, MAX_ENTRIES.toString()))
                     val parts = entry.name.replace('\\', '/').split('/')
                     if (entry.isDirectory || !parts.all(::safeSegment)) continue
+                    if (onlyPresets && !isPresetEntry(parts.joinToString("/"))) continue
                     val isScene = parts.size == 2 && parts[0] == "projects" && parts[1].endsWith(".xml")
                     if (isScene) {
                         val id = parts[1].removeSuffix(".xml")
@@ -323,6 +351,7 @@ object Backup {
                     place.walkTopDown().forEach { created += it }
                 }
                 publish()
+                folders?.let { text -> store.folders.merge(text) { id -> (renamed[id] ?: id).takeIf(store::exists) } }
             }
         } catch (t: Throwable) {
             created.asReversed().forEach { it.delete() }

@@ -34,6 +34,7 @@ import app.absentmotion.editor.selectedCuts
 import app.absentmotion.editor.chosenLayers
 import app.absentmotion.editor.deleteChosen
 import app.absentmotion.editor.alignClipTimes
+import app.absentmotion.editor.putInARow
 import app.absentmotion.editor.moveClipEdges
 import app.absentmotion.editor.split
 import app.absentmotion.model.canSplitAt
@@ -65,11 +66,14 @@ import app.absentmotion.editor.EditorState
 import app.absentmotion.editor.EffectClipboard
 import app.absentmotion.editor.pasteEffectsOnChosen
 import app.absentmotion.editor.MultiSelect
-import app.absentmotion.editor.StylePart
-import app.absentmotion.editor.PastedStyle
-import app.absentmotion.editor.copiedLayerForStyle
+import app.absentmotion.editor.StyleClipboard
+import app.absentmotion.editor.canPasteStyle
 import app.absentmotion.editor.pasteStyleOnChosen
+import app.absentmotion.editor.PastedStyle
 import app.absentmotion.editor.removeAudioOfChosen
+import app.absentmotion.editor.chosenHasSound
+import app.absentmotion.editor.chosenMuted
+import app.absentmotion.editor.muteChosen
 import app.absentmotion.editor.addCamera
 import app.absentmotion.editor.addLight
 import app.absentmotion.editor.addEmptyGroup
@@ -77,9 +81,8 @@ import app.absentmotion.editor.addModel
 import app.absentmotion.editor.addNull
 import app.absentmotion.editor.alignSelection
 import app.absentmotion.editor.distributeSelection
+import app.absentmotion.editor.groupAsFrames
 import app.absentmotion.editor.groupLayersCentred
-import app.absentmotion.editor.pasteStyle
-import app.absentmotion.editor.StyleAll
 import app.absentmotion.editor.setParent
 import app.absentmotion.editor.setParentOfChosen
 import app.absentmotion.editor.unparentChildrenOf
@@ -119,6 +122,10 @@ import app.absentmotion.media.modelFiles
 import app.absentmotion.media.modelFileName
 import app.absentmotion.media.parseModel
 import app.absentmotion.model.importSvg
+import app.absentmotion.model.Scene
+import kotlin.math.roundToInt
+import app.absentmotion.export.ExportSettings
+import app.absentmotion.platform.encodeRgba
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -194,12 +201,13 @@ internal fun ObjectPage(state: EditorState, modifier: Modifier) {
 
 @Composable
 private fun ObjectTiles(state: EditorState, reading: Boolean, pick: () -> Unit, importSvg: () -> Unit, importModel: () -> Unit, speak: () -> Unit) = BoxWithConstraints {
+    val context = LocalContext.current
     val tile = Modifier.size(minOf(70.dp, (maxWidth - 44.dp) / 4), 80.dp)
     Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ObjectTile(stringResource(R.string.camera), PanelIcons.Camera, tile, enabled = !state.inGroup) { state.addCamera() }
             ObjectTile(stringResource(R.string.light_layer), PanelIcons.Brightness, tile) { state.addLight() }
-            ObjectTile(stringResource(R.string.structure_null), ChromeIcons.NullObject, tile) { state.addNull() }
+            ObjectTile(stringResource(R.string.structure_null), ChromeIcons.NullObject, tile) { state.addNull(); app.absentmotion.ui.editor.panels.nullTip(context) }
             ObjectTile(stringResource(R.string.structure_empty_group), SelectionIcons.Group, tile) { state.addEmptyGroup() }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -212,6 +220,35 @@ private fun ObjectTiles(state: EditorState, reading: Boolean, pick: () -> Unit, 
 }
 
 private const val MaxSvgBytes = 16 shl 20
+private const val SvgPictureSide = 2048
+
+internal suspend fun EditorState.svgPicture(context: Context, uri: Uri): Uri? = try {
+    withContext(Dispatchers.IO) {
+        val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        } ?: uri.lastPathSegment.orEmpty()
+        if (context.contentResolver.getType(uri) != "image/svg+xml" && !name.endsWith(".svg", ignoreCase = true)) return@withContext null
+        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readAtMost(MaxSvgBytes + 1) }?.takeIf { it.size <= MaxSvgBytes } ?: return@withContext null
+        val text = String(bytes, Charsets.UTF_8)
+        fun canvas(width: Int, height: Int) = Scene.parse("""<scene width="$width" height="$height" fps="30" totalTime="1000" bgcolor="#00000000"/>""")
+        val aspect = importSvg(text, "", canvas(SvgPictureSide, SvgPictureSide), 0, 1000).aspect
+        val width = (SvgPictureSide * minOf(1f, aspect)).roundToInt().coerceAtLeast(1)
+        val height = (SvgPictureSide / maxOf(1f, aspect)).roundToInt().coerceAtLeast(1)
+        val host = canvas(width, height)
+        val layer = importSvg(text, "", host, 0, 1000, share = 1f).layer ?: return@withContext null
+        val drawn = host.add(layer)
+        val pixels = engine.exportSession(drawn) { still(0, width, height) } ?: return@withContext null
+        val folder = java.io.File(context.cacheDir, "svg-fill").apply { mkdirs() }
+        val file = java.io.File(folder, name.substringAfterLast('/').substringBeforeLast('.') + ".png")
+        file.outputStream().use { encodeRgba(pixels, width, height, ExportSettings(minOf(width, height), drawn.fps), null, it) }
+        Uri.fromFile(file)
+    }
+} catch (e: kotlinx.coroutines.CancellationException) {
+    throw e
+} catch (e: Exception) {
+    Log.w("AMSvg", "cannot rasterize $uri", e)
+    null
+}
 
 internal suspend fun EditorState.importSvgFile(context: Context, uri: Uri) {
     val host = scene
@@ -255,7 +292,7 @@ internal suspend fun EditorState.importSvgFile(context: Context, uri: Uri) {
     if (result.skipped.isNotEmpty()) say(context.resources.getQuantityString(R.plurals.structure_svg_imported, result.shapes, result.shapes.toString(), result.skipped.joinToString(", ") { it.resolve(context) }))
 }
 
-private suspend fun importModel(context: Context, state: EditorState, picked: List<Uri>): Pair<String?, Int> =
+internal suspend fun importModel(context: Context, state: EditorState, picked: List<Uri>): Pair<String?, Int> =
     withContext(Dispatchers.IO) {
         val resolver = context.contentResolver
         val names = picked.map { uri ->
@@ -308,10 +345,13 @@ private suspend fun importModel(context: Context, state: EditorState, picked: Li
         } catch (_: OutOfMemoryError) {
             folder.deleteRecursively()
             context.getString(R.string.model_too_large) to 0
+        } catch (_: StackOverflowError) {
+            folder.deleteRecursively()
+            context.getString(R.string.model_unreadable, "") to 0
         }
     }
 
-private class ModelTooLarge : Exception()
+internal class ModelTooLarge : Exception()
 
 @Composable
 internal fun MultiBar(state: EditorState, modifier: Modifier) {
@@ -323,7 +363,9 @@ internal fun MultiBar(state: EditorState, modifier: Modifier) {
     var transition by remember { mutableStateOf<List<Pair<Long, Long>>?>(null) }
     var animation by remember { mutableStateOf<Set<Long>?>(null) }
     transition?.let { TransitionSheet(state, it) { transition = null } }
+    var stretch by remember { mutableStateOf<Set<Long>?>(null) }
     animation?.let { AnimationSheet(state, it) { animation = null } }
+    stretch?.let { StretchSheet(state, it) { stretch = null } }
     BoxWithConstraints(modifier.padding(6.dp)) {
     val cell = minOf(40.dp, maxWidth / 8.7f)
     Row(Modifier.fillMaxSize().clip(RoundedCornerShape(3.dp)).background(Am.PanelInset), verticalAlignment = Alignment.CenterVertically) {
@@ -331,52 +373,84 @@ internal fun MultiBar(state: EditorState, modifier: Modifier) {
         val context = LocalContext.current
         val copied = EffectClipboard.effects
         var moreMenu by remember { mutableStateOf(false) }
+        var styleOpen by remember { mutableStateOf(false) }
         Box(Modifier.width(cell).fillMaxHeight()) {
-            BarButton(PanelIcons.More, stringResource(R.string.structure_more_actions), Modifier.fillMaxSize(), layers.isNotEmpty()) { moreMenu = true }
+            BarButton(PanelIcons.More, stringResource(R.string.structure_more_actions), Modifier.fillMaxSize(), layers.isNotEmpty()) { styleOpen = false; moreMenu = true }
             Presence(moreMenu) {
-                MenuPopup(AboveLeft, { moreMenu = false }, TransformOrigin(0f, 1f)) {
-                    val note = if (copied.isEmpty()) stringResource(R.string.effects_none_copied)
-                        else pluralStringResource(R.plurals.effects_count, copied.size, copied.size.toString())
-                    MenuRow(stringResource(R.string.effects_add_to_all)) {
-                        moreMenu = false
-                        state.playing = false
-                        state.effectCategory = null
-                        state.effectTargets = layers.map { it.id }.toSet()
-                        state.effectBrowserOpen = true
-                    }
-                    MenuRow(stringResource(R.string.effects_paste_all), enabled = copied.isNotEmpty(), subText = note) {
-                        moreMenu = false
-                        pasteEffectsOnSelection(state, context)
-                    }
-                    MenuRow(stringResource(R.string.multi_animation)) {
-                        moreMenu = false
-                        state.playing = false
-                        val ids = layers.map { it.id }.toSet()
-                        if (layers.any { it.canAnimate }) animation = ids
-                        else Toast.makeText(context, context.resources.getQuantityString(R.plurals.multi_applied_count, 0, "0"), Toast.LENGTH_SHORT).show()
-                    }
-                    MenuRow(stringResource(R.string.multi_presets)) {
-                        moreMenu = false
-                        state.playing = false
-                        state.presetsOpen = true
-                    }
-                    val style = copiedLayerForStyle != null
-                    val styleEffects = copiedLayerForStyle?.effects?.isNotEmpty() == true
-                    for (part in StylePart.entries) {
-                        val fromClipboard = part == StylePart.Effects && copied.isNotEmpty()
-                        MenuRow(stringResource(PasteLabels.getValue(part)), enabled = if (part == StylePart.Effects) fromClipboard || styleEffects else style) {
-                            moreMenu = false
-                            if (fromClipboard) pasteEffectsOnSelection(state, context) else styleToast(context, state.pasteStyleOnChosen(setOf(part)))
+                val closeMore = { styleOpen = false; moreMenu = false }
+                val snapshot = StyleClipboard.snapshot
+                MenuPopup(AboveLeft, closeMore, TransformOrigin(0f, 1f)) {
+                    if (styleOpen && snapshot != null) {
+                        PasteStylePanel(
+                            snapshot = snapshot,
+                            selected = StyleClipboard.selection,
+                            onToggle = StyleClipboard::toggle,
+                            onBack = { styleOpen = false },
+                            onCancel = closeMore,
+                            onPaste = {
+                                val parts = StyleClipboard.activeSelection()
+                                closeMore()
+                                styleToast(context, state.pasteStyleOnChosen(parts))
+                            },
+                        )
+                    } else {
+                        val note = if (copied.isEmpty()) stringResource(R.string.effects_none_copied)
+                            else pluralStringResource(R.plurals.effects_count, copied.size, copied.size.toString())
+                        MenuRow(stringResource(R.string.effects_add_to_all)) {
+                            closeMore()
+                            state.playing = false
+                            state.effectCategory = null
+                            state.effectTargets = layers.map { it.id }.toSet()
+                            state.effectBrowserOpen = true
                         }
-                    }
-                    MenuRow(stringResource(R.string.structure_paste_style), enabled = style) {
-                        moreMenu = false
-                        styleToast(context, state.pasteStyleOnChosen(StyleAll))
-                    }
-                    MenuRow(stringResource(R.string.structure_remove_audio_all), enabled = layers.any { it.mediaFill?.video == true }) {
-                        moreMenu = false
-                        val n = state.removeAudioOfChosen()
-                        Toast.makeText(context, context.resources.getQuantityString(R.plurals.structure_audio_removed, n, n.toString()), Toast.LENGTH_SHORT).show()
+                        MenuRow(stringResource(R.string.effects_paste_all), enabled = copied.isNotEmpty(), subText = note) {
+                            closeMore()
+                            pasteEffectsOnSelection(state, context)
+                        }
+                        MenuRow(stringResource(R.string.multi_animation)) {
+                            closeMore()
+                            state.playing = false
+                            val ids = layers.map { it.id }.toSet()
+                            if (layers.any { it.canAnimate }) animation = ids
+                            else Toast.makeText(context, context.resources.getQuantityString(R.plurals.multi_applied_count, 0, "0"), Toast.LENGTH_SHORT).show()
+                        }
+                        MenuRow(stringResource(R.string.multi_presets)) {
+                            closeMore()
+                            state.playing = false
+                            state.presetsOpen = true
+                        }
+                        val style = state.canPasteStyle
+                        MenuRow(
+                            stringResource(R.string.menu_paste_style),
+                            enabled = style,
+                            icon = ChromeIcons.PasteStyle,
+                            trailing = ChromeIcons.ChevronRight,
+                            trailingAction = if (style) ({ styleOpen = true }) else null,
+                            trailingDescription = stringResource(R.string.style_options),
+                            trailingTag = "multi-paste-style-options",
+                        ) {
+                            closeMore()
+                            styleToast(context, state.pasteStyleOnChosen())
+                        }
+                        MenuRow(stringResource(R.string.structure_remove_audio_all), enabled = layers.any { it.mediaFill?.video == true }) {
+                            closeMore()
+                            val n = state.removeAudioOfChosen()
+                            Toast.makeText(context, context.resources.getQuantityString(R.plurals.structure_audio_removed, n, n.toString()), Toast.LENGTH_SHORT).show()
+                        }
+                        val muted = state.chosenMuted
+                        MenuRow(stringResource(if (muted) R.string.structure_unmute_all else R.string.structure_mute_all), enabled = state.chosenHasSound) {
+                            closeMore()
+                            state.muteChosen(!muted)
+                        }
+                        MenuRow(stringResource(R.string.multi_stretch_timing), enabled = layers.any { it.endTime > it.startTime }) {
+                            closeMore()
+                            state.playing = false
+                            stretch = layers.map { it.id }.toSet()
+                        }
+                        MenuRow(stringResource(R.string.structure_in_a_row), enabled = layers.size > 1, icon = SelectionIcons.InARow) {
+                            closeMore()
+                            state.putInARow()
+                        }
                     }
                 }
             }
@@ -414,12 +488,6 @@ private val AlignNames = listOf(
     R.string.structure_align_top, R.string.structure_align_middle, R.string.structure_align_bottom,
 )
 
-internal val PasteLabels = mapOf(
-    StylePart.ColorFill to R.string.structure_paste_fill_color, StylePart.BorderShadow to R.string.structure_paste_border_shadow,
-    StylePart.Blending to R.string.structure_paste_blending, StylePart.Effects to R.string.effects_paste_effects,
-    StylePart.Motions to R.string.structure_paste_motions, StylePart.Transform to R.string.structure_paste_transform,
-)
-
 @Composable
 internal fun MultiTopBar(state: EditorState, modifier: Modifier) {
     val ids = MultiSelect.ids
@@ -454,6 +522,10 @@ internal fun MultiTopBar(state: EditorState, modifier: Modifier) {
                             groupMenu = false
                             scope.launch { state.groupLayersCentred(ids, "exclude") }
                         }
+                        MenuRow(stringResource(R.string.structure_group_frames), icon = app.absentmotion.ui.home.HomeIcons.FrameRate) {
+                            groupMenu = false
+                            scope.launch { state.groupAsFrames(ids) }
+                        }
                     }
                 }
             }
@@ -483,13 +555,14 @@ internal fun MultiTopBar(state: EditorState, modifier: Modifier) {
 }
 
 internal fun styleToast(context: Context, pasted: PastedStyle?, onto: Boolean = true) {
+    if (pasted == null) return
     val resources = context.resources
-    val n = pasted?.layers ?: 0
+    val n = pasted.layers
     val lines = listOfNotNull(
-        resources.getQuantityString(R.plurals.structure_style_pasted, n, n.toString()).takeIf { onto },
-        pasted?.skipped?.takeIf { it > 0 }?.let { resources.getQuantityString(R.plurals.effects_paste_skipped, it, it.toString()) },
-        pasted?.unpaired?.takeIf { it > 0 }?.let { resources.getQuantityString(R.plurals.structure_transitions_skipped, it, it.toString()) },
-    ) + pasted?.notes.orEmpty().map { it.resolve(context) }
+        resources.getQuantityString(R.plurals.structure_style_pasted, n, n.toString()).takeIf { onto && n > 0 },
+        pasted.skipped.takeIf { it > 0 }?.let { resources.getQuantityString(R.plurals.effects_paste_skipped, it, it.toString()) },
+        pasted.unpaired.takeIf { it > 0 }?.let { resources.getQuantityString(R.plurals.structure_transitions_skipped, it, it.toString()) },
+    ) + pasted.notes.map { it.resolve(context) }
     if (lines.isNotEmpty()) Toast.makeText(context, lines.joinToString("\n"), if (lines.size > 1) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
 }
 
@@ -513,7 +586,7 @@ private fun SelectionButton(icon: ImageVector, description: String, modifier: Mo
 }
 
 @Composable
-internal fun ChoiceList(items: List<String>, onDismiss: () -> Unit, below: Boolean = false, onPick: (Int) -> Unit) {
+internal fun ChoiceList(items: List<String>, onDismiss: () -> Unit, below: Boolean = false, picture: (@Composable (Int) -> Unit)? = null, onPick: (Int) -> Unit) {
     val start = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 1f else 0f
     Popup(if (below) DropOrRise else ChoicePosition, onDismiss, PopupProperties(focusable = true)) {
         Column(
@@ -521,7 +594,8 @@ internal fun ChoiceList(items: List<String>, onDismiss: () -> Unit, below: Boole
                 .verticalScroll(rememberScrollState()),
         ) {
             items.forEachIndexed { i, label ->
-                Box(Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable { onPick(i); onDismiss() }.padding(horizontal = 14.dp, vertical = 6.dp), contentAlignment = Alignment.CenterStart) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable { onPick(i); onDismiss() }.padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (picture != null) Box(Modifier.padding(end = 10.dp).size(28.dp), Alignment.Center) { picture(i) }
                     Text(label, color = Am.OnDark, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
@@ -535,7 +609,7 @@ internal fun ParentMenu(state: EditorState, below: Boolean = false, onDismiss: (
     val others = state.scene.layers.filter { it.id != layer.id }.reversed()
     val current = layer.node["parent"]?.toLongOrNull()
     ChoiceList(
-        listOf(stringResource(R.string.none)) + others.map { (if (it.id == current) "> " else "") + it.shownName() }, onDismiss, below,
+        listOf(stringResource(R.string.structure_no_parent)) + others.map { (if (it.id == current) "> " else "") + it.shownName() }, onDismiss, below, { others.getOrNull(it - 1)?.let { layer -> LayerThumbnail(layer, state.engine, Modifier.fillMaxSize()) } },
     ) { i -> state.setParent(if (i == 0) null else others[i - 1].id) }
 }
 
@@ -545,19 +619,9 @@ internal fun MultiParentMenu(state: EditorState, below: Boolean = false, onDismi
     val skippedText = stringResource(R.string.structure_link_parent_skipped)
     val ids = MultiSelect.ids
     val others = state.scene.layers.filter { it.id !in ids }.reversed()
-    ChoiceList(listOf(stringResource(R.string.none)) + others.map { it.shownName() }, onDismiss, below) { i ->
+    ChoiceList(listOf(stringResource(R.string.structure_no_parent)) + others.map { it.shownName() }, onDismiss, below, { others.getOrNull(it - 1)?.let { layer -> LayerThumbnail(layer, state.engine, Modifier.fillMaxSize()) } }) { i ->
         val skipped = state.setParentOfChosen(if (i == 0) null else others[i - 1].id)
         if (skipped > 0) Toast.makeText(context, skippedText, Toast.LENGTH_LONG).show()
-    }
-}
-
-@Composable
-internal fun PasteStyleMenu(state: EditorState, chosen: Boolean = false, onDismiss: () -> Unit) {
-    val parts = StylePart.entries
-    val context = LocalContext.current
-    ChoiceList(parts.map { stringResource(PasteLabels.getValue(it)) } + stringResource(R.string.structure_paste_style), onDismiss) { i ->
-        val picked = if (i < parts.size) setOf(parts[i]) else StyleAll
-        styleToast(context, if (chosen) state.pasteStyleOnChosen(picked) else state.pasteStyle(picked), onto = chosen)
     }
 }
 

@@ -8,6 +8,8 @@ import android.os.Build
 import android.os.Bundle
 
 object ImportHandOff {
+    const val EXTRA_URIS = "app.absentmotion.import.URIS"
+    const val EXTRA_CONSUMED = "app.absentmotion.import.CONSUMED"
     private val waiting = ArrayList<String>()
 
     @Synchronized fun give(uris: List<String>) { waiting += uris }
@@ -45,6 +47,7 @@ class ImportActivity : Activity() {
                 startActivity(
                     Intent(this, MainActivity::class.java)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                        .putStringArrayListExtra(ImportHandOff.EXTRA_URIS, ArrayList(uris.map { it.toString() }))
                         .apply { if (grant) { addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); clipData = clip } },
                 )
             }
@@ -64,12 +67,12 @@ class ImportActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 33) intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
         else intent.getParcelableArrayListExtra<android.os.Parcelable>(Intent.EXTRA_STREAM).orEmpty().filterIsInstance<Uri>()
     }.getOrDefault(emptyList())
+}
 
-    private fun isOwnPrivateFile(uri: Uri): Boolean {
-        if (uri.scheme != "file") return false
-        val path = runCatching { java.io.File(uri.path.orEmpty()).canonicalPath }.getOrNull() ?: return true
-        return listOf(applicationInfo.dataDir, applicationInfo.deviceProtectedDataDir).any { dir ->
-            runCatching { java.io.File(dir).canonicalPath }.getOrNull()?.let { path == it || path.startsWith("$it/") } == true
-        }
+internal fun android.content.Context.isOwnPrivateFile(uri: Uri): Boolean {
+    if (uri.scheme != "file") return false
+    val path = runCatching { java.io.File(uri.path.orEmpty()).canonicalPath }.getOrNull() ?: return true
+    return listOf(applicationInfo.dataDir, applicationInfo.deviceProtectedDataDir).any { dir ->
+        runCatching { java.io.File(dir).canonicalPath }.getOrNull()?.let { path == it || path.startsWith("$it/") } == true
     }
 }

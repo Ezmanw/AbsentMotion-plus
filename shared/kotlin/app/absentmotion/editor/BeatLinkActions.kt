@@ -4,7 +4,6 @@ import app.absentmotion.audio.BeatBand
 import app.absentmotion.audio.BeatHit
 import app.absentmotion.audio.BeatMode
 import app.absentmotion.audio.soundUri
-import app.absentmotion.platform.Context
 import kotlin.math.roundToInt
 
 internal fun EditorState.applyBeatLinkHits(
@@ -36,8 +35,9 @@ internal fun EditorState.applyBeatLinkHits(
         val target = next.layer(targetId) ?: return@edit next
         val keyedBefore = target.hasBeatKeys(property)
         val base = if (keyedBefore) null else target.beatBase(property) ?: return@edit next
-        next = next.withBeatLink(targetId, project, property, strength, tag = beatTag(sourceId, property, targetId))
-        if (next.layer(targetId)?.hasBeatKeys(property) != true) return@edit next
+        val linked = next.withBeatLink(targetId, project, property, strength, tag = beatTag(sourceId, property, targetId))
+        if (linked.layer(targetId)?.node === target.node || linked.layer(targetId)?.hasBeatKeys(property) != true) return@edit next
+        next = linked
         val times = project.map { it.atMs }
         val had = next.bookmarks.toHashSet()
         val markerTimes = times
@@ -59,23 +59,6 @@ internal fun EditorState.applyBeatLinkHits(
         next
     }
     return applied
-}
-
-internal suspend fun EditorState.applyBeatLink(
-    context: Context,
-    sourceId: Long,
-    targetId: Long,
-    band: BeatBand,
-    property: BeatProperty,
-    strength: Float,
-    markers: Boolean,
-    mode: BeatMode = BeatMode.Beats,
-    sensitivity: Float = 0.5f,
-): Int {
-    val source = scene.layer(sourceId)?.takeIf { it.soundUri != null } ?: return 0
-    val analysis = runCatching { analyzeLayerBeats(context, scene, source) }.getOrNull() ?: return 0
-    val hits = analysis.pick(band, mode, sensitivity)
-    return applyBeatLinkHits(sourceId, targetId, hits, band, mode, sensitivity, property, strength, markers)
 }
 
 internal fun EditorState.unlinkBeatLink(sourceId: Long, record: BeatLinkRecord) {

@@ -29,9 +29,22 @@ internal object DeskTransfer {
 
     private val clipboard: Clipboard? get() = board()
 
+    private class Picture(private val image: Image) : Transferable {
+        override fun getTransferDataFlavors() = arrayOf(DataFlavor.imageFlavor)
+        override fun isDataFlavorSupported(flavor: DataFlavor) = flavor == DataFlavor.imageFlavor
+        override fun getTransferData(flavor: DataFlavor): Any = if (flavor == DataFlavor.imageFlavor) image else throw UnsupportedFlavorException(flavor)
+    }
+
+    fun putPicture(file: File): Boolean = runCatching {
+        val image = ImageIO.read(file) ?: return false
+        val board = clipboard ?: return false
+        board.setContents(Picture(image), null)
+        true
+    }.getOrDefault(false)
+
     fun markLayers() { runCatching { clipboard?.setContents(Layers, Layers) } }
 
-    fun layersOnClipboard(): Boolean = runCatching { clipboard?.isDataFlavorAvailable(LayerFlavor) ?: true }.getOrDefault(false)
+    fun layersOnClipboard(): Boolean = runCatching { clipboard?.isDataFlavorAvailable(LayerFlavor) ?: true }.getOrDefault(true)
 
     fun clipboard(inbox: File): Incoming? = runCatching { clipboard?.getContents(null) }.getOrNull()?.let { read(it, inbox) }
 

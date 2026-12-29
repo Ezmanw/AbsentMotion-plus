@@ -23,7 +23,7 @@ The menu has tabs along the top (**Shape**, **Media**, **Audio**, **Object / Ass
 
 Fifty-four ready-made shapes, six to a row, in pages you swipe through. Tap one to add it in the middle of the canvas with a random pleasant color.
 
-Nineteen shapes are parametric and are edited with **Shape Options**: Circle, Rounded Rectangle, Plus, Arc, Triangle, Callout, Pie, Polygon, Multifoil, Arrow, Quad, Moon, Rectangle, Star, Line, Wide Line, Irregular Pentagon, Stamp and Teardrop. The other thirty-five are drawn with points and are edited with **Edit Points**: Heart, Cloud, Lightning Bolt, Check Mark, X Mark, Ring, Speech Bubble, Shield, House, Bookmark, Flag, Crescent and Star, Sun, Leaf, Seal Burst, Hexagon Outline, Star Outline, Chevron, Double Arrow, Curved Arrow, Parallelogram, Trapezoid, Ticket, Tag, Crown, Eye, Umbrella, Music Note, Droplet Pair, Key, Location Pin, Rounded Play, Pause, Record and Gear.
+Twenty shapes are parametric and are edited with **Shape Options**: Circle, Rounded Rectangle, Plus, Arc, Triangle, Callout, Pie, Polygon, Multifoil, Arrow, Quad, Moon, Rectangle, Star, Line, Wide Line, Irregular Pentagon, Stamp, Teardrop and Spiral. The other thirty-five are drawn with points and are edited with **Edit Points**: Heart, Cloud, Lightning Bolt, Check Mark, X Mark, Ring, Speech Bubble, Shield, House, Bookmark, Flag, Crescent and Star, Sun, Leaf, Seal Burst, Hexagon Outline, Star Outline, Chevron, Double Arrow, Curved Arrow, Parallelogram, Trapezoid, Ticket, Tag, Crown, Eye, Umbrella, Music Note, Droplet Pair, Key, Location Pin, Rounded Play, Pause, Record and Gear.
 
 ## Media
 
@@ -35,6 +35,8 @@ Your photos and videos, newest first, in a grid. Tap one to add it, sized to fit
 - **Camera** opens the in-app camera. See [Creating a project](@new-project) for the camera controls.
 - **Search** looks through the grid ("Search photos and videos").
 - SVG files from your gallery also show up here.
+
+To add several files, press and hold one, then tap the others. Before you tap **Add**, choose **At the same time** or **One after another**. **Browse** shows the same choice. Files picked with **From Files** get it in a note after they are added. The app remembers what you chose.
 
 ![The Media tab: View All (1), the album list (2), Camera (3) and Search (4).](img/add-media.webp)
 

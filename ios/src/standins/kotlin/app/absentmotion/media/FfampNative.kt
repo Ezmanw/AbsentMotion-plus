@@ -11,7 +11,7 @@ internal object FfampNative {
     fun pcmOpen(path: String, rate: Int, channels: Int, seconds: Double): Long = jni { Java_app_absentmotion_media_FfampNative_pcmOpen(jniEnv, null, s(path), rate, channels, seconds) }
     fun pcmRead(handle: Long, out: ByteArray, frames: Int, whole: Boolean): Int = jni { Java_app_absentmotion_media_FfampNative_pcmRead(jniEnv, null, handle, b(out), frames, whole.jni()) }
     fun pcmClose(handle: Long): Unit = Java_app_absentmotion_media_FfampNative_pcmClose(jniEnv, null, handle)
-    fun framesOpen(path: String, width: Int, height: Int, layout: Int, rotate: Boolean): Long = jni { Java_app_absentmotion_media_FfampNative_framesOpen(jniEnv, null, s(path), width, height, layout, rotate.jni()) }
+    fun framesOpen(path: String, width: Int, height: Int, layout: Int, rotate: Boolean, software: Boolean): Long = jni { Java_app_absentmotion_media_FfampNative_framesOpen(jniEnv, null, s(path), width, height, layout, rotate.jni(), software.jni()) }
     fun framesInfo(handle: Long): DoubleArray = jniDoubles(Java_app_absentmotion_media_FfampNative_framesInfo(jniEnv, null, handle)) ?: DoubleArray(0)
     fun framesIndexAt(handle: Long, seconds: Double): Int = Java_app_absentmotion_media_FfampNative_framesIndexAt(jniEnv, null, handle, seconds)
     fun framesSeconds(handle: Long, index: Int): Double = Java_app_absentmotion_media_FfampNative_framesSeconds(jniEnv, null, handle, index)
@@ -19,6 +19,7 @@ internal object FfampNative {
     fun framesRead(handle: Long, index: Int, out: ByteArray): Boolean = jni { Java_app_absentmotion_media_FfampNative_framesRead(jniEnv, null, handle, index, b(out)).jni() }
     fun framesClose(handle: Long): Unit = Java_app_absentmotion_media_FfampNative_framesClose(jniEnv, null, handle)
     fun framesSteady(handle: Long, start: Double, fps: Double, length: Double): IntArray = jniInts(Java_app_absentmotion_media_FfampNative_framesSteady(jniEnv, null, handle, start, fps, length)) ?: IntArray(0)
+    fun disableSystemEncoder(): Unit = Java_app_absentmotion_media_FfampNative_disableSystemEncoder(jniEnv, null)
     fun encoders(): String = jniText(Java_app_absentmotion_media_FfampNative_encoders(jniEnv, null)) ?: ""
     fun divxDecoder(): Boolean = Java_app_absentmotion_media_FfampNative_divxDecoder(jniEnv, null).jni()
     fun openProblem(path: String): String? = jni { jniText(Java_app_absentmotion_media_FfampNative_openProblem(jniEnv, null, s(path))) }
@@ -38,7 +39,7 @@ internal object FfampNative {
     fun times(path: String, decoded: Boolean, from: Double): DoubleArray? = jni { jniDoubles(Java_app_absentmotion_media_FfampNative_times(jniEnv, null, s(path), decoded.jni(), from)) }
     fun compress(input: String, output: String, startUs: Long, endUs: Long, width: Int, height: Int, fps: Int, bitrate: Int, sound: Int, soundBitrate: Int, software: Boolean, proxy: Boolean, progress: FfampProgress): String? = jni { jniText(Java_app_absentmotion_media_FfampNative_compress(jniEnv, null, s(input), s(output), startUs, endUs, width, height, fps, bitrate, sound, soundBitrate, software.jni(), proxy.jni(), step(progress::step))) }
     fun trim(input: String, output: String, startUs: Long, endUs: Long, progress: FfampProgress): String? = jni { jniText(Java_app_absentmotion_media_FfampNative_trim(jniEnv, null, s(input), s(output), startUs, endUs, step(progress::step))) }
-    fun extractAudio(input: String, output: String, how: Int, bitrate: Int, progress: FfampProgress): String? = jni { jniText(Java_app_absentmotion_media_FfampNative_extractAudio(jniEnv, null, s(input), s(output), how, bitrate, step(progress::step))) }
+    fun extractAudio(input: String, output: String, how: Int, bitrate: Int, track: Int = -1, startUs: Long = 0, progress: FfampProgress): String? = jni { jniText(Java_app_absentmotion_media_FfampNative_extractAudio(jniEnv, null, s(input), s(output), how, bitrate, track, startUs, step(progress::step))) }
     fun reverse(input: String, output: String, startUs: Long, endUs: Long, progress: FfampProgress): DoubleArray? = jni { jniDoubles(Java_app_absentmotion_media_FfampNative_reverse(jniEnv, null, s(input), s(output), startUs, endUs, step(progress::step))) }
     fun gifVideo(input: String, colour: String, matte: String, progress: FfampProgress): DoubleArray? = jni { jniDoubles(Java_app_absentmotion_media_FfampNative_gifVideo(jniEnv, null, s(input), s(colour), s(matte), step(progress::step))) }
     fun join(inputs: Array<String>, output: String, copy: Boolean, width: Int, height: Int, fps: Int, bitrate: Int, soundBitrate: Int, progress: FfampProgress): String? = jni { jniText(Java_app_absentmotion_media_FfampNative_join(jniEnv, null, strings(inputs), s(output), copy.jni(), width, height, fps, bitrate, soundBitrate, step(progress::step))) }

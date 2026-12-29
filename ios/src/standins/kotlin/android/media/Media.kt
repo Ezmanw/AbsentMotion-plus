@@ -6,7 +6,7 @@ import android.content.mime
 import android.view.Surface
 import java.nio.ByteBuffer
 
-internal fun notOnIos(what: String): Nothing = throw UnsupportedOperationException("$what is not available on iOS")
+fun notOnIos(what: String): Nothing = throw UnsupportedOperationException("$what is not available on iOS")
 
 class MediaCodec private constructor(val name: String) {
     class BufferInfo {
@@ -233,6 +233,9 @@ open class MediaExtractor {
         if (found.streams.isEmpty()) throw java.io.IOException("No tracks in ${source.name}")
         file = source
         probe = found
+        selected.clear()
+        samples = null
+        at = 0
     }
 
     val trackCount: Int get() = probe?.streams?.size ?: 0
@@ -297,6 +300,7 @@ open class MediaExtractor {
             if (s.durationUs > 0) setLong(MediaFormat.KEY_DURATION, s.durationUs)
             if (s.bitRate > 0) setInteger(MediaFormat.KEY_BIT_RATE, s.bitRate)
             if (s.language.isNotEmpty()) setString("language", s.language)
+            if (s.title.isNotEmpty()) setString("am-title", s.title)
             if (s.type == "audio") {
                 setInteger(MediaFormat.KEY_SAMPLE_RATE, s.sampleRate)
                 setInteger(MediaFormat.KEY_CHANNEL_COUNT, s.channels)
@@ -331,16 +335,22 @@ open class MediaMetadataRetriever : AutoCloseable {
             return file?.let { runCatching { app.absentmotion.desk.DeskProbe.of(it) }.getOrNull() }.also { probed = file to it }
         }
 
+    private var syncs: LongArray? = null
+
     private fun open(source: java.io.File?) {
         file = source
         probed = null
+        syncs = null
         stills?.close()
         stills = null
     }
     fun setDataSource(path: String) = open(java.io.File(path))
     fun setDataSource(context: Context?, uri: Uri) = open(uri.toFile())
-    fun setDataSource(fd: java.io.FileDescriptor) {}
-    fun setDataSource(fd: java.io.FileDescriptor, offset: Long, length: Long) {}
+    fun setDataSource(fd: java.io.FileDescriptor) {
+        open(null)
+        throw java.io.IOException("File descriptors are not supported on iOS")
+    }
+    fun setDataSource(fd: java.io.FileDescriptor, offset: Long, length: Long) = setDataSource(fd)
     fun extractMetadata(key: Int): String? {
         val found = probe ?: return null
         val video = found.video
@@ -361,7 +371,14 @@ open class MediaMetadataRetriever : AutoCloseable {
     fun getFrameAtTime(timeUs: Long, option: Int): android.graphics.Bitmap? = getScaledFrameAtTime(timeUs, option, 4096, 4096)
     fun getFrameAtTime(timeUs: Long): android.graphics.Bitmap? = getFrameAtTime(timeUs, OPTION_CLOSEST_SYNC)
     fun getFrameAtTime(): android.graphics.Bitmap? = getFrameAtTime(0)
-    fun getScaledFrameAtTime(timeUs: Long, option: Int, width: Int, height: Int): android.graphics.Bitmap? = tileAt(timeUs, 0, width, height)
+    fun getScaledFrameAtTime(timeUs: Long, option: Int, width: Int, height: Int): android.graphics.Bitmap? {
+        val source = file ?: return null
+        val targetUs = if (option == OPTION_CLOSEST) timeUs else {
+            val table = syncs ?: app.absentmotion.media.syncTimestampsUs(source).also { syncs = it }
+            app.absentmotion.media.syncTimeUs(table, timeUs, option)
+        }
+        return tileAt(targetUs, 0, width, height)
+    }
     fun getFrameAtIndex(index: Int): android.graphics.Bitmap? = null
     fun tileAt(timeUs: Long, nearUs: Long, width: Int, height: Int): android.graphics.Bitmap? {
         val source = file ?: return null
@@ -370,7 +387,7 @@ open class MediaMetadataRetriever : AutoCloseable {
         return runCatching { reader.at(timeUs / 1000, nearUs / 1000) }.getOrNull()?.let { android.graphics.Bitmap(it) }
     }
     val embeddedPicture: ByteArray? get() = null
-    fun release() { stills?.close(); stills = null }
+    fun release() { stills?.close(); stills = null; file = null; probed = null; syncs = null }
     override fun close() = release()
 
     companion object {
@@ -434,7 +451,7 @@ open class MediaPlayer {
     }
 }
 
-abstract class Image : AutoCloseable {
+@kotlin.native.ObjCName("DroidImage") abstract class Image : AutoCloseable {
     abstract class Plane {
         abstract val buffer: ByteBuffer
         abstract val rowStride: Int
@@ -482,7 +499,7 @@ class ImageWriter private constructor() : AutoCloseable {
     }
 }
 
-class FaceDetector(val width: Int, val height: Int, val maxFaces: Int) {
+@kotlin.native.ObjCName("DroidFaceDetector") class FaceDetector(val width: Int, val height: Int, val maxFaces: Int) {
     class Face {
         fun confidence(): Float = 0f
         fun eyesDistance(): Float = 0f

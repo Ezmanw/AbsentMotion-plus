@@ -1,4 +1,8 @@
 #include "video.h"
+#include "drawing_watch.h"
+#ifndef __APPLE__
+#include "planes.h"
+#endif
 #include "absent/media.h"
 #include <algorithm>
 #include <atomic>
@@ -46,7 +50,10 @@ sk_sp<SkImage> FfampCopy(GrDirectContext* context, const absent::Frame& frame, b
 }
 
 #ifndef __APPLE__
-sk_sp<SkImage> FfampImage(GrDirectContext* context, const absent::Frame& frame) { return FfampCopy(context, frame, true); }
+sk_sp<SkImage> FfampImage(GrDirectContext* context, const absent::Frame& frame) {
+    if (auto image = PlanesImage(context, frame)) return image;
+    return FfampCopy(context, frame, true);
+}
 #endif
 
 namespace {
@@ -64,6 +71,8 @@ constexpr auto kForgotten = std::chrono::seconds(10);
 constexpr int64_t kConvertedPixels = 2560 * 1600;
 constexpr int kLiveWaitMs = 1000;
 constexpr int64_t kMostStride = 60;
+constexpr int64_t kNearStride = 8;
+constexpr double kShownEvery = 0.05;
 #if defined(__APPLE__) && TARGET_OS_IPHONE
 std::atomic<bool> FewerFrames{true};
 constexpr int kPreviewSide = 1920;
@@ -72,6 +81,7 @@ std::atomic<bool> FewerFrames{false};
 constexpr int kPreviewSide = 0;
 #endif
 std::atomic<int> WantedSide{kPreviewSide};
+std::atomic<bool> Backwards{false};
 
 int64_t Ahead() { return FewerFrames ? 1 : kAhead; }
 
@@ -108,8 +118,23 @@ struct Buffers : std::enable_shared_from_this<Buffers> {
 };
 
 bool Hardware(const char* backend) {
-    for (const char* name : {"videotoolbox", "mediafoundation-gpu", "vaapi"}) if (std::strcmp(backend, name) == 0) return true;
+    for (const char* name : {"videotoolbox", "mediafoundation-gpu", "d3d11va", "vaapi"}) if (std::strcmp(backend, name) == 0) return true;
     return false;
+}
+
+bool Flat(const absent::Frame& frame) {
+    int low = 255, high = 0;
+    absent::viewPlanes(frame, [&](const absent::PlaneView& p) {
+        for (int j = 0; j < 32; ++j) for (int i = 0; i < 32; ++i) {
+            const uint8_t* row = p.data[0] + (size_t)(p.height * (2 * j + 1) / 64) * p.stride[0];
+            const int x = p.width * (2 * i + 1) / 64;
+            const int value = p.bits > 8 ? reinterpret_cast<const uint16_t*>(row)[x] >> (p.shift + p.bits - 8) : row[x];
+            low = std::min(low, value);
+            high = std::max(high, value);
+        }
+        return true;
+    });
+    return high >= low && high - low <= 4;
 }
 
 struct Lane {
@@ -124,42 +149,60 @@ struct Lane {
     std::map<int64_t, sk_sp<SkImage>> pictures;
     std::shared_ptr<Buffers> buffers = std::make_shared<Buffers>();
     std::set<int64_t> failed;
-    int64_t want = -1, stride = 1, from = -1;
-    bool quit = false;
+    int64_t want = -1, stride = 1, from = -1, target = -1, wantedBy = INT64_MIN, targetBy = INT64_MIN;
+    bool quit = false, cut = false, dead = false, live = false, backward = false;
+    int64_t cursor = -1, top = -1, spacing = 1, began = -1, moved = 0;
+    double pace = 0;
     std::thread worker;
     int64_t at = -1, shownIndex = -1, owner = INT64_MIN;
     uint64_t used = 0;
     std::chrono::steady_clock::time_point usedAt, shownAt;
-    bool warmed = false;
+    bool warmed = false, flat = false;
     sk_sp<SkImage> shown;
 
-    ~Lane() {
-        {
-            std::lock_guard<std::mutex> hold(lock);
-            quit = true;
-        }
+    void stop() {
+        std::lock_guard<std::mutex> hold(lock);
+        quit = true;
+        if (decoder) decoder->interrupt(true);
         wake.notify_all();
+    }
+
+    ~Lane() {
+        stop();
         if (worker.joinable()) worker.join();
     }
 
-    static std::unique_ptr<Lane> open(const std::string& path) {
-        auto lane = std::make_unique<Lane>();
+    bool start(const std::string& path) {
         try {
-            lane->file = absent::Reader::open(path);
-            if (!lane->file) return nullptr;
-            lane->track = lane->file->first(absent::Kind::Video);
-            if (!lane->track) return nullptr;
+            auto opened = absent::Reader::open(path);
+            const absent::Track* video = opened ? opened->first(absent::Kind::Video) : nullptr;
+            if (!video) return false;
             const bool software = std::getenv("AM_VIDEO_SOFTWARE") || std::getenv("AM_VIDEO_AV1_REFUSE");
-            lane->side = WantedSide.load();
-            lane->decoder = absent::VideoDecoder::open(*lane->file, *lane->track, nullptr, software, lane->side);
+            auto made = absent::VideoDecoder::open(*opened, *video, nullptr, software, side);
+            if (!made || !made->frames()) return false;
+            std::lock_guard<std::mutex> hold(lock);
+            file = std::move(opened);
+            track = video;
+            decoder = std::move(made);
+            total = decoder->frames();
+            return true;
         } catch (...) {
-            return nullptr;
+            return false;
         }
-        if (!lane->decoder || !lane->decoder->frames()) return nullptr;
-        lane->total = lane->decoder->frames();
+    }
+
+    static std::unique_ptr<Lane> open(const std::string& path, bool later = false) {
+        auto lane = std::make_unique<Lane>();
+        lane->side = WantedSide.load();
+        if (!later && !lane->start(path)) return nullptr;
         Lane* raw = lane.get();
         try {
-            lane->worker = std::thread([raw] { raw->run(); });
+            lane->worker = std::thread([raw, path, later] {
+                if (!later || raw->start(path)) return raw->run();
+                std::lock_guard<std::mutex> hold(raw->lock);
+                raw->dead = true;
+                raw->ready.notify_all();
+            });
         } catch (...) {
             return nullptr;
         }
@@ -178,8 +221,52 @@ struct Lane {
 #ifdef __APPLE__
         return false;
 #else
-        return (int64_t)frame.width * frame.height <= kConvertedPixels;
+        return (int64_t)frame.width * frame.height <= kConvertedPixels && !PlanesFit(frame);
 #endif
+    }
+
+    int64_t keyWithin(int64_t after, int64_t until) const {
+        for (int64_t i = std::min<int64_t>(until, (int64_t)track->order.size() - 1); i > after; --i) if (track->samples[track->order[(size_t)i]].sync) return i;
+        return -1;
+    }
+
+    int64_t shownFor(int64_t index) const {
+        if (!live || stride < 2) return index;
+        const auto above = frames.upper_bound(index);
+        return above != frames.begin() && std::prev(above)->first > index - stride ? std::prev(above)->first : index;
+    }
+
+    int64_t nextLive(int64_t step, int64_t end) const {
+        const int64_t last = frames.rbegin()->first;
+        int64_t next = want;
+        if (step > 1 && last > want - step) next = last + step;
+        else if (last < want && last >= from) {
+            const int64_t key = keyWithin(last, want), reach = pace > 0 ? std::max<int64_t>(step, (int64_t)(kShownEvery / pace)) : total;
+            if (want - std::max(last, key) > reach) next = key >= 0 ? key : last + reach;
+        }
+        while (next <= end && (failed.count(next) || frames.count(next))) ++next;
+        return next <= end ? next : -1;
+    }
+
+    int64_t nextBack() {
+        const auto open = [&] {
+            const int64_t limit = std::min(top, want);
+            while (cursor <= limit && (failed.count(cursor) || frames.count(cursor))) cursor += spacing;
+            return cursor <= limit;
+        };
+        if (cursor >= 0) {
+            if (open()) return cursor;
+            moved = std::max<int64_t>(0, began - want);
+            cursor = -1;
+        }
+        const int64_t room = (int64_t)track->width * track->height > 2304 * 1296 ? 4 : FewerFrames ? 8 : 16;
+        const int64_t held = std::distance(frames.begin(), frames.upper_bound(want));
+        if (held > room / 2 || (held && frames.begin()->first == 0)) return -1;
+        spacing = std::max<int64_t>(1, (2 * moved + room - 1) / room);
+        top = std::max<int64_t>(0, held ? std::min(frames.begin()->first - spacing, want - moved) : want - moved);
+        began = want;
+        cursor = std::max(top % spacing, top - (room - 1) * spacing);
+        return open() ? cursor : -1;
     }
 
     void run() {
@@ -187,11 +274,16 @@ struct Lane {
         while (!quit) {
             int64_t next = -1;
             bool convert = false;
-            const int64_t ahead = Ahead();
             const int64_t step = std::max<int64_t>(1, stride);
-            if (want >= 0) {
+            const int64_t ahead = step > kNearStride ? 1 : Ahead();
+            if (want >= 0 && backward) next = nextBack();
+            else if (want >= 0) {
                 const int64_t end = std::min(want + ahead * step, total - 1);
-                for (int64_t i = want; i <= end && next < 0; i += step) {
+                const bool behind = live && !frames.empty() && (step > 1 || frames.rbegin()->first < want);
+                for (auto it = frames.begin(); behind && next < 0 && it != frames.end() && it->first <= want + step; ++it)
+                    if (it->first > want - step && !pictures.count(it->first) && !failed.count(it->first) && Converted(it->second)) next = it->first, convert = true;
+                if (behind && next < 0) next = nextLive(step, end), convert = next <= want + step;
+                for (int64_t i = want; !behind && i <= end && next < 0; i += step) {
                     const auto found = frames.find(i);
                     if (found == frames.end() && !failed.count(i)) next = i, convert = i <= want + step;
                     else if (found != frames.end() && i <= want + step && !pictures.count(i) && !failed.count(i) && Converted(found->second)) next = i, convert = true;
@@ -205,10 +297,15 @@ struct Lane {
             const auto found = frames.find(next);
             const bool decoded = found != frames.end();
             if (decoded) frame = found->second;
+            else target = next, targetBy = wantedBy;
+            const int64_t before = frames.empty() ? -1 : frames.rbegin()->first;
             hold.unlock();
+            double spent = 0;
             if (!decoded) {
                 const uint64_t fed = decoder->fed();
+                const auto begun = std::chrono::steady_clock::now();
                 frame = decode(next);
+                if (before >= 0 && next > before && next - before <= 2 * kMostStride) spent = std::chrono::duration<double>(std::chrono::steady_clock::now() - begun).count() / double(next - before);
                 DesktopWorked(int64_t(decoder->fed() - fed) + 1);
             }
             sk_sp<SkImage> picture;
@@ -218,6 +315,14 @@ struct Lane {
                 picture = nullptr;
             }
             hold.lock();
+            if (spent > 0 && !backward) pace = pace > 0 ? pace * 0.8 + spent * 0.2 : spent;
+            target = -1;
+            if (cut) {
+                cut = false;
+                if (quit) break;
+                decoder->interrupt(false);
+                if (!frame) continue;
+            }
             try {
                 if (!frame) failed.insert(next);
                 else {
@@ -229,12 +334,19 @@ struct Lane {
                 frames.clear();
                 pictures.clear();
             }
-            const int64_t reach = want + ahead * std::max<int64_t>(1, stride);
+            if (backward) {
+                if (const auto keep = frames.lower_bound(want); keep != frames.end()) frames.erase(std::next(keep), frames.end());
+                pictures.clear();
+                ready.notify_all();
+                continue;
+            }
+            const int64_t reach = want + ahead * std::max(step, std::max<int64_t>(1, stride));
             const auto below = frames.lower_bound(want);
             const int64_t kept = below == frames.begin() ? -1 : std::prev(below)->first;
             std::erase_if(frames, [&](const auto& e) { return (e.first < want && e.first != kept) || e.first > reach; });
             std::erase_if(pictures, [&](const auto& e) { return (e.first < want && e.first != kept) || e.first > want + std::max<int64_t>(1, stride); });
-            std::erase_if(failed, [&](int64_t i) { return i < want || i > reach; });
+            const int64_t oldest = frames.empty() ? want : std::min(want - step + 1, frames.rbegin()->first);
+            std::erase_if(failed, [&](int64_t i) { return i < oldest || i > reach; });
             ready.notify_all();
         }
     }
@@ -247,24 +359,50 @@ struct Lane {
         absent::Frame pick;
         sk_sp<SkImage> picture;
         bool have = false, gone = false;
+        const int64_t asked = index;
         int64_t nearest = -1;
         {
             std::unique_lock<std::mutex> hold(lock);
+            live = waitMs < kLiveWaitMs && DesktopPlaying(desktop);
+            const bool back = live && Backwards && (want < 0 || index < want || index - want > kMostStride || (index == want && backward));
+            if (back != backward || (back && index > want)) {
+                frames.clear();
+                pictures.clear();
+                failed.clear();
+                cursor = -1;
+                moved = 0;
+                backward = back;
+            }
             if (from < 0 || want < 0 || index < want || index - want > kMostStride) from = index;
             if (want >= 0 && index > want && index - want <= kMostStride) stride = index - want;
             else if (want >= 0 && index != want) stride = 1;
             want = index;
+            wantedBy = layer;
+            if (!back && target >= 0 && !cut && (targetBy == layer || waitMs < 0) && std::abs(index - target) > kMostStride && (!live || index < target || keyWithin(target, index) >= 0)) {
+                cut = true;
+                decoder->interrupt(true);
+            }
             wake.notify_one();
             if (waitMs < 0) {
                 at = index;
-                return 0;
+                return frames.count(index) ? 1 : 0;
             }
             ready.wait_for(hold, std::chrono::milliseconds(std::max(waitMs, 0)), [&] {
-                const auto found = frames.find(index);
-                return failed.count(index) || pictures.count(index) || (found != frames.end() && !Converted(found->second));
+                if (back) return dead || shown || failed.count(index) || frames.lower_bound(index) != frames.end();
+                const int64_t near = shownFor(index);
+                const auto found = frames.find(near);
+                return dead || failed.count(near) || pictures.count(near) || (found != frames.end() && !Converted(found->second));
             });
+            if (waitMs >= kLiveWaitMs) DesktopWorked(1);
+            if (!back) index = shownFor(index);
             auto found = frames.find(index);
-            if (found != frames.end()) {
+            if (back) {
+                found = frames.lower_bound(index);
+                if (found != frames.end()) {
+                    have = found->first == index;
+                    if (found->first != shownIndex || !shown) pick = found->second, nearest = found->first;
+                } else gone = !shown && failed.count(index) != 0;
+            } else if (found != frames.end()) {
                 have = true;
                 if (shownIndex != index || !shown) {
                     pick = found->second;
@@ -285,19 +423,32 @@ struct Lane {
         }
         if (pick) {
             GrDirectContext* context = DesktopContext(desktop);
-            sk_sp<SkImage> made = picture && context ? SkImages::TextureFromImage(context, picture.get()) : picture;
+            DrawingStep step("handing over a video picture");
+            if (waitMs >= kLiveWaitMs) flat = Flat(pick);
+            sk_sp<SkImage> made;
+#ifndef __APPLE__
+            made = PlanesImage(context, pick);
+#endif
+            if (!made) made = picture && context ? SkImages::TextureFromImage(context, picture.get()) : picture;
             if (!made) made = FfampImage(context, pick);
             if (made) {
                 shown = std::move(made);
                 shownIndex = nearest >= 0 ? nearest : index;
             } else if (nearest < 0) gone = true;
         }
-        at = index;
+        at = asked;
         if (shown) { if (layer) DesktopInstallLayer(desktop, uri, layer, shown); else DesktopInstall(desktop, uri, shown); }
         if (have && shownIndex == index) return 1;
         return gone ? -1 : 0;
     }
 };
+
+void Retire(std::unique_ptr<Lane> lane) {
+    if (!lane) return;
+    lane->shown.reset();
+    lane->stop();
+    std::thread([dead = std::move(lane)]() mutable { dead.reset(); }).detach();
+}
 
 struct Video {
     std::string path;
@@ -307,11 +458,34 @@ struct Video {
     double info[7] = {};
     std::chrono::steady_clock::time_point batch, lastBatch;
     bool shownSinceWarm = true;
+    size_t limit = kLanes;
+    std::chrono::steady_clock::time_point limitedAt;
+
+    ~Video() {
+        for (auto& lane : lanes) lane->stop();
+    }
+
+    bool drop() {
+        const size_t before = lanes.size();
+        std::erase_if(lanes, [](const auto& lane) {
+            std::lock_guard<std::mutex> hold(lane->lock);
+            return lane->dead;
+        });
+        if (lanes.size() == before) return false;
+        limit = std::max<size_t>(1, lanes.size());
+        limitedAt = std::chrono::steady_clock::now();
+        return true;
+    }
 
     Lane* route(int64_t index, int64_t layer, bool warm = false) {
         const auto now = std::chrono::steady_clock::now();
+        const bool backwards = Backwards;
         const int side = WantedSide.load();
-        lanes.erase(std::remove_if(lanes.begin(), lanes.end(), [&](const auto& lane) { return lane->side != side; }), lanes.end());
+        if (now - limitedAt > kForgotten) limit = kLanes;
+        for (auto it = lanes.begin(); it != lanes.end();) {
+            if ((*it)->side != side) { Retire(std::move(*it)); it = lanes.erase(it); }
+            else ++it;
+        }
         if (warm && shownSinceWarm) {
             lastBatch = batch;
             batch = now;
@@ -324,14 +498,14 @@ struct Video {
             if (busy(*lane)) continue;
             const int64_t d = index - lane->at;
             const int64_t score = lane->owner == layer ? -1 : d;
-            if (lane->at >= 0 && d >= 0 && d <= 60 && score < gap) gap = score, best = lane.get();
+            if (lane->at >= 0 && (d >= 0 || (backwards && lane->owner == layer)) && d <= 60 && score < gap) gap = score, best = lane.get();
         }
         for (auto& lane : lanes) if (!best && lane->owner == layer) best = lane.get();
         for (auto& lane : lanes) if (!best && lane->at < 0) best = lane.get();
-        const size_t most = FewerFrames ? 2 : kLanes;
+        const size_t most = std::min<size_t>(limit, FewerFrames ? 2 : kLanes);
         const auto crowded = [&] { return !warm && lanes.size() < most && std::all_of(lanes.begin(), lanes.end(), [&](const auto& lane) { return lane->used + lanes.size() > turns; }); };
         if (!best && (lanes.size() < std::min<size_t>(3, most) || crowded())) {
-            if (auto made = Lane::open(path)) best = lanes.emplace_back(std::move(made)).get();
+            if (auto made = Lane::open(path, true)) best = lanes.emplace_back(std::move(made)).get();
         }
         if (!best) {
             for (auto& lane : lanes) if (!busy(*lane) && (!best || lane->used < best->used)) best = lane.get();
@@ -356,6 +530,7 @@ struct Video {
         while (lanes.size() > kKeptLanes) {
             auto stale = std::min_element(lanes.begin(), lanes.end(), [](const auto& a, const auto& b) { return a->usedAt < b->usedAt; });
             if (stale->get() == best || now - (*stale)->usedAt <= kForgotten) break;
+            Retire(std::move(*stale));
             lanes.erase(stale);
         }
         for (auto& lane : lanes) {
@@ -367,10 +542,17 @@ struct Video {
     }
 
     int show(jlong desktop, const std::string& uri, int64_t t, int waitMs, int64_t layer) {
+        if (waitMs < 0 && Backwards) return 0;
         auto it = std::upper_bound(times.begin(), times.end(), t);
         const int64_t index = it == times.begin() ? 0 : (it - times.begin()) - 1;
-        Lane* lane = route(index, layer, waitMs < 0);
-        return lane ? lane->show(desktop, uri, index, waitMs, layer) : 0;
+        for (;;) {
+            Lane* lane = route(index, layer, waitMs < 0);
+            if (!lane) return 0;
+            const int found = lane->show(desktop, uri, index, waitMs, layer);
+            if (!drop()) return found;
+            if (lanes.empty()) return -1;
+            if (waitMs < kLiveWaitMs) return found;
+        }
     }
 };
 
@@ -411,12 +593,18 @@ JNIEXPORT jint JNICALL JNI(ffampVideoFrameLayer)(JNIEnv* e, jobject, jlong h, jl
     return video(v)->show(h, DesktopString(e, uri), timeUs, waitMs, layer);
 }
 JNIEXPORT void JNICALL JNI(ffampVideoClose)(JNIEnv*, jobject, jlong v) { delete video(v); }
+JNIEXPORT jboolean JNICALL JNI(ffampVideoFlat)(JNIEnv*, jobject, jlong v, jlong layer) {
+    for (const auto& lane : video(v)->lanes) if (lane->owner == layer) return lane->flat ? JNI_TRUE : JNI_FALSE;
+    return JNI_FALSE;
+}
 JNIEXPORT jint JNICALL JNI(ffampVideoRest)(JNIEnv*, jobject, jlong v) {
     const jint rested = (jint)video(v)->lanes.size();
+    for (auto& lane : video(v)->lanes) Retire(std::move(lane));
     video(v)->lanes.clear();
     return rested;
 }
 JNIEXPORT void JNICALL JNI(ffampFullFrames)(JNIEnv*, jobject, jboolean on) { WantedSide = on == JNI_TRUE ? 0 : kPreviewSide; }
+JNIEXPORT void JNICALL JNI(ffampBackwards)(JNIEnv*, jobject, jboolean on) { Backwards = on == JNI_TRUE; }
 JNIEXPORT void JNICALL JNI(ffampFewerFrames)(JNIEnv*, jobject, jboolean on) {
 #if defined(__APPLE__) && TARGET_OS_IPHONE
     on = JNI_TRUE;

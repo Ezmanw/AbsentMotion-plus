@@ -161,7 +161,7 @@ object FfmpegJudge : MediaEngine {
         return MediaStream(started.inputStream, started)
     }
 
-    override fun videoSource(file: File, maxSide: Int, maxPixels: Int): VideoSource = FfmpegVideoSource(file, ffmpeg, ffprobe, maxSide, maxPixels)
+    override fun videoSource(file: File, maxSide: Int, maxPixels: Int, software: Boolean): VideoSource = FfmpegVideoSource(file, ffmpeg, ffprobe, maxSide, maxPixels)
 
     private fun seconds(us: Long) = "%.6f".format(Locale.ROOT, us / 1e6)
 
@@ -210,6 +210,7 @@ object FfmpegJudge : MediaEngine {
             AudioFormat.Wav16 -> listOf("-c:a", "pcm_s16le", "-f", "wav")
             AudioFormat.Wav24 -> listOf("-c:a", "pcm_s24le", "-f", "wav")
             AudioFormat.Flac -> listOf("-c:a", coder("flac", "FLAC"), "-compression_level", "5", "-f", "flac")
+            AudioFormat.Flac24 -> listOf("-c:a", coder("flac", "FLAC"), "-sample_fmt", "s32", "-compression_level", "5", "-f", "flac")
             AudioFormat.M4a -> listOf("-c:a", DeskEncoders.audio(AudioCodec.Aac, s.audio.bitrateKbps).firstOrNull() ?: coder("aac", AudioCodec.Aac.label)) + bitrate + listOf("-f", "ipod")
             AudioFormat.Ogg -> (DeskEncoders.audio(AudioCodec.Opus).firstOrNull() ?: coder("libopus", AudioCodec.Opus.label)).let { listOf("-c:a", it) + FfmpegArgs.audioExtra(it) } + bitrate + listOf("-f", "ogg")
             AudioFormat.Mp3 -> listOf("-c:a", coder("libmp3lame", "MP3")) + bitrate + listOf("-f", "mp3")
@@ -217,7 +218,10 @@ object FfmpegJudge : MediaEngine {
         return FfmpegSink(listOf("-f", if (floats) "f32le" else "s16le", "-ar", "$rate", "-ac", "2", "-i", "-", "-ar", "$rate", "-ac", "${s.audio.channels}") + encode + listOf("-y", result.path), log)
     }
 
-    override fun frameTimes(file: File, decoded: Boolean, from: String): List<Long> {
+    override fun frameTimes(file: File, decoded: Boolean, from: String): List<Long> =
+        (1..4).firstNotNullOfOrNull { readTimes(file, decoded, from).ifEmpty { null } }.orEmpty()
+
+    private fun readTimes(file: File, decoded: Boolean, from: String): List<Long> {
         val process = start(listOf(ffprobe, "-v", "error", "-select_streams", "v:0", "-read_intervals", from, "-show_entries", "${if (decoded) "frame" else "packet"}=pts_time", "-of", "csv=p=0", file.path))
         return process.inputStream.bufferedReader().readText().also { process.waitFor() }.lines().mapNotNull { it.trim().trimEnd(',').toDoubleOrNull()?.let { t -> (t * 1e6).toLong() } }
     }
@@ -240,7 +244,7 @@ object FfmpegJudge : MediaEngine {
         val color = runCatching { app.absentmotion.desk.DeskProbe.of(input).video }.getOrNull()
         val kept = job.fps <= 0
         val settings = ExportSettings(min(job.width, job.height), if (kept) color?.fps?.roundToInt()?.coerceIn(1, 240) ?: 30 else job.fps)
-        val encoder = DeskEncoders.video(Codec.H264).filterNot { it.endsWith("_ffamp") }.firstOrNull { DeskEncoders.works(it, settings, job.width, job.height) } ?: "libx264"
+        val encoder = DeskEncoders.video(Codec.H264).filterNot { it.endsWith("_ffamp") || it.endsWith("_vaapi") }.firstOrNull { DeskEncoders.works(it, settings, job.width, job.height) } ?: "libx264"
         val args = FfmpegArgs.videoArgs(encoder, settings, job.width, job.height, job.bitrate).toMutableList()
         for ((flag, value) in listOf("-colorspace" to color?.space, "-color_primaries" to color?.primaries, "-color_trc" to color?.transfer, "-color_range" to color?.range)) {
             if (!value.isNullOrBlank() && value != "unknown" && value != "gbr" && !value.startsWith("reserved") && flag in args) args[args.indexOf(flag) + 1] = value
@@ -319,7 +323,7 @@ object FfmpegJudge : MediaEngine {
 
     override fun gifVideo(plan: GifPlan, alive: () -> Boolean): GifPlan {
         val encoder = if ("libx264" in DeskEncoders.available) listOf("-c:v", "libx264")
-            else DeskEncoders.video(Codec.H264).filterNot { it.endsWith("_ffamp") }.firstOrNull { DeskEncoders.works(it, ExportSettings(minOf(plan.width, plan.height), 30), plan.width, plan.height) }?.let { listOf("-c:v", it, "-b:v", "20M") } ?: listOf("-c:v", "libx264")
+            else DeskEncoders.video(Codec.H264).filterNot { it.endsWith("_ffamp") || it.endsWith("_vaapi") }.firstOrNull { DeskEncoders.works(it, ExportSettings(minOf(plan.width, plan.height), 30), plan.width, plan.height) }?.let { listOf("-c:v", it, "-b:v", "20M") } ?: listOf("-c:v", "libx264")
         fun encode(file: File, mask: Boolean) {
             if (!alive()) throw CancellationException()
             val filter = "scale=${plan.width}:${plan.height}:flags=neighbor,format=rgba," +

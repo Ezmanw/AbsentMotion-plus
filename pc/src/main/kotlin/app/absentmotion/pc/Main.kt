@@ -44,7 +44,10 @@ import kotlin.math.roundToInt
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 fun main(args: Array<String>) {
     System.getProperty("am.startMarker")?.let { runCatching { File(it).delete() } }
+    if ("--mcp" in args) { app.absentmotion.pc.mcp.runMcp(); System.exit(0); return }
     if (args.firstOrNull() == app.absentmotion.engine.GpuGuard.PROBE) { app.absentmotion.engine.GpuGuard.probeChild(); return }
+    if (args.firstOrNull() == app.absentmotion.export.EncoderGuard.PROBE) { app.absentmotion.export.EncoderGuard.probeChild(); return }
+    app.absentmotion.desk.DeskMemory.tune()
     System.setProperty("apple.awt.application.appearance", "system")
     app.absentmotion.ui.home.localFeed()?.let { app.absentmotion.ui.home.Updates.source = it }
     app.absentmotion.ui.home.localCommunity()?.let { app.absentmotion.library.CommunityFeed.source = it }
@@ -68,10 +71,11 @@ fun main(args: Array<String>) {
     val files = DeskOpen.fromArguments(args)
     if (!DeskInstance.claim(files)) return
     runCatching { app.absentmotion.engine.GpuGuard.start() }
+    runCatching { app.absentmotion.export.EncoderGuard.start() }
     DeskOpen.offer(files)
     DeskOpen.listenForFiles()
     DeskInstance.serve { DeskOpen.offer(it); DeskOpen.raise() }
-    Runtime.getRuntime().addShutdownHook(Thread { DeskOs.stopTools() })
+    Runtime.getRuntime().addShutdownHook(Thread { DeskOs.stopTools(); runCatching { app.absentmotion.pc.mcp.McpLocks.hold(null) } })
     app.absentmotion.Tier.hashCode()
     app.absentmotion.desk.DeskWrap.install()
     application {
@@ -89,6 +93,7 @@ fun main(args: Array<String>) {
         val scope = rememberCoroutineScope()
         remember { desk.quitNow = { app.absentmotion.ui.home.UpdateInstall.rearm(); exitApplication() } }
         LaunchedEffect(desk.settings.discordStatus) { DiscordPresence.enable(desk.settings.discordStatus) }
+        LaunchedEffect(desk.editor?.projectId) { app.absentmotion.pc.mcp.McpLocks.hold(desk.editor?.projectId) }
         LaunchedEffect(desk.settings.dragPastEdge) { app.absentmotion.desk.DeskWrap.edges.on = desk.settings.dragPastEdge && app.absentmotion.platform.PlatformFeatures.dragPastEdge }
         LaunchedEffect(DeskOpen.raised.intValue) { if (DeskOpen.raised.intValue > 0) desk.hidden = false }
         DisposableEffect(Unit) {

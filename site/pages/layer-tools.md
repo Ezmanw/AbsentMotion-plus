@@ -21,7 +21,7 @@ The large buttons come in two pages. Swipe the grid sideways to go from one page
 | Camera | Camera Options, Transform, Effects, Presets, Camera Moves |
 | 3D model | Model Options, Opacity, Transform, Presets, Effects |
 | Light | Light options, Transform |
-| Audio | Presets, Effects (including Voice filters), **Mark Beats**, AI (Reduce Noise and Auto captions) |
+| Audio | Presets, Effects (including Voice filters), **Beat Markers**, **Beat Link**, AI (Reduce Noise and Auto captions) |
 
 A photo or video is a rectangle with a picture fill, so it has the same tools as a shape.
 
@@ -45,7 +45,7 @@ Tabs on the right: **Move**, **Rotate**, **Size**, **Skew**. The pivot is inside
 - **Tilt** (on a computer). **X ROTATION** and **Y ROTATION** in degrees, for 3D tilt. See [Camera layers and 3D](@camera-3d).
 - **Skew.** **X SKEW** and **Y SKEW** in degrees.
 - **Pivot** (double-tap Move; on a computer, the Pivot tab). The point the layer turns and scales around, in pixels from the middle of the layer. Type **X** and **Y**, drag the trackpad, tap one of the nine squares for a corner, an edge or the center, or drag the marker on the canvas. The layer and its child layers stay where they are.
-- **More** has **Reset Location**, **Reset Rotation**, **Reset Scale**, **Reset 3D Rotation**, **Reset Skew**, **Reset Pivot** and **Reset Transform** (all six), and on a phone or tablet **Pivot**, **3D rotation** and **Free rotate**.
+- **More** has **Reset Location**, **Reset Rotation**, **Reset Scale**, **Reset 3D Rotation**, **Reset Skew**, **Reset Pivot** and **Reset Transform** (all six), and on a phone or tablet **Pivot**, **3D rotation** and **Free rotate**. On the **Move** and **Pivot** tabs it also has **Move along its own axes**, with a tick when it is on. Then dragging the trackpad moves a turned or tilted layer along its own directions instead of the screen's, and the red guides are off.
 
 ![The Transform panel: the tabs (1), the trackpad (2) and the X, Y and Z boxes (3).](img/lt-transform.webp)
 
@@ -63,7 +63,7 @@ Tabs at the top: **None**, **Color**, **Gradient**, **Media**.
 
 - **Color.** The colors of the chosen palette (the **Default** palette has fourteen), then your saved colors. The bar at the top shows the palette's name, which opens your [palettes](#color-palettes), and the color as #RRGGBB with its opacity; the **+** on it saves the current color. Three buttons: **Eyedropper** (touch the preview to sample a color), **Color sliders** and **Full color picker** (a color wheel or HSV and RGB sliders with a hex field).
 - **Gradient.** Pick linear, radial or sweep, then a start and an end color. Two handles on the preview move the gradient. A gradient has exactly two colors.
-- **Media.** Fills the shape or the letters of a text layer with a photo or video. Tapping it opens the picker. **Select media** swaps the picture or video for another one and keeps everything else about the layer (its timing, keyframes, effects and masks), also on photo and video clips. **Fill**, **Fit** and **Stretch** set how it fits the layer.
+- **Media.** Fills the shape or the letters of a text layer with a photo or video, or with an SVG file, which becomes a sharp picture with a transparent background. Tapping it opens the picker. **Select media** swaps the picture or video for another one and keeps everything else about the layer (its timing, keyframes, effects and masks), also on photo and video clips. **Fill**, **Fit** and **Stretch** set how it fits the layer.
 
 ![Fill & Color: the tabs (1), the color bar (2), the swatches (3) and Eyedropper, Color sliders and Full color picker (4).](img/lt-fill.webp)
 
@@ -116,15 +116,26 @@ Groups and assets have a **Frame** button. It picks which frame of the group's o
 - Without keyframes, the frame you pick shows for the whole clip. The keyframe button keys it, and once there are keys, picking a frame at another time adds a key there. Each key holds its frame until the next key. Choose another easing for a key to count through the frames in between instead.
 - **Off** removes the chosen frame and its keys, so the group plays its own timeline again. It shows only while a frame is chosen.
 
+A strip of small pictures of every frame shows below when the panel has room. Tap a picture to choose that frame.
+
+Under the strip are the **parts** of the group. A part is a named marker (bookmark) inside the group: it plays from that marker to the next marker, or to the last frame. Tap a name to play that part. **Loop** repeats it and **Play once** plays it once and stays on its last frame. A part is also keyframed by the keyframe button. Without any named marker the panel says "Name markers inside this group to play its parts from here". To name a marker, open the group with **Edit Group** and hold a marker on the ruler: see [The timeline](@timeline#bookmarks).
+
 Until you choose a frame, the box shows in a dimmer color the frame that plays at the playhead.
+
+**All frames** shows every frame of the group at once, as small pictures. Tap a picture to show that frame.
+
+- **Create keyframe** is on at first. A tap then changes the group only from the playhead on. Before that, the group plays as before, with its sound. With the switch off, a tap changes the whole clip.
+- **Single frame** holds the frame you tap. **Play once** plays on from it one time. **Loop** repeats it.
+- Show the pictures as cards or as a list, and drag the slider to change their size.
+- The filter shows **All frames**, **Named parts** or **Only changes**.
 
 ### Camera Options, Light options and Model Options
 
 See [Camera layers and 3D](@camera-3d).
 
-### Mark Beats
+### Beat Markers
 
-On an audio layer, **Mark Beats** adds a bookmark on every beat of the sound. It does the same as **Mark Beats** in the layer menu: see [Audio](@audio).
+On an audio layer, **Beat Markers** adds a bookmark on every beat of the sound. It does the same as **Mark Beats** in the layer menu: see [Audio](@audio).
 
 ### Volume
 
@@ -138,4 +149,4 @@ These four buttons are on page 2 of a video clip's grid (a GIF counts as a video
 
 ### Effects and Presets
 
-See [Using effects](@effects-guide) and [Assets, templates and presets](@assets-templates).
+See [Using effects](@effects-guide) and [Assets, templates and presets](@assets-templates). In the **Effects** panel, **More** has **Remove All Effects**, which deletes every effect of the layer in one step. It is grayed when the layer has none.

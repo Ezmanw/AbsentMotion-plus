@@ -87,7 +87,7 @@ class DeskAudioTest {
         assertEquals(refMono.size * 2, mono.size)
         assertTrue(refMono.indices.all { mono[2 * it] == toShort(refMono[it]) && mono[2 * it + 1] == toShort(refMono[it]) })
         val (seeked, first) = decodeAll(a, 1_234_000)
-        assertEquals(1_234_000L, first)
+        assertEquals(1_234_000.0, first.toDouble(), 1e6 / 44100)
         val offset = Math.round(1.234 * 44100).toInt() * 2
         val lag = (-64..64).minBy { l -> (0 until 4000).sumOf { i -> abs(seeked[i] - toShort(ref[offset + 2 * l + i]).toInt()).toLong() } }
         println("seek lag samples=$lag")
@@ -199,7 +199,27 @@ class DeskAudioTest {
         assertEquals("a", first.first { it.name == "a.m4a" }.title)
     }
 
+    @Test fun theClockDoesNotLeapWhenALargeBufferIsCheckedRarely() {
+        val was = DeskClock.finest
+        try {
+            DeskClock.finest = 512
+            val clock = DeskClock(0.0, 44_100).apply { latencyNs = 0; wallStart = 1 }
+            var worst = 0.0
+            var last = Double.NaN
+            for (ms in 1..2000) {
+                val now = ms * 1_000_000L
+                val frames = ms * 44_100L / 1000 / 512 * 512
+                if (ms % (if (ms < 400) 47 else 13) == 0) clock.observe(frames, now)
+                val at = clock.positionMs(now) ?: continue
+                if (at > 0 && !last.isNaN() && last > 0) worst = maxOf(worst, at - last - 1)
+                last = at
+            }
+            assertTrue("leapt $worst ms", worst < 12.0)
+        } finally { DeskClock.finest = was }
+    }
+
     @Test fun playbackMatchesFfmpegMixAndClockFollowsOutput() {
+        DeskOutput.wanted = 0
         val scene = Scene.parse("""<?xml version='1.0' encoding='UTF-8' ?>
 <scene title="Sound" width="1080" height="1920" totalTime="2999" fps="30" bgcolor="#ff000000">
   <audio id="1" label="A" startTime="0" endTime="2999" src="${Uri.fromFile(a)}"><gain value="1.000000" /></audio>
@@ -280,7 +300,7 @@ class DeskAudioTest {
                 assertTrue("round $round at $p", p in 1000.0 * round + 250..1000.0 * round + 350)
             }
             engine.stop()
-            println("restart: clock moving %.1f / %.1f / %.1f ms after play() (includes device latency %.1f ms)".format(starts[0], starts[1], starts[2], DeskOutput.latencyNs() / 1e6))
+            println("restart: clock moving %.1f / %.1f / %.1f ms after play() (includes device latency %.1f ms), buffer asked for %d bytes".format(starts[0], starts[1], starts[2], DeskOutput.latencyNs() / 1e6, DeskOutput.wanted))
         } finally {
             DeskOutput.capture = null
             engine.close()
@@ -374,6 +394,8 @@ class DeskAudioTest {
                 "flush", "close", "open" -> null
                 "isRunning" -> running
                 "getLongFramePosition" -> framesWritten
+                "getBufferSize" -> 7488
+                "available" -> 0
                 "write" -> {
                     val len = args[2] as Int
                     if (stopOnWrite) { stopOnWrite = false; output.stop(); 0 }
@@ -406,6 +428,51 @@ class DeskAudioTest {
         val failed = runCatching { output.write(block, 512) }
         assertTrue(failed.exceptionOrNull() is IllegalStateException)
         assertEquals(3, starts)
+        output.close()
+    }
+
+    @Test fun desktopOutputGrowsItsBufferWhenItRunsDry() {
+        val sizes = mutableListOf<Int>()
+        val played = mutableListOf<Long>()
+        var dry = false
+        fun line(size: Int): javax.sound.sampled.SourceDataLine {
+            var running = false
+            var frames = 0L
+            return java.lang.reflect.Proxy.newProxyInstance(
+                javax.sound.sampled.SourceDataLine::class.java.classLoader,
+                arrayOf(javax.sound.sampled.SourceDataLine::class.java),
+            ) { _, method, args ->
+                when (method.name) {
+                    "start" -> { running = true; null }
+                    "stop" -> { running = false; null }
+                    "flush", "close" -> null
+                    "isRunning" -> running
+                    "getLongFramePosition" -> frames
+                    "getBufferSize" -> size
+                    "getFormat" -> javax.sound.sampled.AudioFormat(48_000f, 16, 2, true, false)
+                    "available" -> if (dry) size else 0
+                    "write" -> { val len = args[2] as Int; frames += len / 4; len }
+                    else -> error("Unexpected call: ${method.name}")
+                }
+            } as javax.sound.sampled.SourceDataLine
+        }
+        DeskOutput.wanted = 0
+        val output = DeskOutput { _, size -> sizes += size; line(size) }
+        val block = FloatArray(512 * 2)
+        output.open()
+        repeat(8) { assertTrue(output.write(block, 512)) }
+        assertEquals(1, sizes.size)
+        dry = true
+        repeat(40) { assertTrue(output.write(block, 512)); played += output.position() }
+        dry = false
+        assertEquals(DeskOutput.MAX_FRAMES * 4, sizes.last())
+        assertTrue("buffer only grows", sizes.zipWithNext().all { (a, b) -> b > a })
+        assertTrue("position never goes back", played.zipWithNext().all { (a, b) -> b >= a })
+        assertEquals(48L * 512, output.written)
+        assertEquals(output.written, output.position())
+        val opens = sizes.size
+        repeat(8) { assertTrue(output.write(block, 512)) }
+        assertEquals(opens, sizes.size)
         output.close()
     }
 

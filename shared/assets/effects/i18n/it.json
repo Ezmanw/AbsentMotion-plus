@@ -175,10 +175,124 @@
     "terminal": "Terminale"
    }
   },
+  "audioreact": {
+   "aliases": [
+    "Reattivo all’audio",
+    "Scossa sui bassi",
+    "Reagisci al suono"
+   ],
+   "description": "Muove il livello con l’audio del progetto: un suono più forte lo ingrandisce, ruota, sposta, scuote o sfuma. Segui tutto l’audio, solo i bassi, le voci al centro o gli alti. Non servono marcatori dei battiti.",
+   "name": "Reazione audio",
+   "params": {
+    "attack": {
+     "label": "Salita"
+    },
+    "audioSource": {
+     "label": "Audio"
+    },
+    "band": {
+     "label": "Segui",
+     "options": [
+      "Volume",
+      "Bassi",
+      "Medi",
+      "Alti"
+     ]
+    },
+    "fade": {
+     "label": "Sfuma se piano"
+    },
+    "move": {
+     "label": "Sposta"
+    },
+    "release": {
+     "label": "Discesa"
+    },
+    "rotation": {
+     "label": "Ruota"
+    },
+    "scale": {
+     "label": "Dimensione"
+    },
+    "shake": {
+     "label": "Scuoti"
+    },
+    "threshold": {
+     "label": "Ignora sotto"
+    }
+   }
+  },
+  "audiospectrum": {
+   "aliases": [
+    "Visualizer",
+    "Visualizzatore audio",
+    "Barre equalizzatore",
+    "Barre musicali"
+   ],
+   "description": "Disegna barre, una linea o un anello che si muovono con l’audio del progetto, dai bassi a sinistra agli alti a destra. Scegli quale audio segue, quante barre ci sono e quanto velocemente scendono. Senza audio le barre restano ferme.",
+   "name": "Spettro audio",
+   "params": {
+    "across": {
+     "label": "Colore lungo la forma"
+    },
+    "audioSource": {
+     "label": "Audio"
+    },
+    "color1": {
+     "label": "Colore"
+    },
+    "color2": {
+     "label": "Colore 2"
+    },
+    "count": {
+     "label": "Barre"
+    },
+    "gap": {
+     "label": "Spazio"
+    },
+    "height": {
+     "label": "Altezza"
+    },
+    "keep": {
+     "label": "Mostra livello"
+    },
+    "radius": {
+     "label": "Grandezza anello"
+    },
+    "rest": {
+     "label": "Altezza a riposo"
+    },
+    "roundness": {
+     "label": "Rotondità"
+    },
+    "sensitivity": {
+     "label": "Sensibilità"
+    },
+    "smoothing": {
+     "label": "Fluidità"
+    },
+    "style": {
+     "label": "Stile",
+     "options": [
+      "Barre",
+      "Barre speculari",
+      "Linea",
+      "Anello"
+     ]
+    }
+   }
+  },
   "autoshake": {
    "description": "Sposta il livello in modo casuale nel tempo entro i limiti impostati.",
    "name": "Scuotimento automatico",
    "params": {
+    "alight": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
+    },
     "angle": {
      "label": "Angolo"
     },
@@ -524,6 +638,48 @@
     },
     "tuneTail": {
      "label": "Regola fine"
+    },
+    "pivot": {
+     "label": "Inizia dal perno"
+    }
+   }
+  },
+  "bitwisecorruption": {
+   "description": "Applica artefatti di databending con operazioni bitwise sui byte, scambi di pixel con XOR sulle coordinate, spostamenti circolari di righe di blocchi, quantizzazione dei macroblocchi e corruzione della crominanza YCbCr.",
+   "name": "Corruzione bitwise",
+   "params": {
+    "amount": {
+     "label": "Quantità"
+    },
+    "bits": {
+     "label": "Bit"
+    },
+    "blockSize": {
+     "label": "Dimensione blocco"
+    },
+    "chromaShift": {
+     "label": "Spostamento crominanza"
+    },
+    "coordXor": {
+     "label": "XOR coordinate"
+    },
+    "operation": {
+     "label": "Operazione",
+     "options": [
+      "XOR",
+      "AND",
+      "OR",
+      "Shift"
+     ]
+    },
+    "quantize": {
+     "label": "Livelli di quantizzazione"
+    },
+    "rate": {
+     "label": "Frequenza"
+    },
+    "seed": {
+     "label": "Seme"
     }
    }
   },
@@ -632,6 +788,155 @@
       "Standard"
      ]
     }
+   }
+  },
+  "bones": {
+   "aliases": [
+    "Ossa",
+    "Rig",
+    "Scheletro",
+    "Rig personaggio",
+    "Ossa marionetta"
+   ],
+   "description": "Mette uno scheletro dentro un’immagine, un disegno o un gruppo: disegnaci sopra le ossa, poi ruotale e l’immagine si piega con loro. Le ossa seguono quello a cui sono appese, una mano può tirare tutto il braccio, e capelli, orecchie o code possono oscillare da soli.",
+   "name": "Ossa 2D",
+   "params": {
+    "damping": {
+     "label": "Smorzamento"
+    },
+    "detail": {
+     "label": "Dettaglio"
+    },
+    "drag": {
+     "label": "Resistenza dell’aria"
+    },
+    "gravity": {
+     "label": "Gravità"
+    },
+    "limit": {
+     "label": "Oscillazione massima"
+    },
+    "physics": {
+     "label": "Oscilla",
+     "options": [
+      "No",
+      "Ossa scelte",
+      "Tutte le ossa"
+     ]
+    },
+    "reach": {
+     "label": "Portata"
+    },
+    "softness": {
+     "label": "Morbidezza"
+    },
+    "stiffness": {
+     "label": "Rigidità"
+    },
+    "wind": {
+     "label": "Vento"
+    }
+   }
+  },
+  "book3d": {
+   "aliases": [
+    "Album di foto",
+    "Rivista",
+    "Giro pagina",
+    "Flip book"
+   ],
+   "description": "Un libro con pagine da sfogliare. Applicalo a un gruppo: ogni livello del gruppo diventa una pagina, il livello più basso è la copertina. Anima Pagina per aprire il libro e girare una pagina dopo l’altra. Su un solo livello tutte le pagine mostrano la stessa immagine.",
+   "name": "Libro 3D",
+   "params": {
+    "bend": {
+     "label": "Curvatura"
+    },
+    "closes": {
+     "label": "Chiudi alla fine"
+    },
+    "color": {
+     "label": "Colore copertina"
+    },
+    "cover": {
+     "label": "Immagine sulla copertina"
+    },
+    "fit": {
+     "label": "Immagine",
+     "options": [
+      "Riempi",
+      "Adatta",
+      "Estendi"
+     ]
+    },
+    "light": {
+     "label": "Angolo luce"
+    },
+    "margin": {
+     "label": "Margine"
+    },
+    "order": {
+     "label": "Prima pagina",
+     "options": [
+      "Livello più basso",
+      "Livello in alto"
+     ]
+    },
+    "page": {
+     "label": "Pagina"
+    },
+    "paper": {
+     "label": "Colore carta"
+    },
+    "perspective": {
+     "label": "Prospettiva"
+    },
+    "position": {
+     "label": "Posizione"
+    },
+    "ratio": {
+     "label": "Proporzioni"
+    },
+    "rotX": {
+     "label": "Rotazione X"
+    },
+    "rotY": {
+     "label": "Rotazione Y"
+    },
+    "rotZ": {
+     "label": "Rotazione Z"
+    },
+    "scale": {
+     "label": "Scala"
+    },
+    "shading": {
+     "label": "Ombreggiatura"
+    },
+    "shadow": {
+     "label": "Ombra"
+    },
+    "shape": {
+     "label": "Forma pagina",
+     "options": [
+      "Come l’immagine",
+      "Proporzioni tue"
+     ]
+    },
+    "shine": {
+     "label": "Lucentezza"
+    },
+    "softness": {
+     "label": "Morbidezza ombra"
+    },
+    "spread": {
+     "label": "Sulle due pagine"
+    },
+    "thickness": {
+     "label": "Spessore"
+    }
+   },
+   "presets": {
+    "flip-through": "Sfoglia",
+    "open": "Apri"
    }
   },
   "box": {
@@ -759,6 +1064,25 @@
     },
     "width": {
      "label": "Larghezza"
+    },
+    "texTwirl": {
+     "label": "Vortice"
+    },
+    "texFit": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
+    },
+    "orientA": {
+     "label": "Orientamento α"
+    },
+    "orientB": {
+     "label": "Orientamento β"
+    },
+    "orientG": {
+     "label": "Orientamento γ"
     }
    }
   },
@@ -1201,6 +1525,7 @@
      "label": "Stile",
      "options": [
       "Classico",
+      "Standard",
       "Standard"
      ]
     },
@@ -1350,15 +1675,71 @@
     }
    }
   },
+  "codedisintegration": {
+   "description": "Fa avanzare un fronte di disintegrazione sul livello, decodificando i pixel in colonne di codice digitale che cadono, con teste luminose e scie che svaniscono.",
+   "name": "Disintegrazione del codice",
+   "params": {
+    "background": {
+     "label": "Sfondo",
+     "options": [
+      "Trasparente",
+      "Scuro"
+     ]
+    },
+    "bandWidth": {
+     "label": "Larghezza banda"
+    },
+    "cellSize": {
+     "label": "Dimensione cella"
+    },
+    "changeRate": {
+     "label": "Frequenza glifi"
+    },
+    "codeColor": {
+     "label": "Colore codice"
+    },
+    "direction": {
+     "label": "Direzione",
+     "options": [
+      "Dall'alto in basso",
+      "Dal basso in alto",
+      "Da sinistra a destra",
+      "Dissolvenza",
+      "Luminosità"
+     ]
+    },
+    "fallSpeed": {
+     "label": "Velocità di caduta"
+    },
+    "headGlow": {
+     "label": "Bagliore testa"
+    },
+    "keepColor": {
+     "label": "Mantieni colore immagine"
+    },
+    "progress": {
+     "label": "Avanzamento"
+    },
+    "seed": {
+     "label": "Seme"
+    },
+    "trailLength": {
+     "label": "Lunghezza scia"
+    }
+   }
+  },
   "collider2d": {
    "aliases": [
     "Collider",
     "Muro",
     "Hitbox"
    ],
-   "description": "Un muro invisibile per un personaggio 2D Sprite Controller. Aggiungilo a qualsiasi livello, un livello nullo va bene, e scegli un quadrato, un triangolo o un cerchio con larghezza e altezza proprie; si sposta, ruota e scala anche insieme al livello. Mentre guidi un personaggio con il joystick, questo non può entrare nel collider e scivola lungo il bordo. Il contorno si vede solo quando il livello è selezionato o il controller è aperto, e il collider non cambia mai l'aspetto del livello né l'esportazione.",
+   "description": "Un muro invisibile per Sprite Controller e Fisica del testo. Aggiungilo a qualsiasi livello, un livello nullo va bene, e scegli un quadrato, un triangolo o un cerchio con larghezza e altezza proprie; trascina i punti sul contorno per ridimensionarlo, oppure attiva Adatta al livello per seguire la forma del livello o la parte piena della sua immagine. Si sposta, ruota e scala anche insieme al livello. Il contorno si vede solo quando il livello è selezionato o il controller è aperto, e il collider non cambia mai l’aspetto del livello né l’esportazione.",
    "name": "Collider 2D",
    "params": {
+    "fit": {
+     "label": "Adatta al livello"
+    },
     "height": {
      "label": "Altezza"
     },
@@ -1627,6 +2008,48 @@
     }
    }
   },
+  "copies3d": {
+   "description": "Dispone copie del livello in 3D una accanto all'altra, una sopra l'altra e una dietro l'altra. Una camera vede ogni copia dal proprio lato.",
+   "name": "Copie 3D",
+   "params": {
+    "countX": {
+     "label": "Copie X"
+    },
+    "countY": {
+     "label": "Copie Y"
+    },
+    "countZ": {
+     "label": "Copie Z"
+    },
+    "distanceX": {
+     "label": "Distanza X"
+    },
+    "distanceY": {
+     "label": "Distanza Y"
+    },
+    "distanceZ": {
+     "label": "Distanza Z"
+    },
+    "turnX": {
+     "label": "Rotazione X"
+    },
+    "turnY": {
+     "label": "Rotazione Y"
+    },
+    "turnZ": {
+     "label": "Rotazione Z"
+    },
+    "mirrorX": {
+     "label": "Specchia X"
+    },
+    "mirrorY": {
+     "label": "Specchia Y"
+    },
+    "mirrorZ": {
+     "label": "Specchia Z"
+    }
+   }
+  },
   "countupdown": {
    "description": "Modifica ogni numero in un livello di testo moltiplicandolo e aggiungendo un valore. Animando Moltiplica con keyframe da 0% a 100%, il conteggio arriva al numero inserito. Le parole restano invariate.",
    "name": "Conteggio crescente/decrescente",
@@ -1803,6 +2226,25 @@
     },
     "thickness": {
      "label": "Spessore"
+    },
+    "texTwirl": {
+     "label": "Vortice"
+    },
+    "texFit": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
+    },
+    "orientA": {
+     "label": "Orientamento α"
+    },
+    "orientB": {
+     "label": "Orientamento β"
+    },
+    "orientG": {
+     "label": "Orientamento γ"
     }
    }
   },
@@ -1941,6 +2383,19 @@
     },
     "texRepeatY": {
      "label": "Ripetizioni Y"
+    },
+    "texTwirl": {
+     "label": "Vortice"
+    },
+    "texFit": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
+    },
+    "rounded": {
+     "label": "Bordi arrotondati"
     }
    }
   },
@@ -2088,6 +2543,25 @@
     },
     "texRepeatY": {
      "label": "Ripetizioni Y"
+    },
+    "texTwirl": {
+     "label": "Vortice"
+    },
+    "texFit": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
+    },
+    "orientA": {
+     "label": "Orientamento α"
+    },
+    "orientB": {
+     "label": "Orientamento β"
+    },
+    "orientG": {
+     "label": "Orientamento γ"
     }
    }
   },
@@ -2268,6 +2742,38 @@
     }
    }
   },
+  "directionalecho": {
+   "aliases": [
+    "Scia",
+    "Eco a strisce"
+   ],
+   "description": "Disegna copie sempre più tenui del livello che lasciano una scia in una direzione. Dissolvenza decide quanto presto spariscono, Passo di scala ingrandisce o rimpicciolisce ognuna. Le copie stanno dietro il livello o davanti.",
+   "name": "Eco direzionale",
+   "params": {
+    "angle": {
+     "label": "Angolo"
+    },
+    "count": {
+     "label": "Numero"
+    },
+    "fade": {
+     "label": "Dissolvenza"
+    },
+    "place": {
+     "label": "Copie",
+     "options": [
+      "Dietro",
+      "Davanti"
+     ]
+    },
+    "scaleStep": {
+     "label": "Passo di scala"
+    },
+    "spacing": {
+     "label": "Distanza"
+    }
+   }
+  },
   "displacementmap": {
    "description": "Usa i colori del livello per spostare quelli sottostanti, poi si nasconde; con Mappa impostata su Livello sottostante, sposta questo livello usando quello sottostante.",
    "name": "Mappa di spostamento",
@@ -2383,6 +2889,13 @@
     },
     "slack": {
      "label": "Allentamento"
+    },
+    "style": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
     },
     "zoom": {
      "label": "Scala"
@@ -2573,6 +3086,13 @@
    "description": "Disegna un contorno luminoso e scintillante attorno al livello. Spessore lo allarga in una fascia luminosa; ogni valore di Seme crea un motivo diverso, quindi animandolo si ottengono scintille a ogni fotogramma. Evoluzione crea movimento. Puoi aggiungere linee di contorno interne.",
    "name": "Bordi elettrici",
    "params": {
+    "alight": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
+    },
     "alpha": {
      "label": "Alfa"
     },
@@ -2753,6 +3273,25 @@
     },
     "texRepeatY": {
      "label": "Ripetizioni Y"
+    },
+    "texTwirl": {
+     "label": "Vortice"
+    },
+    "texFit": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
+    },
+    "orientA": {
+     "label": "Orientamento α"
+    },
+    "orientB": {
+     "label": "Orientamento β"
+    },
+    "orientG": {
+     "label": "Orientamento γ"
     }
    }
   },
@@ -3004,6 +3543,53 @@
     }
    }
   },
+  "fisheye": {
+   "aliases": [
+    "Barilotto",
+    "Grandangolo"
+   ],
+   "description": "Un solo cursore da pizzico (negativo) a rigonfiamento (positivo) su tutto il livello. Zoom per riempire tiene pieni i bordi quando pizzichi.",
+   "name": "Fisheye",
+   "params": {
+    "amount": {
+     "label": "Intensità"
+    },
+    "center": {
+     "label": "Centro"
+    },
+    "zoom": {
+     "label": "Zoom per riempire"
+    }
+   }
+  },
+  "flagwave": {
+   "aliases": [
+    "Stoffa",
+    "Bandiera al vento"
+   ],
+   "description": "Fa ondeggiare il livello come stoffa al vento, con luci e ombre morbide sulle pieghe. Angolo decide la direzione in cui sventola la bandiera, Lato fissato tiene fermo il bordo da cui pende.",
+   "name": "Onda bandiera",
+   "params": {
+    "amount": {
+     "label": "Intensità"
+    },
+    "angle": {
+     "label": "Angolo"
+    },
+    "pin": {
+     "label": "Lato fissato"
+    },
+    "shading": {
+     "label": "Ombreggiatura"
+    },
+    "speed": {
+     "label": "Velocità"
+    },
+    "waves": {
+     "label": "Onde"
+    }
+   }
+  },
   "flicker": {
    "description": "Fa variare casualmente l'opacità del livello.",
    "name": "Sfarfallio",
@@ -3149,6 +3735,16 @@
     },
     "texRepeatY": {
      "label": "Ripetizioni Y"
+    },
+    "texTwirl": {
+     "label": "Vortice"
+    },
+    "texFit": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
     }
    }
   },
@@ -3453,6 +4049,7 @@
      "label": "Stile",
      "options": [
       "Classico",
+      "Standard",
       "Standard"
      ]
     },
@@ -4096,6 +4693,25 @@
     },
     "texRepeatY": {
      "label": "Ripetizioni Y"
+    },
+    "texTwirl": {
+     "label": "Vortice"
+    },
+    "texFit": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
+    },
+    "orientA": {
+     "label": "Orientamento α"
+    },
+    "orientB": {
+     "label": "Orientamento β"
+    },
+    "orientG": {
+     "label": "Orientamento γ"
     }
    }
   },
@@ -4164,6 +4780,13 @@
    "description": "Ripete il centro del livello in tessere esagonali che riempiono lo schermo.",
    "name": "Tessere esagonali",
    "params": {
+    "alight": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
+    },
     "angle": {
      "label": "Angolo"
     },
@@ -4207,6 +4830,9 @@
     },
     "stretch": {
      "label": "Allungamento"
+    },
+    "twirl": {
+     "label": "Rotazione"
     }
    }
   },
@@ -4387,6 +5013,25 @@
     },
     "texRepeatY": {
      "label": "Ripetizioni Y"
+    },
+    "texTwirl": {
+     "label": "Vortice"
+    },
+    "texFit": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
+    },
+    "orientA": {
+     "label": "Orientamento α"
+    },
+    "orientB": {
+     "label": "Orientamento β"
+    },
+    "orientG": {
+     "label": "Orientamento γ"
     }
    }
   },
@@ -4413,7 +5058,7 @@
    }
   },
   "hollowbox": {
-   "description": "Una scatola aperta sopra e sotto: il livello ne copre l'esterno e l'interno assume il colore scelto.",
+   "description": "Una scatola cava con il livello su ogni lato, dentro e fuori. Nascondi i lati, forali o spostali in fuori.",
    "name": "Scatola cava",
    "params": {
     "alElev": {
@@ -4536,7 +5181,141 @@
     },
     "width": {
      "label": "Larghezza"
+    },
+    "texTwirl": {
+     "label": "Vortice"
+    },
+    "texFit": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
+    },
+    "orientA": {
+     "label": "Orientamento α"
+    },
+    "orientB": {
+     "label": "Orientamento β"
+    },
+    "orientG": {
+     "label": "Orientamento γ"
+    },
+    "outset": {
+     "label": "Sporgenza"
+    },
+    "frontSide": {
+     "label": "Forma",
+     "options": [
+      "Intero",
+      "Nascosto",
+      "Foro quadrato",
+      "Foro tondo",
+      "Quadrato",
+      "Cerchio"
+     ]
+    },
+    "frontAmount": {
+     "label": "Dimensione"
+    },
+    "frontOutset": {
+     "label": "Sporgenza"
+    },
+    "topSide": {
+     "label": "Forma",
+     "options": [
+      "Intero",
+      "Nascosto",
+      "Foro quadrato",
+      "Foro tondo",
+      "Quadrato",
+      "Cerchio"
+     ]
+    },
+    "topAmount": {
+     "label": "Dimensione"
+    },
+    "topOutset": {
+     "label": "Sporgenza"
+    },
+    "leftSide": {
+     "label": "Forma",
+     "options": [
+      "Intero",
+      "Nascosto",
+      "Foro quadrato",
+      "Foro tondo",
+      "Quadrato",
+      "Cerchio"
+     ]
+    },
+    "leftAmount": {
+     "label": "Dimensione"
+    },
+    "leftOutset": {
+     "label": "Sporgenza"
+    },
+    "rightSide": {
+     "label": "Forma",
+     "options": [
+      "Intero",
+      "Nascosto",
+      "Foro quadrato",
+      "Foro tondo",
+      "Quadrato",
+      "Cerchio"
+     ]
+    },
+    "rightAmount": {
+     "label": "Dimensione"
+    },
+    "rightOutset": {
+     "label": "Sporgenza"
+    },
+    "backSide": {
+     "label": "Forma",
+     "options": [
+      "Intero",
+      "Nascosto",
+      "Foro quadrato",
+      "Foro tondo",
+      "Quadrato",
+      "Cerchio"
+     ]
+    },
+    "backAmount": {
+     "label": "Dimensione"
+    },
+    "backOutset": {
+     "label": "Sporgenza"
+    },
+    "bottomSide": {
+     "label": "Forma",
+     "options": [
+      "Intero",
+      "Nascosto",
+      "Foro quadrato",
+      "Foro tondo",
+      "Quadrato",
+      "Cerchio"
+     ]
+    },
+    "bottomAmount": {
+     "label": "Dimensione"
+    },
+    "bottomOutset": {
+     "label": "Sporgenza"
+    },
+    "sideStyle": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
     }
+   },
+   "presets": {
+    "open-box": "Scatola aperta"
    }
   },
   "hsl": {
@@ -5027,27 +5806,115 @@
     }
    }
   },
+  "lightshadow": {
+   "aliases": [
+    "Lampada",
+    "Nuova luce",
+    "Ombra proiettata"
+   ],
+   "description": "Aggiunge una lampada che puoi trascinare nell’immagine. Il soggetto scontornato ottiene un bagliore morbido, luce sui bordi e un’ombra sul pavimento o sul muro che si gira dal lato opposto alla lampada e si allunga quando la lampada è bassa.",
+   "name": "Luce e ombra",
+   "params": {
+    "behind": {
+     "label": "Dietro soggetto"
+    },
+    "brightness": {
+     "label": "Luminosità"
+    },
+    "color": {
+     "label": "Colore"
+    },
+    "distance": {
+     "label": "Distanza luce"
+    },
+    "fade": {
+     "label": "Sfumatura ombra"
+    },
+    "flicker": {
+     "label": "Sfarfallio",
+     "options": [
+      "No",
+      "Fuoco",
+      "Lampadina",
+      "Neon"
+     ]
+    },
+    "flickerAmount": {
+     "label": "Forza sfarfallio"
+    },
+    "flickerSpeed": {
+     "label": "Velocità sfarfallio"
+    },
+    "floor": {
+     "label": "Pavimento",
+     "options": [
+      "Auto",
+      "A mano"
+     ]
+    },
+    "floorAt": {
+     "label": "Posiz. pavimento"
+    },
+    "glow": {
+     "label": "Ampiezza bagliore"
+    },
+    "light": {
+     "label": "Luce"
+    },
+    "opacity": {
+     "label": "Intensità ombra"
+    },
+    "seed": {
+     "label": "Seme"
+    },
+    "shadow": {
+     "label": "Ombra",
+     "options": [
+      "Pavimento",
+      "Muro",
+      "Nessuna"
+     ]
+    },
+    "softness": {
+     "label": "Morbidezza ombra"
+    },
+    "subject": {
+     "label": "Luce sul soggetto"
+    },
+    "tilt": {
+     "label": "Inclina pavimento"
+    },
+    "wall": {
+     "label": "Distanza muro"
+    }
+   },
+   "presets": {
+    "neon": "Neon",
+    "sunset": "Tramonto",
+    "warm-lamp": "Luce calda"
+   }
+  },
   "lightsweep": {
    "description": "Sweeps a soft band of light across the layer.",
    "name": "Light Sweep",
    "params": {
     "angle": {
-     "label": "Angle"
+     "label": "Ang."
     },
     "intensity": {
-     "label": "Intensity"
+     "label": "Forza"
     },
     "position": {
-     "label": "Position"
+     "label": "Posiz."
     },
     "softness": {
-     "label": "Softness"
+     "label": "Sfuma"
     },
     "speed": {
-     "label": "Speed"
+     "label": "Vel."
     },
     "width": {
-     "label": "Width"
+     "label": "Larg."
     }
    }
   },
@@ -5232,6 +6099,13 @@
    "description": "Rimuove le parti scure del livello (o quelle chiare).",
    "name": "Chiave luminanza",
    "params": {
+    "alight": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
+    },
     "high": {
      "label": "Soglia alta"
     },
@@ -5345,6 +6219,41 @@
     }
    }
   },
+  "metaballs": {
+   "aliases": [
+    "Macchie",
+    "Lampada lava",
+    "Gelatina"
+   ],
+   "description": "Macchie morbide fluttuano e si fondono tra loro. Usano due colori con luce soffusa, oppure mostrano il livello stesso dentro le macchie. Tutto ciò che sta fuori è trasparente.",
+   "name": "Metaball",
+   "params": {
+    "color1": {
+     "label": "Colore 1"
+    },
+    "color2": {
+     "label": "Colore 2"
+    },
+    "count": {
+     "label": "Numero"
+    },
+    "goo": {
+     "label": "Morbidezza"
+    },
+    "light": {
+     "label": "Luce"
+    },
+    "radius": {
+     "label": "Dimensione"
+    },
+    "speed": {
+     "label": "Velocità"
+    },
+    "useLayer": {
+     "label": "Usa il livello come colore"
+    }
+   }
+  },
   "mirror": {
    "description": "Riflette metà dell'immagine rispetto a una linea speculare definita da un angolo e un punto centrale.",
    "name": "Specchio",
@@ -5366,6 +6275,14 @@
     "center": {
      "label": "Centro"
     },
+    "cover": {
+     "label": "Copia",
+     "options": [
+      "Sopra",
+      "Sostituisci",
+      "Sotto"
+     ]
+    },
     "offset": {
      "label": "Scostamento"
     },
@@ -5375,6 +6292,91 @@
       "Piega",
       "Ribalta"
      ]
+    }
+   }
+  },
+  "monitor3d": {
+   "aliases": [
+    "Computer",
+    "Schermo",
+    "TV"
+   ],
+   "description": "Mostra il livello con i suoi colori veri sullo schermo di un monitor 3D. Ruotalo a mano o con i keyframe. Funziona con immagini, video, testo e gruppi.",
+   "name": "Monitor 3D",
+   "params": {
+    "border": {
+     "label": "Bordo"
+    },
+    "brightness": {
+     "label": "Luminosità cornice"
+    },
+    "color": {
+     "label": "Colore cornice"
+    },
+    "direction": {
+     "label": "Direzione",
+     "options": [
+      "Auto",
+      "Verticale",
+      "Orizzontale"
+     ]
+    },
+    "fit": {
+     "label": "Immagine",
+     "options": [
+      "Riempi",
+      "Adatta",
+      "Estendi"
+     ]
+    },
+    "lean": {
+     "label": "Inclina indietro"
+    },
+    "light": {
+     "label": "Angolo luce"
+    },
+    "perspective": {
+     "label": "Prospettiva"
+    },
+    "position": {
+     "label": "Posizione"
+    },
+    "ratio": {
+     "label": "Proporzioni"
+    },
+    "reflection": {
+     "label": "Riflesso"
+    },
+    "rotX": {
+     "label": "Rotazione X"
+    },
+    "rotY": {
+     "label": "Rotazione Y"
+    },
+    "rotZ": {
+     "label": "Rotazione Z"
+    },
+    "scale": {
+     "label": "Scala"
+    },
+    "screenColor": {
+     "label": "Colore schermo"
+    },
+    "shadow": {
+     "label": "Ombra"
+    },
+    "shape": {
+     "label": "Forma schermo",
+     "options": [
+      "Come l’immagine",
+      "Proporzioni tue"
+     ]
+    },
+    "softness": {
+     "label": "Morbidezza ombra"
+    },
+    "stand": {
+     "label": "Supporto"
     }
    }
   },
@@ -5449,6 +6451,41 @@
       "Classico",
       "Standard"
      ]
+    }
+   }
+  },
+  "newsprint": {
+   "aliases": [
+    "Giornale",
+    "Vecchia stampa"
+   ],
+   "description": "Stampa l’immagine come un vecchio giornale: punti di inchiostro sulla carta, più grandi dove è scuro. Passa a CMYK per la stampa a quattro colori. Sbavatura rende irregolari i bordi dell’inchiostro, Grana aggiunge le fibre della carta.",
+   "name": "Carta da giornale",
+   "params": {
+    "angle": {
+     "label": "Angolo"
+    },
+    "bleed": {
+     "label": "Sbavatura"
+    },
+    "cell": {
+     "label": "Grandezza punti"
+    },
+    "contrast": {
+     "label": "Contrasto"
+    },
+    "grain": {
+     "label": "Grana della carta"
+    },
+    "mode": {
+     "label": "Inchiostro",
+     "options": [
+      "Bianco e nero",
+      "CMYK"
+     ]
+    },
+    "paper": {
+     "label": "Colore carta"
     }
    }
   },
@@ -5614,6 +6651,25 @@
     },
     "texRepeatY": {
      "label": "Ripetizioni Y"
+    },
+    "texTwirl": {
+     "label": "Vortice"
+    },
+    "texFit": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
+    },
+    "orientA": {
+     "label": "Orientamento α"
+    },
+    "orientB": {
+     "label": "Orientamento β"
+    },
+    "orientG": {
+     "label": "Orientamento γ"
     }
    }
   },
@@ -5788,9 +6844,16 @@
    }
   },
   "oscillate": {
-   "description": "Sposta il livello avanti e indietro lungo un angolo, in profondità o su un’orbita.",
+   "description": "Sposta il livello avanti e indietro lungo un angolo, in profondità, su un’orbita o tutt’intorno in 3D.",
    "name": "Oscillazione",
    "params": {
+    "alight": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
+    },
     "angle": {
      "label": "Angolo"
     },
@@ -5799,7 +6862,8 @@
      "options": [
       "Angolo",
       "Profondità",
-      "Orbita"
+      "Orbita",
+      "Orbita 3D"
      ]
     },
     "frequency": {
@@ -5810,6 +6874,13 @@
     },
     "phase": {
      "label": "Fase"
+    },
+    "style": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
     },
     "wave": {
      "label": "Onda",
@@ -6218,6 +7289,91 @@
     "twinkle": "Scintillio"
    }
   },
+  "phone3d": {
+   "aliases": [
+    "Smartphone",
+    "Cellulare",
+    "Mockup"
+   ],
+   "description": "Mostra il livello con i suoi colori veri sullo schermo di un telefono 3D. Ruotalo a mano o con i keyframe. Funziona con immagini, video, testo e gruppi.",
+   "name": "Telefono 3D",
+   "params": {
+    "border": {
+     "label": "Bordo"
+    },
+    "brightness": {
+     "label": "Luminosità cornice"
+    },
+    "camera": {
+     "label": "Camera frontale"
+    },
+    "color": {
+     "label": "Colore cornice"
+    },
+    "direction": {
+     "label": "Direzione",
+     "options": [
+      "Auto",
+      "Verticale",
+      "Orizzontale"
+     ]
+    },
+    "fit": {
+     "label": "Immagine",
+     "options": [
+      "Riempi",
+      "Adatta",
+      "Estendi"
+     ]
+    },
+    "lean": {
+     "label": "Inclina indietro"
+    },
+    "light": {
+     "label": "Angolo luce"
+    },
+    "perspective": {
+     "label": "Prospettiva"
+    },
+    "position": {
+     "label": "Posizione"
+    },
+    "ratio": {
+     "label": "Proporzioni"
+    },
+    "reflection": {
+     "label": "Riflesso"
+    },
+    "rotX": {
+     "label": "Rotazione X"
+    },
+    "rotY": {
+     "label": "Rotazione Y"
+    },
+    "rotZ": {
+     "label": "Rotazione Z"
+    },
+    "scale": {
+     "label": "Scala"
+    },
+    "screenColor": {
+     "label": "Colore schermo"
+    },
+    "shadow": {
+     "label": "Ombra"
+    },
+    "shape": {
+     "label": "Forma schermo",
+     "options": [
+      "Come l’immagine",
+      "Proporzioni tue"
+     ]
+    },
+    "softness": {
+     "label": "Morbidezza ombra"
+    }
+   }
+  },
   "pixelate": {
    "description": "Trasforma il livello in blocchi di un solo colore, preso dal centro di ciascun blocco, su una griglia centrata sul livello (o sul fotogramma con Spazio schermo). Allungamento, Scostamento e Angolo modificano la griglia; Vignettatura scurisce i bordi di ogni blocco.",
    "name": "Effetto pixel",
@@ -6269,6 +7425,69 @@
     },
     "vignette": {
      "label": "Vignettatura"
+    }
+   }
+  },
+  "pixelsort": {
+   "description": "Trova sequenze di pixel che corrispondono a una maschera di soglia lungo righe, colonne o un angolo e ordina ogni tratto sul posto per luminosità, tonalità, saturazione o canale RGB.",
+   "name": "Pixel Sort",
+   "params": {
+    "amount": {
+     "label": "Quantità"
+    },
+    "angle": {
+     "label": "Angolo"
+    },
+    "direction": {
+     "label": "Direzione",
+     "options": [
+      "Orizzontale",
+      "Verticale",
+      "Angolo"
+     ]
+    },
+    "jitter": {
+     "label": "Jitter righe"
+    },
+    "lower": {
+     "label": "Soglia inferiore"
+    },
+    "maskMode": {
+     "label": "Modalità maschera",
+     "options": [
+      "Interno",
+      "Esterno"
+     ]
+    },
+    "maxSpan": {
+     "label": "Tratto max"
+    },
+    "order": {
+     "label": "Ordine",
+     "options": [
+      "Crescente",
+      "Decrescente"
+     ]
+    },
+    "seed": {
+     "label": "Seme"
+    },
+    "showMask": {
+     "label": "Mostra maschera"
+    },
+    "sortBy": {
+     "label": "Ordina per",
+     "options": [
+      "Luminosità",
+      "Tonalità",
+      "Saturazione",
+      "Rosso",
+      "Verde",
+      "Blu"
+     ]
+    },
+    "upper": {
+     "label": "Soglia superiore"
     }
    }
   },
@@ -6449,6 +7668,49 @@
       "B",
       "Alfa"
      ]
+    }
+   }
+  },
+  "popcorn": {
+   "aliases": [
+    "Comparsa",
+    "Sticker a comparsa"
+   ],
+   "description": "Copie del livello spuntano una dopo l’altra in punti a caso, ognuna crescendo con un rimbalzo e una leggera inclinazione, finché l’area è piena; poi si ricomincia. Applicalo a una parola, uno sticker o un’immagine.",
+   "name": "Popcorn",
+   "params": {
+    "area": {
+     "label": "Area"
+    },
+    "bounce": {
+     "label": "Rimbalzo"
+    },
+    "count": {
+     "label": "Numero"
+    },
+    "hold": {
+     "label": "Pausa prima del loop"
+    },
+    "interval": {
+     "label": "Tempo tra le comparse"
+    },
+    "loop": {
+     "label": "Loop"
+    },
+    "popTime": {
+     "label": "Durata comparsa"
+    },
+    "seed": {
+     "label": "Seme"
+    },
+    "sizeVariance": {
+     "label": "Varia dimensione"
+    },
+    "spin": {
+     "label": "Gira mentre compare"
+    },
+    "tilt": {
+     "label": "Inclina"
     }
    }
   },
@@ -6675,10 +7937,48 @@
     },
     "texRepeatY": {
      "label": "Ripetizioni Y"
+    },
+    "texTwirl": {
+     "label": "Vortice"
+    },
+    "texFit": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
+    },
+    "orientA": {
+     "label": "Orientamento α"
+    },
+    "orientB": {
+     "label": "Orientamento β"
+    },
+    "orientG": {
+     "label": "Orientamento γ"
+    }
+   }
+  },
+  "quickshake": {
+   "aliases": [
+    "Scossa della camera",
+    "A mano libera"
+   ],
+   "description": "Scuote il livello come una camera a mano, con una leggera rotazione. I bordi si riempiono specchiando l’immagine, così non si vede lo sfondo.",
+   "name": "Scossa rapida",
+   "params": {
+    "intensity": {
+     "label": "Intensità"
+    },
+    "speed": {
+     "label": "Velocità"
     }
    }
   },
   "radialblur": {
+   "aliases": [
+    "Sfocatura radiale"
+   ],
    "description": "Applica una sfocatura zoom radiale con intensità regolabile, calcolando la media dei campioni lungo i raggi che partono da un punto centrale. Con Adattivo le scie crescono con la distanza dal centro; se disattivato, tutte le scie hanno la stessa lunghezza.",
    "name": "Sfocatura zoom",
    "params": {
@@ -7020,6 +8320,31 @@
       "Classico",
       "Standard"
      ]
+    },
+    "widthRatio": {
+     "label": "Larghezza"
+    },
+    "heightRatio": {
+     "label": "Altezza"
+    },
+    "fade": {
+     "label": "Sfumatura"
+    },
+    "mixStyle": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
+    },
+    "interiorMix": {
+     "label": "Interno"
+    },
+    "fadeColor": {
+     "label": "Colore sfumatura"
+    },
+    "rounded": {
+     "label": "Bordi arrotondati"
     }
    },
    "shortcuts": {
@@ -7079,6 +8404,9 @@
     },
     "color": {
      "label": "Colore"
+    },
+    "grown": {
+     "label": "Scala"
     },
     "intensity": {
      "label": "Intensità"
@@ -7253,6 +8581,13 @@
    "description": "Sostituisce un colore con un altro. Alfa controlla l’intensità della sostituzione; Blocca luminanza conserva luci e ombre dell’originale.",
    "name": "Sostituisci colore",
    "params": {
+    "alight": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
+    },
     "alpha": {
      "label": "Alfa"
     },
@@ -7899,7 +9234,8 @@
      "label": "Stile",
      "options": [
       "Classico",
-      "A blocchi"
+      "A blocchi",
+      "Rotonde"
      ]
     }
    }
@@ -8228,6 +9564,25 @@
     },
     "texRepeatY": {
      "label": "Ripetizioni Y"
+    },
+    "texTwirl": {
+     "label": "Vortice"
+    },
+    "texFit": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
+    },
+    "orientA": {
+     "label": "Orientamento α"
+    },
+    "orientB": {
+     "label": "Orientamento β"
+    },
+    "orientG": {
+     "label": "Orientamento γ"
     }
    }
   },
@@ -8449,6 +9804,48 @@
     },
     "walkSpeed": {
      "label": "Velocità di camminata"
+    }
+   }
+  },
+  "spritecorruption": {
+   "description": "Strappa un personaggio o un livello in fette orizzontali tremolanti con separazione dei canali RGB, blocchi scambiati o invertiti, bande speculari e rumore statico a raffiche improvvise.",
+   "name": "Corruzione sprite",
+   "params": {
+    "blockSize": {
+     "label": "Dimensione blocco"
+    },
+    "blocks": {
+     "label": "Blocchi"
+    },
+    "burst": {
+     "label": "Raffica"
+    },
+    "channelSplit": {
+     "label": "Separazione canali"
+    },
+    "density": {
+     "label": "Densità"
+    },
+    "offsetMax": {
+     "label": "Offset max"
+    },
+    "offsetMin": {
+     "label": "Offset min"
+    },
+    "pixelSnap": {
+     "label": "Aggancio pixel"
+    },
+    "rate": {
+     "label": "Frequenza"
+    },
+    "seed": {
+     "label": "Seme"
+    },
+    "slices": {
+     "label": "Fette"
+    },
+    "staticAmount": {
+     "label": "Statico"
     }
    }
   },
@@ -8715,6 +10112,16 @@
     },
     "texRepeatY": {
      "label": "Ripetizioni Y"
+    },
+    "texTwirl": {
+     "label": "Vortice"
+    },
+    "texFit": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
     }
    }
   },
@@ -8846,6 +10253,28 @@
     },
     "texRepeatY": {
      "label": "Ripetizioni Y"
+    },
+    "texTwirl": {
+     "label": "Vortice"
+    },
+    "texFit": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
+    },
+    "orientA": {
+     "label": "Orientamento α"
+    },
+    "orientB": {
+     "label": "Orientamento β"
+    },
+    "orientG": {
+     "label": "Orientamento γ"
+    },
+    "rounded": {
+     "label": "Bordi arrotondati"
     }
    }
   },
@@ -8894,6 +10323,9 @@
     },
     "shift": {
      "label": "Scostamento"
+    },
+    "soften": {
+     "label": "Morbidezza"
     },
     "span": {
      "label": "Stiramento"
@@ -9032,6 +10464,89 @@
     }
    }
   },
+  "tablet3d": {
+   "aliases": [
+    "Mockup"
+   ],
+   "description": "Mostra il livello con i suoi colori veri sullo schermo di un tablet 3D. Ruotalo a mano o con i keyframe. Funziona con immagini, video, testo e gruppi.",
+   "name": "Tablet 3D",
+   "params": {
+    "border": {
+     "label": "Bordo"
+    },
+    "brightness": {
+     "label": "Luminosità cornice"
+    },
+    "camera": {
+     "label": "Camera frontale"
+    },
+    "color": {
+     "label": "Colore cornice"
+    },
+    "direction": {
+     "label": "Direzione",
+     "options": [
+      "Auto",
+      "Verticale",
+      "Orizzontale"
+     ]
+    },
+    "fit": {
+     "label": "Immagine",
+     "options": [
+      "Riempi",
+      "Adatta",
+      "Estendi"
+     ]
+    },
+    "lean": {
+     "label": "Inclina indietro"
+    },
+    "light": {
+     "label": "Angolo luce"
+    },
+    "perspective": {
+     "label": "Prospettiva"
+    },
+    "position": {
+     "label": "Posizione"
+    },
+    "ratio": {
+     "label": "Proporzioni"
+    },
+    "reflection": {
+     "label": "Riflesso"
+    },
+    "rotX": {
+     "label": "Rotazione X"
+    },
+    "rotY": {
+     "label": "Rotazione Y"
+    },
+    "rotZ": {
+     "label": "Rotazione Z"
+    },
+    "scale": {
+     "label": "Scala"
+    },
+    "screenColor": {
+     "label": "Colore schermo"
+    },
+    "shadow": {
+     "label": "Ombra"
+    },
+    "shape": {
+     "label": "Forma schermo",
+     "options": [
+      "Come l’immagine",
+      "Proporzioni tue"
+     ]
+    },
+    "softness": {
+     "label": "Morbidezza ombra"
+    }
+   }
+  },
   "temperature": {
    "description": "Scalda o raffredda l'immagine come una luce di una data temperatura colore in kelvin; 6500 K la lascia invariata.",
    "name": "Temperatura colore",
@@ -9148,6 +10663,62 @@
     },
     "start": {
      "label": "Inizio"
+    }
+   }
+  },
+  "textphysics": {
+   "description": "Fa cadere le lettere per gravità e le frantuma quando toccano i bordi dello schermo, un pavimento o un altro livello. Per impostazione predefinita usa Bordi dello schermo; scegli Pavimento per regolare l'altezza del pavimento, oppure Livello per scontrarti con un altro livello del progetto.",
+   "name": "Fisica del testo",
+   "params": {
+    "bounce": {
+     "label": "Rimbalzo"
+    },
+    "colliderLayer": {
+     "label": "Livello"
+    },
+    "colliderMode": {
+     "label": "Collisione",
+     "options": [
+      "Pavimento",
+      "Livello",
+      "Bordi dello schermo"
+     ]
+    },
+    "fadeAfterImpact": {
+     "label": "Dissolvenza"
+    },
+    "fadeDelay": {
+     "label": "Ritardo dissolvenza"
+    },
+    "fadeDuration": {
+     "label": "Durata dissolvenza"
+    },
+    "floorY": {
+     "label": "Altezza pavimento"
+    },
+    "friction": {
+     "label": "Attrito"
+    },
+    "gravity": {
+     "label": "Gravità"
+    },
+    "gravityAngle": {
+     "label": "Direzione"
+    },
+    "seed": {
+     "label": "Seed"
+    },
+    "shatterForce": {
+     "label": "Forza di dispersione"
+    },
+    "solidUntilImpact": {
+     "label": "Solido fino all'impatto"
+    },
+    "spin": {
+     "label": "Rotazione"
+    },
+    "startTime": {
+     "label": "Ora di inizio"
     }
    }
   },
@@ -9385,6 +10956,13 @@
     "end": {
      "label": "Fine"
     },
+    "fade": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
+    },
     "offset": {
      "label": "Fase"
     },
@@ -9552,6 +11130,9 @@
     "angle": {
      "label": "Angolo"
     },
+    "growth": {
+     "label": "Margine campioni"
+    },
     "mirror": {
      "label": "Specchia"
     },
@@ -9675,6 +11256,42 @@
     }
    }
   },
+  "timeslice": {
+   "aliases": [
+    "Slit scan",
+    "Spostamento temporale"
+   ],
+   "description": "Divide il fotogramma in strisce o anelli e mostra il livello in un momento diverso in ciascuno, così il movimento si sfasa e si sfuma tra le sezioni. Angolo ruota le strisce, Sfasamento fotogrammi sposta ogni sezione nel tempo e Sfumatura unisce le sezioni vicine. Funziona con video, immagini, testo e forme.",
+   "name": "Time slice",
+   "params": {
+    "angle": {
+     "label": "Angolo"
+    },
+    "direction": {
+     "label": "Direzione",
+     "options": [
+      "Da sinistra a destra",
+      "Da destra a sinistra",
+      "Dall’alto in basso",
+      "Dal basso in alto",
+      "Dal centro verso l’esterno",
+      "Dai bordi verso il centro"
+     ]
+    },
+    "feather": {
+     "label": "Sfumatura"
+    },
+    "frames": {
+     "label": "Fotogrammi per sezione"
+    },
+    "offset": {
+     "label": "Sfasamento fotogrammi"
+    },
+    "slices": {
+     "label": "Sezioni"
+    }
+   }
+  },
   "tint": {
    "description": "Mappa la luminanza dell'immagine tra un colore per le ombre e un colore per le luci, con una quantità di fusione.",
    "name": "Tinta",
@@ -9795,6 +11412,25 @@
     },
     "thickness": {
      "label": "Spessore"
+    },
+    "texTwirl": {
+     "label": "Vortice"
+    },
+    "texFit": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
+    },
+    "orientA": {
+     "label": "Orientamento α"
+    },
+    "orientB": {
+     "label": "Orientamento β"
+    },
+    "orientG": {
+     "label": "Orientamento γ"
     }
    }
   },
@@ -9931,6 +11567,9 @@
    "description": "Sposta il livello con un rumore frattale morbido, per fuoco, acqua, aria rovente o bordi naturali irregolari.",
    "name": "Spostamento turbolento",
    "params": {
+    "axes": {
+     "label": "Stile"
+    },
     "bias": {
      "label": "Bias"
     },
@@ -10044,6 +11683,59 @@
     },
     "threshold": {
      "label": "Soglia"
+    }
+   }
+  },
+  "vaporize": {
+   "description": "Cancella il livello dall'alto verso il basso per righe discrete e trasforma la sagoma cancellata in granelli di pixel alla deriva o strisce orizzontali sparse che fluttuano oltre i bordi del livello e svaniscono.",
+   "name": "Vaporizzazione",
+   "params": {
+    "colorMode": {
+     "label": "Modalità colore",
+     "options": [
+      "Colore polvere",
+      "Colore sprite"
+     ]
+    },
+    "density": {
+     "label": "Densità"
+    },
+    "driftAngle": {
+     "label": "Direzione deriva"
+    },
+    "driftDistance": {
+     "label": "Distanza deriva"
+    },
+    "dustColor": {
+     "label": "Colore polvere"
+    },
+    "edgeSoftness": {
+     "label": "Morbidezza bordi"
+    },
+    "linesPerStep": {
+     "label": "Linee per passo"
+    },
+    "pixelSize": {
+     "label": "Dimensione pixel"
+    },
+    "progress": {
+     "label": "Avanzamento"
+    },
+    "seed": {
+     "label": "Seme"
+    },
+    "speckLife": {
+     "label": "Durata granelli"
+    },
+    "speckSize": {
+     "label": "Dimensione granelli"
+    },
+    "style": {
+     "label": "Stile",
+     "options": [
+      "Polvere",
+      "Linee"
+     ]
     }
    }
   },
@@ -10175,6 +11867,13 @@
    "description": "Scurisce il livello verso i bordi, fuori da una forma arrotondata: Dimensione stabilisce la forma, Arrotondamento quanto è tonda, Sfumatura quanto è morbido il suo bordo, Intensità quanto scurisce e Tinta quanto assume il colore. Ritaglia rende invece trasparenti i bordi.",
    "name": "Vignettatura",
    "params": {
+    "alight": {
+     "label": "Stile",
+     "options": [
+      "Classico",
+      "Standard"
+     ]
+    },
     "color": {
      "label": "Colore"
     },
@@ -10202,6 +11901,89 @@
     },
     "tint": {
      "label": "Tinta"
+    }
+   }
+  },
+  "volumetricclouds": {
+   "description": "Genera nuvole volumetriche 3D con raymarching, luce solare direzionale, diffusione del cielo, movimento del vento e qualità e risoluzione regolabili per una riproduzione fluida in tempo reale.",
+   "name": "Nuvole volumetriche",
+   "params": {
+    "camera": {
+     "label": "Camera XY"
+    },
+    "cameraTilt": {
+     "label": "Inclinazione camera"
+    },
+    "cameraYaw": {
+     "label": "Imbardata camera"
+    },
+    "cameraZ": {
+     "label": "Profondità camera"
+    },
+    "coverage": {
+     "label": "Copertura"
+    },
+    "density": {
+     "label": "Densità"
+    },
+    "evolution": {
+     "label": "Evoluzione"
+    },
+    "height": {
+     "label": "Altezza nuvole"
+    },
+    "lightColor": {
+     "label": "Colore luce"
+    },
+    "quality": {
+     "label": "Qualità",
+     "options": [
+      "Bassa",
+      "Media",
+      "Alta",
+      "Ultra"
+     ]
+    },
+    "resolution": {
+     "label": "Risoluzione",
+     "options": [
+      "Piena",
+      "Metà",
+      "Un quarto"
+     ]
+    },
+    "scale": {
+     "label": "Scala"
+    },
+    "seed": {
+     "label": "Seme"
+    },
+    "shadowColor": {
+     "label": "Colore ombra"
+    },
+    "sky": {
+     "label": "Mostra cielo"
+    },
+    "skyHorizon": {
+     "label": "Cielo all'orizzonte"
+    },
+    "skyTop": {
+     "label": "Cielo in alto"
+    },
+    "sunAngle": {
+     "label": "Angolo del sole"
+    },
+    "sunColor": {
+     "label": "Colore del sole"
+    },
+    "sunElevation": {
+     "label": "Elevazione del sole"
+    },
+    "thickness": {
+     "label": "Spessore"
+    },
+    "wind": {
+     "label": "Vento"
     }
    }
   },

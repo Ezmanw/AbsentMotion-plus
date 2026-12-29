@@ -11,7 +11,7 @@ import platform.Foundation.NSThread
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
 
-object Main {
+@kotlin.native.ObjCName("MainThread") object Main {
     val isMain: Boolean get() = NSThread.isMainThread
     fun post(block: () -> Unit) = dispatch_async(dispatch_get_main_queue()) { block() }
     fun later(ms: Long, block: () -> Unit) = platform.darwin.dispatch_after(platform.darwin.dispatch_time(platform.darwin.DISPATCH_TIME_NOW, ms * 1_000_000), dispatch_get_main_queue()) { block() }
@@ -44,28 +44,12 @@ object IosInfo {
     val stamp: Long get() = 0L
 }
 
-object IosBack {
-    private val stack = mutableListOf<() -> Boolean>()
-
-    @Composable
-    fun Handler(enabled: Boolean, onBack: () -> Unit) {
-        val latest by rememberUpdatedState(onBack)
-        val on by rememberUpdatedState(enabled)
-        DisposableEffect(Unit) {
-            val entry: () -> Boolean = { if (on) { latest(); true } else false }
-            synchronized(stack) { stack += entry }
-            onDispose { synchronized(stack) { stack -= entry } }
-        }
-    }
-
-    fun back(): Boolean = synchronized(stack) { stack.toList() }.asReversed().any { it() }
-}
-
 object IosGallery {
     private class Item(val id: String, val name: String, val video: Boolean, val durationMs: Long, val added: Long, val modified: Long, val albumId: String, val album: String, val mime: String)
 
     @Volatile private var byKey: Map<Long, Item> = emptyMap()
     private val fileLocks = java.util.concurrent.ConcurrentHashMap<Long, Any>()
+    private val thumbLocks = java.util.concurrent.ConcurrentHashMap<String, Any>()
     private var listed: Pair<Long, List<Item>>? = null
 
     private fun key(id: String): Long = id.fold(1125899906842597L) { h, c -> 31 * h + c.code } and Long.MAX_VALUE
@@ -116,7 +100,7 @@ object IosGallery {
     fun fileOf(uri: android.net.Uri): File? {
         val item = item(uri) ?: return null
         val k = key(item.id)
-        val dir = File(IosOs.cacheDir, "gallery/$k")
+        val dir = File(IosOs.cacheDir, "gallery/$k-${item.modified}")
         dir.listFiles()?.firstOrNull { it.isFile && !it.name.startsWith(".") }?.let { return it }
         val lock = fileLocks.computeIfAbsent(k) { Any() }
         synchronized(lock) {
@@ -134,10 +118,22 @@ object IosGallery {
 
     fun thumbnail(uri: android.net.Uri, side: Int): android.graphics.Bitmap? {
         val item = item(uri) ?: return null
-        val file = File(IosOs.cacheDir, "thumbs/${key(item.id)}-${item.modified}-$side.jpg")
+        val name = "${key(item.id)}-${item.modified}-$side.jpg"
+        val file = File(IosOs.cacheDir, "thumbs/$name")
         if (!file.isFile) {
-            file.parentFile?.mkdirs()
-            if (IosHost.native?.galleryThumb(item.id, side, file.path) != true) return null
+            val lock = thumbLocks.computeIfAbsent(name) { Any() }
+            synchronized(lock) {
+                if (!file.isFile) {
+                    file.parentFile?.mkdirs()
+                    val tmp = File(file.parentFile, ".tmp-${java.util.UUID.randomUUID()}.jpg")
+                    try {
+                        if (IosHost.native?.galleryThumb(item.id, side, tmp.path) != true) return null
+                        if (!tmp.renameTo(file) && !file.isFile) return null
+                    } finally {
+                        tmp.delete()
+                    }
+                }
+            }
         }
         return android.graphics.BitmapFactory.decodeFile(file.path)
     }

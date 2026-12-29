@@ -132,11 +132,19 @@ fun XmlNode.valueAt(time: Float): String? {
     val b = keys[next]
     val u = (t - a.t) / (b.t - a.t)
     val easing = b.e
+    if (easing == HoldEasing) return a.v
     val factor = if (easing.isNullOrEmpty()) u else {
         val parsed = Easing.parse(easing)
         if (parsed.type == "cubicBezier") parsed.at(u) else NativeEngine.ease(easing, u)
     }
     return blend(a.v, b.v, factor)
+}
+
+fun XmlNode.keySegment(time: Float): Int {
+    val keys = keyframes
+    if (keys.isEmpty() || !time.isFinite()) return 0
+    val t = loopTime(time, keys.first().t, keys.last().t)
+    return keys.count { it.t <= t }
 }
 
 private fun XmlNode.loopTime(t: Float, start: Float, end: Float): Float {
@@ -225,7 +233,7 @@ fun XmlNode.withValueAt(t: Float, value: String, snap: ClosedFloatingPointRange<
         }
     }
     val here = keys.indexOfFirst { it.t in snap }
-    return withKeyframes(if (here >= 0) keys.toMutableList().also { it[here] = it[here].copy(v = value) } else keys + Keyframe(t, value))
+    return withKeyframes(if (here >= 0) keys.toMutableList().also { it[here] = it[here].copy(t = minOf(it[here].t, t), v = value) } else keys + Keyframe(t, value))
 }
 
 fun XmlNode.keyframeAt(snap: ClosedFloatingPointRange<Float>): Int = keyframes.indexOfFirst { it.t in snap }
@@ -241,13 +249,20 @@ fun XmlNode.withKeyframeToggled(t: Float, snap: ClosedFloatingPointRange<Float>)
     }
 }
 
-fun XmlNode.stretchAt(snap: ClosedFloatingPointRange<Float>): Int {
-    val keys = keyframes
-    val on = keys.indexOfFirst { it.t in snap }
-    if (on >= 0) return if (on > 0) on else if (keys.size > 1) 1 else -1
-    val next = keys.indexOfFirst { it.t > snap.endInclusive }
-    return if (next > 0 && keys[next - 1].t < snap.start) next else -1
+fun XmlNode.withoutKeyframes(t: Float): XmlNode {
+    if (!isKeyframed) return this
+    val value = valueAt(t) ?: return this
+    return copy(children = children.filterNot { it.name == "kf" }).with("value", value)
 }
+
+fun List<Keyframe>.stretchAt(snap: ClosedFloatingPointRange<Float>): Int {
+    val on = indexOfFirst { it.t in snap }
+    if (on >= 0) return if (on > 0) on else if (size > 1) 1 else -1
+    val next = indexOfFirst { it.t > snap.endInclusive }
+    return if (next > 0 && this[next - 1].t < snap.start) next else -1
+}
+
+fun XmlNode.stretchAt(snap: ClosedFloatingPointRange<Float>): Int = keyframes.stretchAt(snap)
 
 fun XmlNode.retimed(oldStart: Int, oldEnd: Int, newStart: Int, newEnd: Int): XmlNode {
     if (name == "speedMap" || name == "scene") return this

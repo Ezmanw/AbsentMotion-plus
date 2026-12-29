@@ -1,5 +1,6 @@
 package app.absentmotion.ui.home
 
+import app.absentmotion.ui.editor.wheelCapture
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -105,7 +106,7 @@ private fun deskIcon(name: String, path: String): ImageVector = ImageVector.Buil
 }.build()
 
 @Composable
-internal fun DeskSettings(settings: AppSettings, initial: SettingsPage, onClose: () -> Unit, onRestored: () -> Unit, help: String = "index.html") {
+internal fun DeskSettings(settings: AppSettings, initial: SettingsPage, onClose: () -> Unit, onRestored: () -> Unit, help: String = "index.html", onGraphicsCard: (Boolean) -> Unit = {}) {
     var page by remember { mutableStateOf(initial) }
     val links = LocalUriHandler.current
     DeskModal(onClose) {
@@ -147,13 +148,26 @@ internal fun DeskSettings(settings: AppSettings, initial: SettingsPage, onClose:
                                         var systemBar by remember { mutableStateOf(app.absentmotion.desk.DeskWindow.systemBarChosen) }
                                         SwitchRow(stringResource(R.string.desk_system_title_bar), systemBar, enabled = true) { systemBar = it; app.absentmotion.desk.DeskWindow.systemBarChosen = it }
                                         Text(stringResource(R.string.desk_system_title_bar_note), Modifier.padding(start = 15.dp, end = 15.dp, bottom = 8.dp), color = Am.HomeMid, fontSize = 12.sp, lineHeight = 16.sp)
+                                        Divider(10.dp)
+                                        EditorNewRows(settings)
+                                        Divider(16.dp)
+                                        ExportCustomizeRow(settings)
+                                        if (settings.homePicture != null) {
+                                            Divider(16.dp)
+                                            SwitchRow(stringResource(R.string.settings_timeline_picture), settings.timelinePicture, enabled = true) { settings.timelinePicture = it }
+                                        }
+                                        Divider(16.dp)
+                                        CenterPositionRow(settings)
                                     }
                                     SettingsPage.Playback -> {
                                         PlaybackSettings(settings)
-                                        var gpu by remember { mutableStateOf(runCatching { java.io.File(android.content.Desk.dataDir, "gpu-software").readText().trim() != app.absentmotion.desk.DeskInfo.version }.getOrDefault(true)) }
                                         Divider(10.dp)
-                                        SwitchRow(stringResource(R.string.desk_use_gpu), gpu, enabled = true) { gpu = it; app.absentmotion.engine.GpuGuard.allow(it) }
-                                        Text(stringResource(R.string.desk_system_title_bar_note), Modifier.padding(start = 15.dp, end = 15.dp, bottom = 8.dp), color = Am.HomeMid, fontSize = 12.sp, lineHeight = 16.sp)
+                                        SwitchRow(stringResource(R.string.desk_use_gpu), !app.absentmotion.engine.GpuGuard.noGpu, enabled = true, onChange = onGraphicsCard)
+                                        Text(
+                                            if (app.absentmotion.engine.GpuGuard.noGpu) stringResource(R.string.desk_gpu_software) else app.absentmotion.library.CrashLogs.gpu,
+                                            Modifier.padding(start = 15.dp, end = 15.dp, bottom = 8.dp), color = Am.HomeMid, fontSize = 12.sp, lineHeight = 16.sp, minLines = 2,
+                                        )
+                                        DeskMcpRow()
                                     }
                                     SettingsPage.Projects -> ProjectsSettings(settings) {}
                                     SettingsPage.Backup -> BackupRows(settings, onRestored)
@@ -254,17 +268,17 @@ internal fun DeskShortcutsPage() {
     var clash by remember { mutableStateOf<Pair<Shortcut, List<MenuKey>>?>(null) }
     val custom = DeskShortcuts.custom
     DeskBack.Handler(capture != null || clash != null) { capture = null; clash = null }
+    val pick = rememberUpdatedState<(MenuKey) -> Unit> { chord ->
+        capture?.let { target ->
+            capture = null
+            if (DeskShortcuts.conflict(target, chord) == null) DeskShortcuts.bind(target, chord) else clash = target to listOf(chord)
+        }
+    }
     val listen = rememberUpdatedState<(KeyEvent) -> Boolean> { event ->
-        val target = capture
         when {
-            target == null -> false
+            capture == null -> false
             event.key in ModifierKeys || !DeskKeys.bindable(event) -> true
-            else -> {
-                val chord = DeskShortcuts.chord(event)
-                capture = null
-                if (DeskShortcuts.conflict(target, chord) == null) DeskShortcuts.bind(target, chord) else clash = target to listOf(chord)
-                true
-            }
+            else -> { pick.value(DeskShortcuts.chord(event)); true }
         }
     }
     DisposableEffect(capture) {
@@ -288,6 +302,7 @@ internal fun DeskShortcutsPage() {
                     ShortcutRow(
                         action, capture == action, action in custom, pending,
                         onPick = { clash = null; capture = if (capture == action) null else action },
+                        onWheel = { pick.value(it) },
                         onReset = { capture = null; clash = null; if (DeskShortcuts.conflict(action, action.defaults) == null) DeskShortcuts.reset(action) else clash = action to action.defaults },
                         onRemove = { capture = null; clash = null; DeskShortcuts.clear(action) },
                         onReplace = { pending?.let { DeskShortcuts.assign(action, it) }; clash = null },
@@ -300,7 +315,7 @@ internal fun DeskShortcutsPage() {
 }
 
 @Composable
-private fun ShortcutRow(action: Shortcut, capturing: Boolean, changed: Boolean, pending: List<MenuKey>?, onPick: () -> Unit, onReset: () -> Unit, onRemove: () -> Unit, onReplace: () -> Unit, onCancel: () -> Unit) {
+private fun ShortcutRow(action: Shortcut, capturing: Boolean, changed: Boolean, pending: List<MenuKey>?, onPick: () -> Unit, onWheel: (MenuKey) -> Unit, onReset: () -> Unit, onRemove: () -> Unit, onReplace: () -> Unit, onCancel: () -> Unit) {
     val shape = RoundedCornerShape(8.dp)
     val lit = capturing || pending != null
     Column(Modifier.fillMaxWidth()) {
@@ -308,7 +323,7 @@ private fun ShortcutRow(action: Shortcut, capturing: Boolean, changed: Boolean, 
             Text(action.text, Modifier.weight(1f).padding(end = 8.dp), color = Am.HomeInk, fontSize = 14.sp)
             Box(
                 Modifier.widthIn(min = 132.dp).height(32.dp).clip(shape).background(if (lit) Am.Navy else Am.Card).border(1.dp, Am.HomeLine, shape)
-                    .deskPress(8.dp).clickable(role = Role.Button, onClick = onPick).padding(horizontal = 12.dp),
+                    .deskPress(8.dp).clickable(role = Role.Button, onClick = onPick).then(Modifier.wheelCapture(capturing, onWheel)).padding(horizontal = 12.dp),
                 Alignment.Center,
             ) {
                 val shown = when {

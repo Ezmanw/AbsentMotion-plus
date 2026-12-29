@@ -44,19 +44,45 @@ internal class Voice {
     private var bQ = 0.0
     private var bOn = false
     private val template = FloatArray(MATCH)
+    private var shift: Shift? = null
+    private var method = 0
+    private var wet: PitchVocoder? = null
+    private var dry: PitchVocoder? = null
+    private var natural = 0.0
+    private val plain = FloatArray(2)
+    private val tail = FloatArray(2 * XFADE)
+    private var turned = false
+    private var lastQuality = 0
 
-    fun begin(pos0: Double, step: Double, count: Int, pitch: Double = 0.0) {
-        jump = ready && abs(pos0 - lastEnd) > 2.5
+    fun begin(pos0: Double, step: Double, count: Int, pitch: Double = 0.0, shift: Shift? = null) {
+        val wanted = shift?.takeIf { step > 0.0 }
+        val next = wanted?.method ?: 0
+        turned = ready && next != method && (method != 0 || rate > 0.0) && abs(pos0 - lastEnd) <= 2.5
+        if (turned) for (k in 0 until XFADE) {
+            one(k, lastEnd + lastStep * k, lastStep, lastQuality)
+            sample.copyInto(tail, 2 * k)
+        }
+        this.shift = wanted
+        jump = ready && (abs(pos0 - lastEnd) > 2.5 || next != method)
+        if (next != method) { wet = null; dry = null; method = next }
+        if (!ready || jump) { wet?.reset(); dry?.reset() }
+        natural = if (pitch > 0.0) pitch else step
         rate = if (pitch > 0.0 && step > 0.0) pitch else 0.0
         if (rate == 0.0 || !ready || jump) { aOn = false; bOn = false }
-        if (rate > 0.0) {
+        val active = this.shift
+        if (active != null) {
+            val margin = min(max(natural * max(active.ratio, 1.0), step) * MARGIN, MARGIN * 6.0) + Resampler.TAPS + 2
+            base = floor(pos0 - margin).toLong()
+            size = (ceil(pos0 + step * count + margin).toLong() - base).toInt()
+        } else if (rate > 0.0) {
             val behind = min(pos0, min(if (aOn) aQ + rate * (played - aStart) else pos0, if (bOn) bQ + rate * (played - bStart) else pos0))
             val ahead = max(pos0 + max(step, rate) * (count - 1 + GRAIN), if (bOn) bQ + rate * GRAIN else pos0)
             base = floor(behind - rate * HOP - SEARCH).toLong() - Resampler.TAPS - 2
             size = (ceil(ahead + rate * GRAIN + SEARCH + MATCH).toLong() + Resampler.TAPS + 2 - base).toInt()
         } else {
-            base = floor(pos0).toLong() - Resampler.TAPS
-            size = (ceil(pos0 + step * (count - 1)).toLong() + Resampler.TAPS - base + 1).toInt()
+            val end = pos0 + step * (count - 1)
+            base = floor(min(pos0, end)).toLong() - Resampler.TAPS
+            size = (ceil(max(pos0, end)).toLong() + Resampler.TAPS - base + 1).toInt()
         }
         if (win.size < 2 * size) win = FloatArray(2 * size)
         ghostBase = if (jump) floor(lastEnd).toLong() - Resampler.TAPS else 0L
@@ -71,26 +97,40 @@ internal class Voice {
 
     fun render(
         dst: FloatArray, from: Int, count: Int, pos0: Double, step: Double, g0: Float, g1: Float, quality: Int,
-        clipMs0: Double, dtMs: Double, clipLenMs: Double,
+        clipMs0: Double, dtMs: Double, clipLenMs: Double, gains: FloatArray? = null,
     ) {
         val fade = if (!ready || jump) min(XFADE, count) else 0
+        val smoothGain = ready && !jump && abs((gains?.get(0) ?: g0) - lastGain) > 1e-4f
+        val smoothLen = if (smoothGain) min(XFADE, count) else 0
         val inv = 1f / count
+        val active = shift
+        if (active != null) {
+            (wet ?: PitchVocoder(active.method).also { wet = it }).ratio = active.ratio
+            if (active.mix >= 1f) dry = null else if (dry == null) dry = PitchVocoder(active.method)
+        }
+        lastQuality = quality
         if (rate > 0.0 && !bOn) { bStart = played - HOP; bQ = pos0 - rate * HOP; bOn = true }
         for (k in 0 until count) {
-            if (rate > 0.0) stretched(played + k, pos0 + step * (k + HOP) - rate * HOP, quality)
-            else {
-                val p = pos0 + step * k - base
-                val j = p.toInt()
-                Resampler.sample(win, j, (p - j).toFloat(), quality, step, sample, sinc)
-            }
+            one(k, pos0 + step * k, step, quality)
             val t = clipMs0 + k * dtMs
-            var gain = (g0 + (g1 - g0) * k * inv) * (minOf(t, clipLenMs - t) / RAMP_MS).coerceIn(0.0, 1.0).toFloat()
+            val aim = if (gains == null) g0 + (g1 - g0) * k * inv else {
+                val i = k / AudioClip.GAIN_STEP
+                val k0 = i * AudioClip.GAIN_STEP
+                gains[i] + (gains[i + 1] - gains[i]) * (k - k0) / (minOf(k0 + AudioClip.GAIN_STEP, count) - k0).toFloat()
+            }
+            val level = if (k < smoothLen) lastGain + (aim - lastGain) * (k + 1) / smoothLen else aim
+            var gain = level * (minOf(t, clipLenMs - t) / RAMP_MS).coerceIn(0.0, 1.0).toFloat()
             if (k < fade) gain *= k / fade.toFloat()
             val at = 2 * (from + k)
             dst[at] += sample[0] * gain
             dst[at + 1] += sample[1] * gain
         }
-        if (ghostOk) for (k in 0 until fade) {
+        if (turned) for (k in 0 until fade) {
+            val gain = lastGain * (1f - k / fade.toFloat())
+            val at = 2 * (from + k)
+            dst[at] += tail[2 * k] * gain
+            dst[at + 1] += tail[2 * k + 1] * gain
+        } else if (ghostOk) for (k in 0 until fade) {
             val p = lastEnd + lastStep * k - ghostBase
             val j = p.toInt()
             Resampler.sample(ghost, j, (p - j).toFloat(), quality, lastStep, sample, sinc)
@@ -101,9 +141,29 @@ internal class Voice {
         }
         lastEnd = pos0 + step * count
         lastStep = step
-        lastGain = g1
+        lastGain = gains?.get((count + AudioClip.GAIN_STEP - 1) / AudioClip.GAIN_STEP) ?: g1
         played += count
         ready = true
+    }
+
+    private fun one(k: Int, pos: Double, step: Double, quality: Int) {
+        val n = played + k
+        val active = shift
+        val vocoder = wet
+        if (active != null && vocoder != null) {
+            val straight = dry
+            straight?.render(n, pos, step, natural, quality, win, base, size, plain)
+            vocoder.render(n, pos, step, natural * active.ratio, quality, win, base, size, sample)
+            if (straight != null) {
+                sample[0] = plain[0] + (sample[0] - plain[0]) * active.mix
+                sample[1] = plain[1] + (sample[1] - plain[1]) * active.mix
+            }
+        } else if (rate > 0.0) stretched(n, pos + step * HOP - rate * HOP, quality)
+        else {
+            val p = pos - base
+            val j = p.toInt()
+            Resampler.sample(win, j, (p - j).toFloat(), quality, step, sample, sinc)
+        }
     }
 
     private fun stretched(n: Long, wanted: Double, quality: Int) {
@@ -166,6 +226,7 @@ internal class Voice {
         private const val HOP = GRAIN / 2
         private const val SEARCH = 384
         private const val MATCH = 768
+        private const val MARGIN = 12288
         private val HANN = FloatArray(GRAIN) { (0.5 - 0.5 * cos(2 * PI * it / GRAIN)).toFloat() }
     }
 }

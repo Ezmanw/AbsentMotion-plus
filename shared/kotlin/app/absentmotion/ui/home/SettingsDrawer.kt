@@ -11,21 +11,9 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import app.absentmotion.platform.readAtMost
 import app.absentmotion.export.formatBytes
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import app.absentmotion.ui.editor.ChromeIcons
-import app.absentmotion.ui.theme.Motion
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
@@ -51,7 +39,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -103,6 +90,7 @@ import app.absentmotion.ui.theme.Accents
 import app.absentmotion.ui.theme.Am
 import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.layout
 import app.absentmotion.ui.editor.panels.ThinSwitch
 import app.absentmotion.R
 import app.absentmotion.i18n.currentLanguage
@@ -111,7 +99,6 @@ import androidx.compose.ui.res.stringResource
 
 internal val LocalSettingsBubble = androidx.compose.runtime.compositionLocalOf { false }
 internal val PanelColor get() = Am.HomePanel
-internal val OpenColor get() = androidx.compose.ui.graphics.lerp(Am.HomePanel, Am.HomeInk, 0.06f)
 private val PanelShape = RoundedCornerShape(7.dp)
 private val DividerColor get() = Am.HomeLine
 private val ListLineColor get() = Am.NavyLine
@@ -142,6 +129,7 @@ fun SettingsDrawer(settings: AppSettings, drawer: androidx.compose.material3.Dra
     when (open) {
         "language" -> LanguageDialog { open = null }
         "help" -> HelpScreen { open = null }
+        "shortcuts" -> HelpScreen("keyboard-shortcuts.html") { open = null }
         "about" -> AboutScreen(settings) { open = null }
         "crash" -> CrashLogsScreen { open = null }
         "whatsNew" -> CurrentWhatsNew(settings) { open = null }
@@ -175,7 +163,10 @@ internal fun QuickItem(id: String, settings: AppSettings, onAdvanced: () -> Unit
         "app" -> AppCard(settings) { onOpen("whatsNew") }
         "advanced" -> LinkRow(stringResource(R.string.settings_advanced_open), onClick = onAdvanced)
         "language" -> LinkRow(stringResource(R.string.settings_language), currentLanguage(LocalContext.current).nativeName) { onOpen(id) }
-        "help" -> LinkRow(stringResource(R.string.settings_help)) { onOpen(id) }
+        "help" -> Column(verticalArrangement = Arrangement.spacedBy(CardGap)) {
+            LinkRow(stringResource(R.string.settings_help)) { onOpen(id) }
+            if (app.absentmotion.ui.adaptive.DeskLayout.keyboard) LinkRow(stringResource(R.string.desk_shortcuts)) { onOpen("shortcuts") }
+        }
         "tutorial" -> app.absentmotion.ui.tutorial.TutorialRows(settings)
         "about" -> LinkRow(stringResource(R.string.settings_about)) { onOpen(id) }
         "report" -> {
@@ -242,8 +233,8 @@ private fun AppCard(settings: AppSettings, onWhatsNew: () -> Unit) {
     Column(Modifier.padding(horizontal = 6.dp).fillMaxWidth().clip(PanelShape).background(PanelColor).padding(start = 12.dp, end = 10.dp, top = 10.dp, bottom = 12.dp)) {
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
             Column(Modifier.widthIn(max = 140.dp).padding(end = 8.dp)) {
-                Text("AbsentMotion", color = Am.HomeInk, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                if (version.isNotEmpty()) Text(stringResource(R.string.about_version, version.keptLeftToRight()), color = Am.HomeMid, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("AbsentMotion", color = Am.HomeInk, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(8.sp, 15.sp))
+                if (version.isNotEmpty()) Text(stringResource(R.string.about_version, version.keptLeftToRight()), color = Am.HomeMid, fontSize = 12.sp, maxLines = 1, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(7.sp, 12.sp))
             }
             Pill(stringResource(R.string.update_check_now), Am.Navy, Am.OnNavy, Modifier.weight(1f, fill = false), pad = 12.dp, busy = Updates.checking) { Updates.check(context, settings, manual = true) }
         }
@@ -262,12 +253,12 @@ private fun AppCard(settings: AppSettings, onWhatsNew: () -> Unit) {
 @Composable
 private fun Pill(label: String, fill: Color, ink: Color, modifier: Modifier = Modifier, pad: androidx.compose.ui.unit.Dp = 14.dp, busy: Boolean = false, onClick: (() -> Unit)? = null) {
     Box(
-        Modifier.heightIn(min = 38.dp).clip(RoundedCornerShape(50)).background(fill).then(modifier)
+        Modifier.heightIn(min = 38.dp).clip(RoundedCornerShape(19.dp)).background(fill).then(modifier)
             .then(if (onClick != null) Modifier.deskPress(19.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick) else Modifier)
             .padding(horizontal = pad, vertical = 6.dp),
         Alignment.Center,
     ) {
-        Text(label, Modifier.alpha(if (busy) 0f else 1f), color = ink, fontSize = 13.sp, lineHeight = 16.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(label, Modifier.alpha(if (busy) 0f else 1f), color = ink, fontSize = 13.sp, lineHeight = 16.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
         if (busy) CircularProgressIndicator(Modifier.size(16.dp), color = ink, strokeWidth = 2.dp)
     }
 }
@@ -305,6 +296,10 @@ internal fun CustomizationBehaviorRows(settings: AppSettings) {
         Divider(16.dp)
         SwitchRow(stringResource(R.string.settings_allow_landscape), settings.allowLandscape, enabled = true) { settings.allowLandscape = it }
     }
+    if (!DESK && (app.absentmotion.ui.adaptive.DeskLayout.detected || !settings.computerLayout)) {
+        Divider(16.dp)
+        SwitchRow(stringResource(R.string.settings_computer_layout), settings.computerLayout, enabled = true) { settings.computerLayout = it }
+    }
     if (!app.absentmotion.ui.adaptive.deskLayout) {
         Divider(16.dp)
         var quick by remember { mutableStateOf(false) }
@@ -315,6 +310,23 @@ internal fun CustomizationBehaviorRows(settings: AppSettings) {
     var tools by remember { mutableStateOf(false) }
     ActionRow(stringResource(R.string.tools_customize)) { tools = true }
     if (tools) CustomizeToolsSheet(settings) { tools = false }
+    if (!DESK && (app.absentmotion.ui.editor.LocalTablet.current || settings.computerLayoutAlways)) {
+        Divider(16.dp)
+        SwitchRow(stringResource(R.string.settings_computer_always), settings.computerLayoutAlways, enabled = true) { settings.computerLayoutAlways = it }
+    }
+    if (!DESK) {
+        Divider(16.dp)
+        ExportCustomizeRow(settings)
+        Divider(16.dp)
+        HomePictureRows(settings)
+    }
+}
+
+@Composable
+internal fun ExportCustomizeRow(settings: AppSettings) {
+    var export by remember { mutableStateOf(false) }
+    ActionRow(stringResource(R.string.export_customize)) { export = true }
+    if (export) CustomizeExportSheet(settings) { export = false }
 }
 
 @Composable
@@ -329,6 +341,8 @@ internal fun EditorBehaviorRows(settings: AppSettings) {
     DurationRow(settings)
     Divider(16.dp)
     SwitchRow(stringResource(R.string.settings_timeline_snap), settings.timelineSnap, enabled = true) { settings.timelineSnap = it }
+    Divider(16.dp)
+    SwitchRow(stringResource(R.string.settings_legacy_rotation_dial), settings.legacyRotationDial, enabled = true) { settings.legacyRotationDial = it }
     if (!DESK) {
         Divider(16.dp)
         SwitchRow(stringResource(R.string.settings_vibration), settings.vibration, enabled = true) { settings.vibration = it }
@@ -352,9 +366,97 @@ internal fun EditorBehaviorRows(settings: AppSettings) {
 }
 
 @Composable
+internal fun EditorNewRows(settings: AppSettings) {
+    SwitchRow(stringResource(R.string.settings_length_in_frames), settings.lengthInFrames, enabled = true) { settings.lengthInFrames = it }
+    Divider(16.dp)
+    SwitchRow(stringResource(R.string.settings_audio_names), settings.audioClipNames, enabled = true) { settings.audioClipNames = it }
+}
+
+@Composable
+internal fun CenterPositionRow(settings: AppSettings) {
+    val side = if (LocalSettingsBubble.current) 18.dp else 15.dp
+    SwitchRow(stringResource(R.string.settings_center_position), settings.centerPosition, enabled = true) { settings.centerPosition = it }
+    Text(stringResource(R.string.settings_center_position_note), Modifier.padding(start = side, end = side, bottom = 8.dp), color = Am.HomeMid, fontSize = 12.sp, lineHeight = 16.sp)
+}
+
+@Composable
 internal fun EditorEmojiRow(settings: AppSettings) {
-    ChoicesBlock(R.string.settings_emoji) {
-        Choices(listOf(R.string.settings_emoji_system, R.string.settings_emoji_android), if (settings.androidEmoji) 1 else 0) { settings.androidEmoji = it == 1 }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var importing by remember { mutableStateOf(false) }
+    val picker = rememberDocumentPicker { uri ->
+        if (uri == null || importing) return@rememberDocumentPicker
+        importing = true
+        scope.launch {
+            try {
+                when (val result = withContext(Dispatchers.IO) { settings.importCustomEmoji(uri) }) {
+                    is AppSettings.CustomEmojiImport.Saved -> settings.setCustomEmoji(result.fileName, result.displayName)
+                    is AppSettings.CustomEmojiImport.Failed -> {
+                        if (settings.validCustomEmojiFile() == null) settings.fallbackCustomEmoji()
+                        val message = if (result.problem == app.absentmotion.fonts.FontProblem.TooLarge) {
+                            R.string.settings_emoji_too_large
+                        } else {
+                            R.string.settings_emoji_invalid
+                        }
+                        Toast.makeText(context, context.getString(message), Toast.LENGTH_LONG).show()
+                    }
+                }
+            } finally {
+                importing = false
+            }
+        }
+    }
+    LaunchedEffect(settings.emojiStyle, settings.customEmojiFileName) {
+        if (settings.emojiStyle == app.absentmotion.fonts.EmojiStyle.Custom && settings.validCustomEmojiFile() == null) {
+            val message = if (settings.customEmojiExists()) R.string.settings_emoji_invalid else R.string.settings_emoji_missing
+            settings.fallbackCustomEmoji()
+            Toast.makeText(context, context.getString(message), Toast.LENGTH_LONG).show()
+        }
+    }
+    val shownName = settings.customEmojiName?.takeIf { settings.effectiveEmojiStyle == app.absentmotion.fonts.EmojiStyle.Custom }
+    ChoicesBlock(
+        R.string.settings_emoji,
+        note = if (shownName != null) {
+            {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        shownName,
+                        Modifier.weight(1f),
+                        color = Am.HomeMid,
+                        fontSize = if (DESK) 13.sp else 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        stringResource(R.string.settings_emoji_change),
+                        Modifier.clip(RoundedCornerShape(6.dp)).deskPress(6.dp).clickable(enabled = !importing) { picker.launch() }.padding(horizontal = 8.dp, vertical = 4.dp),
+                        color = Am.HomeAccent,
+                        fontSize = if (DESK) 13.sp else 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                    )
+                }
+            }
+        } else null,
+    ) {
+        Choices(
+            listOf(R.string.settings_emoji_system, R.string.settings_emoji_android, R.string.settings_emoji_custom),
+            settings.effectiveEmojiStyle.ordinal,
+        ) { index ->
+            if (importing) return@Choices
+            when (app.absentmotion.fonts.EmojiStyle.entries[index]) {
+                app.absentmotion.fonts.EmojiStyle.System -> settings.emojiStyle = app.absentmotion.fonts.EmojiStyle.System
+                app.absentmotion.fonts.EmojiStyle.Android -> settings.emojiStyle = app.absentmotion.fonts.EmojiStyle.Android
+                app.absentmotion.fonts.EmojiStyle.Custom -> {
+                    if (settings.validCustomEmojiFile() != null) settings.emojiStyle = app.absentmotion.fonts.EmojiStyle.Custom
+                    else picker.launch()
+                }
+            }
+        }
     }
 }
 
@@ -438,19 +540,7 @@ internal fun ProjectsSettings(settings: AppSettings, onDemoMode: (Boolean) -> Un
     if (!DESK) SwitchRow(stringResource(R.string.settings_ask_mobile_data), settings.askMobileData, enabled = true) { settings.askMobileData = it }
     AiRows()
     AiGpuRow()
-}
-
-@Composable
-internal fun ProjectRows(settings: AppSettings) {
-    ProjectFileRows(settings)
-    if (app.absentmotion.platform.PlatformFeatures.exportFolders) {
-        Divider(16.dp)
-        ExportFolderRows(settings)
-    }
-    if (!DESK) {
-        Divider(16.dp)
-        MobileDataRow(settings)
-    }
+    ProjectNewRows(settings)
 }
 
 @Composable
@@ -460,6 +550,15 @@ internal fun ProjectFileRows(settings: AppSettings) {
         Divider(16.dp)
     }
     SwitchRow(stringResource(R.string.settings_keep_media_copies), settings.keepMediaCopies, enabled = true) { settings.keepMediaCopies = it }
+}
+
+@Composable
+internal fun ProjectNewRows(settings: AppSettings) {
+    SwitchRow(stringResource(R.string.settings_mute_videos_on_add), settings.muteVideosOnAdd, enabled = true) { settings.muteVideosOnAdd = it }
+    if (app.absentmotion.platform.PlatformFeatures.deviceSend) {
+        Divider(16.dp)
+        app.absentmotion.ui.editor.LiveLinkRow(settings)
+    }
 }
 
 @Composable
@@ -767,6 +866,17 @@ internal fun LinkRow(label: String, value: String? = null, onClick: () -> Unit) 
 }
 
 @Composable
+private fun Modifier.beside(label: String, size: androidx.compose.ui.unit.TextUnit, weight: FontWeight, more: androidx.compose.ui.unit.Dp): Modifier {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer(1)
+    val style = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontSize = size, fontWeight = weight))
+    val word = remember(label, style, androidx.compose.ui.platform.LocalDensity.current) { kotlin.math.ceil(measurer.measure(label, style).multiParagraph.minIntrinsicWidth).toInt() }
+    return layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = (constraints.maxWidth - word - more.roundToPx()).coerceAtLeast(constraints.maxWidth / 3)))
+        layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
+    }
+}
+
+@Composable
 internal fun ActionRow(label: String, value: String? = null, chevron: Boolean = true, busy: Boolean = false, onClick: () -> Unit) {
     val bubble = LocalSettingsBubble.current
     Row(
@@ -774,8 +884,10 @@ internal fun ActionRow(label: String, value: String? = null, chevron: Boolean = 
             .padding(start = if (bubble) 18.dp else 15.dp, end = if (chevron) 12.dp else if (bubble) 18.dp else 15.dp, top = if (bubble) 8.dp else 4.dp, bottom = if (bubble) 8.dp else 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, Modifier.weight(1f), color = Am.HomeInk, fontSize = if (bubble || DESK) 15.sp else 13.sp, fontWeight = if (bubble) FontWeight.Medium else FontWeight.Normal)
-        if (value != null) Text(value, color = Am.HomeMid, fontSize = if (bubble || DESK) 14.sp else 13.sp, maxLines = 1)
+        val size = if (bubble || DESK) 15.sp else 13.sp
+        val weight = if (bubble) FontWeight.Medium else FontWeight.Normal
+        Text(label, Modifier.weight(1f), color = Am.HomeInk, fontSize = size, fontWeight = weight)
+        if (value != null) Text(value, Modifier.beside(label, size, weight, if (busy || chevron) 24.dp else 0.dp), color = Am.HomeMid, fontSize = if (bubble || DESK) 14.sp else 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (busy) Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
             CircularProgressIndicator(Modifier.size(16.dp), color = Am.HomeMid, strokeWidth = 2.dp)
         } else if (chevron) Icon(HomeIcons.ChevronRight, null, Modifier.size(22.dp), tint = Am.HomeMid)
@@ -837,6 +949,7 @@ private fun ThemeRow(settings: AppSettings) {
     val context = LocalContext.current
     var open by remember { mutableStateOf(false) }
     var making by remember { mutableStateOf(false) }
+    var browsing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val picker = rememberDocumentPicker { uri ->
         if (uri != null) {
@@ -854,13 +967,15 @@ private fun ThemeRow(settings: AppSettings) {
         }
     }
     PickerRow(R.string.theme_select) { wide ->
-        PickerBox(settings.themeLabel.text(), null, open, { open = true }, { open = false }, wide) {
-            for ((id, label) in settings.themes) ThemeItem(label.text(), id == settings.theme) { open = false; if (id != settings.theme) app.absentmotion.ui.theme.ThemeFade.change { settings.theme = id } }
+        PickerBox(settings.themeLabel.text(), null, open, { open = true }, { open = false }, wide, 407.dp) {
+            for ((id, label) in settings.menuThemes) ThemeItem(label.text(), id == settings.theme) { open = false; if (id != settings.theme) app.absentmotion.ui.theme.ThemeFade.change { settings.theme = id } }
             Box(Modifier.fillMaxWidth().height(1.dp).background(ListLineColor))
             ThemeItem(stringResource(R.string.settings_import_theme), false) { open = false; picker.launch() }
             ThemeItem(stringResource(R.string.theme_create), false) { open = false; making = true }
+            ThemeItem(stringResource(R.string.home_more), false) { open = false; browsing = true }
         }
     }
+    if (browsing) ThemesPage(settings, { picker.launch() }) { browsing = false }
     if (making) ThemeMaker(settings) { making = false }
 }
 
@@ -901,12 +1016,13 @@ private fun HomePictureRows(settings: AppSettings) {
             Text("${settings.homePictureOpacity}%", Modifier.fillMaxWidth(), color = Am.HomeMid, fontSize = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.End, maxLines = 1)
         }
     }
+    if (chosen && !DESK) SwitchRow(stringResource(R.string.settings_timeline_picture), settings.timelinePicture, enabled = true) { settings.timelinePicture = it }
 }
 
 private val AccentNames = listOf(R.string.accent_blue, R.string.accent_green, R.string.accent_purple, R.string.accent_pink)
 
 @Composable
-private fun PickerBox(label: String, swatch: Color?, open: Boolean, onOpen: () -> Unit, onDismiss: () -> Unit, wide: Boolean = false, items: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+private fun PickerBox(label: String, swatch: Color?, open: Boolean, onOpen: () -> Unit, onDismiss: () -> Unit, wide: Boolean = false, menuHeight: androidx.compose.ui.unit.Dp = 327.dp, items: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     val shape = RoundedCornerShape(10.dp)
     val height = if (DESK) 34.dp else 37.dp
     Box(if (wide) Modifier.fillMaxWidth().height(height) else Modifier.size(if (DESK) 190.dp else 150.dp, height)) {
@@ -918,7 +1034,7 @@ private fun PickerBox(label: String, swatch: Color?, open: Boolean, onOpen: () -
             Text(label, Modifier.weight(1f), color = Am.Navy, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Icon(HomeIcons.ChevronDown, null, Modifier.size(24.dp), tint = Am.Navy)
         }
-        RefMenu(open, onDismiss, Am.Navy, shape, Modifier.width(210.dp), maxHeight = 327.dp, content = items)
+        RefMenu(open, onDismiss, Am.Navy, shape, Modifier.width(210.dp), maxHeight = menuHeight, content = items)
     }
 }
 
@@ -937,7 +1053,8 @@ private fun PickerRow(@StringRes label: Int, picker: @Composable (Boolean) -> Un
 
 @Composable
 private fun SettingLabel(@StringRes label: Int, modifier: Modifier) =
-    Text(stringResource(label), modifier.padding(end = 8.dp), color = Am.HomeInk, fontSize = if (DESK) 14.sp else 12.sp, fontWeight = if (DESK) FontWeight.Normal else FontWeight.Bold)
+    Text(stringResource(label), modifier.padding(end = 8.dp), color = Am.HomeInk, fontSize = if (DESK) 14.sp else 12.sp, fontWeight = if (DESK) FontWeight.Normal else FontWeight.Bold,
+        autoSize = app.absentmotion.ui.theme.WholeWords(9f, if (DESK) 14f else 12f))
 
 @Composable
 private fun AccentRow(settings: AppSettings) {
@@ -970,7 +1087,7 @@ private fun AccentPicker(settings: AppSettings, start: Int, onClose: () -> Unit)
     val keep = { latest?.let { settings.accent = it } }
     val close = { keep(); onClose() }
     androidx.compose.ui.window.Dialog(close, app.absentmotion.platform.sheetDialogProperties()) {
-        app.absentmotion.ui.editor.PhoneScreen { app.absentmotion.ui.editor.panels.FullColorPicker(settings, request, close, { keep() }) }
+        app.absentmotion.ui.editor.PhoneScreen(onDismiss = close, title = stringResource(R.string.color), onConfirm = close) { app.absentmotion.ui.editor.panels.FullColorPicker(settings, request, close, { keep() }) }
     }
 }
 
@@ -992,7 +1109,7 @@ private fun FontRow(settings: AppSettings) {
     }
 }
 
-private fun fontLabel(font: app.absentmotion.fonts.FontName): String = if (font.source == "imported") font.label else font.family
+internal fun fontLabel(font: app.absentmotion.fonts.FontName): String = if (font.source == "imported") font.label else font.family
 
 @Composable
 private fun ThemeItem(label: String, chosen: Boolean, swatch: Color?, onClick: () -> Unit) {

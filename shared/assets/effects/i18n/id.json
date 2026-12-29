@@ -175,10 +175,124 @@
     "terminal": "Terminal"
    }
   },
+  "audioreact": {
+   "aliases": [
+    "Audio Reaktif",
+    "Guncangan Bass",
+    "Reaksi Suara"
+   ],
+   "description": "Menggerakkan lapisan mengikuti suara proyek: suara yang lebih keras membuatnya membesar, berputar, bergerak, berguncang, atau memudar. Bisa mengikuti seluruh suara, bass saja, suara di tengah, atau treble. Tidak perlu penanda ketukan.",
+   "name": "Audio React",
+   "params": {
+    "attack": {
+     "label": "Naik"
+    },
+    "audioSource": {
+     "label": "Suara"
+    },
+    "band": {
+     "label": "Ikuti",
+     "options": [
+      "Volume",
+      "Bass",
+      "Tengah",
+      "Treble"
+     ]
+    },
+    "fade": {
+     "label": "Pudar saat sepi"
+    },
+    "move": {
+     "label": "Gerak"
+    },
+    "release": {
+     "label": "Turun"
+    },
+    "rotation": {
+     "label": "Putar"
+    },
+    "scale": {
+     "label": "Ukuran"
+    },
+    "shake": {
+     "label": "Guncangan"
+    },
+    "threshold": {
+     "label": "Abaikan di bawah"
+    }
+   }
+  },
+  "audiospectrum": {
+   "aliases": [
+    "Visualizer",
+    "Visualizer Audio",
+    "Batang Equalizer",
+    "Batang Musik"
+   ],
+   "description": "Menggambar batang, garis, atau cincin yang bergerak mengikuti suara proyek, dari bass di kiri sampai treble di kanan. Pilih suara yang diikuti, jumlah batang, dan secepat apa batangnya turun. Tanpa suara, batang diam.",
+   "name": "Spektrum Audio",
+   "params": {
+    "across": {
+     "label": "Warna menyilang"
+    },
+    "audioSource": {
+     "label": "Suara"
+    },
+    "color1": {
+     "label": "Warna"
+    },
+    "color2": {
+     "label": "Warna 2"
+    },
+    "count": {
+     "label": "Batang"
+    },
+    "gap": {
+     "label": "Celah"
+    },
+    "height": {
+     "label": "Tinggi"
+    },
+    "keep": {
+     "label": "Tampilkan lapisan"
+    },
+    "radius": {
+     "label": "Ukuran cincin"
+    },
+    "rest": {
+     "label": "Tinggi saat diam"
+    },
+    "roundness": {
+     "label": "Kebulatan"
+    },
+    "sensitivity": {
+     "label": "Sensitivitas"
+    },
+    "smoothing": {
+     "label": "Penghalusan"
+    },
+    "style": {
+     "label": "Gaya",
+     "options": [
+      "Batang",
+      "Batang Cermin",
+      "Garis",
+      "Cincin"
+     ]
+    }
+   }
+  },
   "autoshake": {
    "description": "Menggerakkan lapisan secara acak seiring waktu dalam batas yang ditentukan.",
    "name": "Goyang otomatis",
    "params": {
+    "alight": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
+    },
     "angle": {
      "label": "Sudut"
     },
@@ -524,6 +638,48 @@
     },
     "tuneTail": {
      "label": "Setel ekor"
+    },
+    "pivot": {
+     "label": "Mulai di Titik Pivot"
+    }
+   }
+  },
+  "bitwisecorruption": {
+   "description": "Menerapkan artefak databending menggunakan operasi byte bitwise, penukaran piksel XOR koordinat, pergeseran baris blok yang membungkus, kuantisasi makroblok, dan korupsi kroma YCbCr.",
+   "name": "Korupsi Bitwise",
+   "params": {
+    "amount": {
+     "label": "Jumlah"
+    },
+    "bits": {
+     "label": "Bit"
+    },
+    "blockSize": {
+     "label": "Ukuran Blok"
+    },
+    "chromaShift": {
+     "label": "Pergeseran Kroma"
+    },
+    "coordXor": {
+     "label": "XOR Koordinat"
+    },
+    "operation": {
+     "label": "Operasi",
+     "options": [
+      "XOR",
+      "AND",
+      "OR",
+      "Geser"
+     ]
+    },
+    "quantize": {
+     "label": "Level Kuantisasi"
+    },
+    "rate": {
+     "label": "Laju"
+    },
+    "seed": {
+     "label": "Seed"
     }
    }
   },
@@ -632,6 +788,155 @@
       "Standar"
      ]
     }
+   }
+  },
+  "bones": {
+   "aliases": [
+    "Tulang",
+    "Rig",
+    "Kerangka",
+    "Rig Karakter",
+    "Tulang Boneka"
+   ],
+   "description": "Memasang kerangka di dalam gambar, sketsa, atau grup: gambar tulang di atasnya, lalu putar tulangnya dan gambar ikut melengkung. Tulang mengikuti tulang tempatnya menempel, tangan bisa menarik seluruh lengan, dan rambut, telinga, atau ekor bisa berayun sendiri.",
+   "name": "Tulang 2D",
+   "params": {
+    "damping": {
+     "label": "Redaman"
+    },
+    "detail": {
+     "label": "Detail"
+    },
+    "drag": {
+     "label": "Hambatan udara"
+    },
+    "gravity": {
+     "label": "Gravitasi"
+    },
+    "limit": {
+     "label": "Ayunan maksimum"
+    },
+    "physics": {
+     "label": "Ayunan",
+     "options": [
+      "Mati",
+      "Tulang pilihan",
+      "Semua tulang"
+     ]
+    },
+    "reach": {
+     "label": "Jangkauan"
+    },
+    "softness": {
+     "label": "Kelembutan"
+    },
+    "stiffness": {
+     "label": "Kekakuan"
+    },
+    "wind": {
+     "label": "Angin"
+    }
+   }
+  },
+  "book3d": {
+   "aliases": [
+    "Album Foto",
+    "Majalah",
+    "Balik Halaman",
+    "Flip Book"
+   ],
+   "description": "Buku dengan halaman yang bisa dibalik. Pasang pada grup: tiap lapisan di grup menjadi satu halaman, lapisan terbawah menjadi sampul. Animasikan Halaman untuk membuka buku dan membalik halaman satu per satu. Pada satu lapisan saja, semua halaman menampilkan gambar yang sama.",
+   "name": "Buku 3D",
+   "params": {
+    "bend": {
+     "label": "Lengkungan"
+    },
+    "closes": {
+     "label": "Tutup di akhir"
+    },
+    "color": {
+     "label": "Warna sampul"
+    },
+    "cover": {
+     "label": "Gambar di sampul"
+    },
+    "fit": {
+     "label": "Gambar",
+     "options": [
+      "Isi",
+      "Pas",
+      "Regangkan"
+     ]
+    },
+    "light": {
+     "label": "Sudut cahaya"
+    },
+    "margin": {
+     "label": "Margin"
+    },
+    "order": {
+     "label": "Halaman pertama",
+     "options": [
+      "Lapisan terbawah",
+      "Lapisan teratas"
+     ]
+    },
+    "page": {
+     "label": "Halaman"
+    },
+    "paper": {
+     "label": "Warna kertas"
+    },
+    "perspective": {
+     "label": "Perspektif"
+    },
+    "position": {
+     "label": "Posisi"
+    },
+    "ratio": {
+     "label": "Rasio"
+    },
+    "rotX": {
+     "label": "Rotasi X"
+    },
+    "rotY": {
+     "label": "Rotasi Y"
+    },
+    "rotZ": {
+     "label": "Rotasi Z"
+    },
+    "scale": {
+     "label": "Skala"
+    },
+    "shading": {
+     "label": "Shading"
+    },
+    "shadow": {
+     "label": "Bayangan"
+    },
+    "shape": {
+     "label": "Bentuk halaman",
+     "options": [
+      "Seperti gambar",
+      "Rasio sendiri"
+     ]
+    },
+    "shine": {
+     "label": "Kilau"
+    },
+    "softness": {
+     "label": "Lembut bayangan"
+    },
+    "spread": {
+     "label": "Di kedua halaman"
+    },
+    "thickness": {
+     "label": "Ketebalan"
+    }
+   },
+   "presets": {
+    "flip-through": "Balik semua",
+    "open": "Buka"
    }
   },
   "box": {
@@ -759,6 +1064,25 @@
     },
     "width": {
      "label": "Lebar"
+    },
+    "texTwirl": {
+     "label": "Pusaran"
+    },
+    "texFit": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
+    },
+    "orientA": {
+     "label": "Orientasi α"
+    },
+    "orientB": {
+     "label": "Orientasi β"
+    },
+    "orientG": {
+     "label": "Orientasi γ"
     }
    }
   },
@@ -1201,6 +1525,7 @@
      "label": "Gaya",
      "options": [
       "Klasik",
+      "Standar",
       "Standar"
      ]
     },
@@ -1350,15 +1675,71 @@
     }
    }
   },
+  "codedisintegration": {
+   "description": "Menyapukan garis depan disintegrasi melintasi layer, mengurai piksel menjadi kolom kode digital yang jatuh dengan kepala bercahaya dan jejak yang memudar.",
+   "name": "Disintegrasi Kode",
+   "params": {
+    "background": {
+     "label": "Latar Belakang",
+     "options": [
+      "Transparan",
+      "Gelap"
+     ]
+    },
+    "bandWidth": {
+     "label": "Lebar Pita"
+    },
+    "cellSize": {
+     "label": "Ukuran Sel"
+    },
+    "changeRate": {
+     "label": "Laju Glif"
+    },
+    "codeColor": {
+     "label": "Warna Kode"
+    },
+    "direction": {
+     "label": "Arah",
+     "options": [
+      "Atas ke Bawah",
+      "Bawah ke Atas",
+      "Kiri ke Kanan",
+      "Dissolve",
+      "Kecerahan"
+     ]
+    },
+    "fallSpeed": {
+     "label": "Kecepatan Jatuh"
+    },
+    "headGlow": {
+     "label": "Cahaya Kepala"
+    },
+    "keepColor": {
+     "label": "Pertahankan Warna Gambar"
+    },
+    "progress": {
+     "label": "Progres"
+    },
+    "seed": {
+     "label": "Seed"
+    },
+    "trailLength": {
+     "label": "Panjang Jejak"
+    }
+   }
+  },
   "collider2d": {
    "aliases": [
     "Collider",
     "Dinding",
     "Hitbox"
    ],
-   "description": "Dinding tak terlihat untuk karakter 2D Sprite Controller. Tambahkan ke layer apa pun, layer null cocok dipakai, lalu pilih persegi, segitiga, atau lingkaran dengan lebar dan tinggi sendiri; collider juga ikut bergerak, berputar, dan berubah skala bersama layer. Saat karakter diarahkan dengan joystick, ia tidak bisa masuk ke collider dan meluncur di sepanjang tepinya. Garis tepi hanya terlihat saat layer dipilih atau controller terbuka, dan collider tidak pernah mengubah tampilan atau hasil ekspor layer.",
+   "description": "Dinding tak terlihat untuk Pengontrol Sprite dan Fisika Teks. Tambahkan ke lapisan apa saja, lapisan null cocok dipakai, lalu pilih persegi, segitiga, atau lingkaran dengan lebar dan tinggi sendiri; seret titik di garis tepinya untuk mengatur ukuran, atau aktifkan Pas ke lapisan agar mengikuti bentuk lapisan atau bagian padat gambarnya. Collider juga ikut bergerak, berputar, dan berubah skala bersama lapisan. Garis tepi hanya terlihat saat lapisan dipilih atau pengontrol terbuka, dan collider tidak pernah mengubah tampilan atau hasil ekspor lapisan.",
    "name": "Collider 2D",
    "params": {
+    "fit": {
+     "label": "Pas ke lapisan"
+    },
     "height": {
      "label": "Tinggi"
     },
@@ -1627,6 +2008,48 @@
     }
    }
   },
+  "copies3d": {
+   "description": "Menaruh salinan lapisan bersebelahan, bertumpuk, dan berderet ke belakang dalam 3D. Kamera melihat tiap salinan dari sisinya sendiri.",
+   "name": "Salinan 3D",
+   "params": {
+    "countX": {
+     "label": "Salinan X"
+    },
+    "countY": {
+     "label": "Salinan Y"
+    },
+    "countZ": {
+     "label": "Salinan Z"
+    },
+    "distanceX": {
+     "label": "Jarak X"
+    },
+    "distanceY": {
+     "label": "Jarak Y"
+    },
+    "distanceZ": {
+     "label": "Jarak Z"
+    },
+    "turnX": {
+     "label": "Putar X"
+    },
+    "turnY": {
+     "label": "Putar Y"
+    },
+    "turnZ": {
+     "label": "Putar Z"
+    },
+    "mirrorX": {
+     "label": "Cermin X"
+    },
+    "mirrorY": {
+     "label": "Cermin Y"
+    },
+    "mirrorZ": {
+     "label": "Cermin Z"
+    }
+   }
+  },
   "countupdown": {
    "description": "Mengubah setiap angka di lapisan teks: mengalikan lalu menambahkannya, jadi keyframe Kalikan dari 0% ke 100% membuat angka menghitung naik hingga nilai yang Anda ketik. Kata di sekitar angka tetap.",
    "name": "Hitung Naik/Turun",
@@ -1803,6 +2226,25 @@
     },
     "thickness": {
      "label": "Ketebalan"
+    },
+    "texTwirl": {
+     "label": "Pusaran"
+    },
+    "texFit": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
+    },
+    "orientA": {
+     "label": "Orientasi α"
+    },
+    "orientB": {
+     "label": "Orientasi β"
+    },
+    "orientG": {
+     "label": "Orientasi γ"
     }
    }
   },
@@ -1941,6 +2383,19 @@
     },
     "texRepeatY": {
      "label": "Pengulangan Y"
+    },
+    "texTwirl": {
+     "label": "Pusaran"
+    },
+    "texFit": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
+    },
+    "rounded": {
+     "label": "Tepi Membulat"
     }
    }
   },
@@ -2088,6 +2543,25 @@
     },
     "texRepeatY": {
      "label": "Pengulangan Y"
+    },
+    "texTwirl": {
+     "label": "Pusaran"
+    },
+    "texFit": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
+    },
+    "orientA": {
+     "label": "Orientasi α"
+    },
+    "orientB": {
+     "label": "Orientasi β"
+    },
+    "orientG": {
+     "label": "Orientasi γ"
     }
    }
   },
@@ -2268,6 +2742,38 @@
     }
    }
   },
+  "directionalecho": {
+   "aliases": [
+    "Jejak",
+    "Gema Goresan"
+   ],
+   "description": "Menggambar salinan lapisan yang memudar dan menjauh ke satu arah. Memudar mengatur secepat apa salinan menghilang, Langkah skala membuat tiap salinan lebih besar atau lebih kecil. Salinan ada di belakang atau di depan lapisan.",
+   "name": "Gema Terarah",
+   "params": {
+    "angle": {
+     "label": "Sudut"
+    },
+    "count": {
+     "label": "Jumlah"
+    },
+    "fade": {
+     "label": "Memudar"
+    },
+    "place": {
+     "label": "Salinan",
+     "options": [
+      "Belakang",
+      "Depan"
+     ]
+    },
+    "scaleStep": {
+     "label": "Langkah skala"
+    },
+    "spacing": {
+     "label": "Jarak"
+    }
+   }
+  },
   "displacementmap": {
    "description": "Memakai warna lapisan untuk menggeser lapisan di belakangnya, lalu menyembunyikan dirinya; atau, dengan Peta disetel ke Lapisan di Bawah, menggeser lapisan ini oleh lapisan di bawahnya.",
    "name": "Peta pergeseran",
@@ -2383,6 +2889,13 @@
     },
     "slack": {
      "label": "Kelonggaran"
+    },
+    "style": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
     },
     "zoom": {
      "label": "Skala"
@@ -2573,6 +3086,13 @@
    "description": "Menggambar garis luar berkilau yang berderak di sekeliling layer. Ketebalan melebarkannya menjadi pita bercahaya, setiap nilai Seed memberi pola berbeda sehingga Seed yang dianimasikan berderak di setiap frame, dan Evolusi membuatnya mengalir. Garis kontur opsional di dalamnya.",
    "name": "Tepi Listrik",
    "params": {
+    "alight": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
+    },
     "alpha": {
      "label": "Alpha"
     },
@@ -2753,6 +3273,25 @@
     },
     "texRepeatY": {
      "label": "Pengulangan Y"
+    },
+    "texTwirl": {
+     "label": "Pusaran"
+    },
+    "texFit": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
+    },
+    "orientA": {
+     "label": "Orientasi α"
+    },
+    "orientB": {
+     "label": "Orientasi β"
+    },
+    "orientG": {
+     "label": "Orientasi γ"
     }
    }
   },
@@ -3004,6 +3543,53 @@
     }
    }
   },
+  "fisheye": {
+   "aliases": [
+    "Tong",
+    "Sudut lebar"
+   ],
+   "description": "Satu slider dari cubit (negatif) sampai cembung (positif) di seluruh lapisan. Zoom agar penuh menjaga tepi tetap terisi saat mencubit.",
+   "name": "Fisheye",
+   "params": {
+    "amount": {
+     "label": "Jumlah"
+    },
+    "center": {
+     "label": "Pusat"
+    },
+    "zoom": {
+     "label": "Zoom agar penuh"
+    }
+   }
+  },
+  "flagwave": {
+   "aliases": [
+    "Kain",
+    "Kibaran Bendera"
+   ],
+   "description": "Mengibarkan lapisan seperti kain tertiup angin, dengan cahaya dan bayangan lembut di lipatannya. Sudut mengatur arah bendera berkibar, Sisi tersemat menahan tepi tempat bendera tergantung.",
+   "name": "Bendera Berkibar",
+   "params": {
+    "amount": {
+     "label": "Jumlah"
+    },
+    "angle": {
+     "label": "Sudut"
+    },
+    "pin": {
+     "label": "Sisi tersemat"
+    },
+    "shading": {
+     "label": "Shading"
+    },
+    "speed": {
+     "label": "Kecepatan"
+    },
+    "waves": {
+     "label": "Gelombang"
+    }
+   }
+  },
   "flicker": {
    "description": "Mengubah opasitas lapisan secara acak seperti berkedip.",
    "name": "Kedip",
@@ -3149,6 +3735,16 @@
     },
     "texRepeatY": {
      "label": "Pengulangan Y"
+    },
+    "texTwirl": {
+     "label": "Pusaran"
+    },
+    "texFit": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
     }
    }
   },
@@ -3453,6 +4049,7 @@
      "label": "Gaya",
      "options": [
       "Klasik",
+      "Standar",
       "Standar"
      ]
     },
@@ -4096,6 +4693,25 @@
     },
     "texRepeatY": {
      "label": "Pengulangan Y"
+    },
+    "texTwirl": {
+     "label": "Pusaran"
+    },
+    "texFit": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
+    },
+    "orientA": {
+     "label": "Orientasi α"
+    },
+    "orientB": {
+     "label": "Orientasi β"
+    },
+    "orientG": {
+     "label": "Orientasi γ"
     }
    }
   },
@@ -4164,6 +4780,13 @@
    "description": "Mengulang bagian tengah lapisan dalam ubin heksagon yang memenuhi layar.",
    "name": "Ubin Heksagon",
    "params": {
+    "alight": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
+    },
     "angle": {
      "label": "Sudut"
     },
@@ -4207,6 +4830,9 @@
     },
     "stretch": {
      "label": "Regangan"
+    },
+    "twirl": {
+     "label": "Rotasi"
     }
    }
   },
@@ -4387,6 +5013,25 @@
     },
     "texRepeatY": {
      "label": "Pengulangan Y"
+    },
+    "texTwirl": {
+     "label": "Pusaran"
+    },
+    "texFit": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
+    },
+    "orientA": {
+     "label": "Orientasi α"
+    },
+    "orientB": {
+     "label": "Orientasi β"
+    },
+    "orientG": {
+     "label": "Orientasi γ"
     }
    }
   },
@@ -4413,7 +5058,7 @@
    }
   },
   "hollowbox": {
-   "description": "Kotak dengan atas dan bawah terbuka: lapisan menutupi bagian luar dan bagian dalam memakai warna interior.",
+   "description": "Kotak berongga dengan lapisan di setiap sisi, dalam dan luar. Sembunyikan sisi, lubangi, atau geser keluar.",
    "name": "Kotak Berongga",
    "params": {
     "alElev": {
@@ -4536,7 +5181,141 @@
     },
     "width": {
      "label": "Lebar"
+    },
+    "texTwirl": {
+     "label": "Pusaran"
+    },
+    "texFit": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
+    },
+    "orientA": {
+     "label": "Orientasi α"
+    },
+    "orientB": {
+     "label": "Orientasi β"
+    },
+    "orientG": {
+     "label": "Orientasi γ"
+    },
+    "outset": {
+     "label": "Geser keluar"
+    },
+    "frontSide": {
+     "label": "Bentuk",
+     "options": [
+      "Penuh",
+      "Tersembunyi",
+      "Lubang kotak",
+      "Lubang bulat",
+      "Kotak",
+      "Lingkaran"
+     ]
+    },
+    "frontAmount": {
+     "label": "Ukuran"
+    },
+    "frontOutset": {
+     "label": "Geser keluar"
+    },
+    "topSide": {
+     "label": "Bentuk",
+     "options": [
+      "Penuh",
+      "Tersembunyi",
+      "Lubang kotak",
+      "Lubang bulat",
+      "Kotak",
+      "Lingkaran"
+     ]
+    },
+    "topAmount": {
+     "label": "Ukuran"
+    },
+    "topOutset": {
+     "label": "Geser keluar"
+    },
+    "leftSide": {
+     "label": "Bentuk",
+     "options": [
+      "Penuh",
+      "Tersembunyi",
+      "Lubang kotak",
+      "Lubang bulat",
+      "Kotak",
+      "Lingkaran"
+     ]
+    },
+    "leftAmount": {
+     "label": "Ukuran"
+    },
+    "leftOutset": {
+     "label": "Geser keluar"
+    },
+    "rightSide": {
+     "label": "Bentuk",
+     "options": [
+      "Penuh",
+      "Tersembunyi",
+      "Lubang kotak",
+      "Lubang bulat",
+      "Kotak",
+      "Lingkaran"
+     ]
+    },
+    "rightAmount": {
+     "label": "Ukuran"
+    },
+    "rightOutset": {
+     "label": "Geser keluar"
+    },
+    "backSide": {
+     "label": "Bentuk",
+     "options": [
+      "Penuh",
+      "Tersembunyi",
+      "Lubang kotak",
+      "Lubang bulat",
+      "Kotak",
+      "Lingkaran"
+     ]
+    },
+    "backAmount": {
+     "label": "Ukuran"
+    },
+    "backOutset": {
+     "label": "Geser keluar"
+    },
+    "bottomSide": {
+     "label": "Bentuk",
+     "options": [
+      "Penuh",
+      "Tersembunyi",
+      "Lubang kotak",
+      "Lubang bulat",
+      "Kotak",
+      "Lingkaran"
+     ]
+    },
+    "bottomAmount": {
+     "label": "Ukuran"
+    },
+    "bottomOutset": {
+     "label": "Geser keluar"
+    },
+    "sideStyle": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
     }
+   },
+   "presets": {
+    "open-box": "Kotak Terbuka"
    }
   },
   "hsl": {
@@ -5027,27 +5806,115 @@
     }
    }
   },
+  "lightshadow": {
+   "aliases": [
+    "Lampu",
+    "Atur Cahaya",
+    "Bayangan Jatuh"
+   ],
+   "description": "Menambahkan lampu yang bisa Anda seret di sekitar gambar. Objek potongan mendapat pendar lembut, cahaya di tepinya, dan bayangan di lantai atau dinding yang menjauhi lampu dan memanjang saat lampunya rendah.",
+   "name": "Cahaya & Bayangan",
+   "params": {
+    "behind": {
+     "label": "Di belakang objek"
+    },
+    "brightness": {
+     "label": "Kecerahan"
+    },
+    "color": {
+     "label": "Warna"
+    },
+    "distance": {
+     "label": "Jarak cahaya"
+    },
+    "fade": {
+     "label": "Pudar bayangan"
+    },
+    "flicker": {
+     "label": "Kedip",
+     "options": [
+      "Mati",
+      "Api",
+      "Bohlam",
+      "Neon"
+     ]
+    },
+    "flickerAmount": {
+     "label": "Kekuatan kedip"
+    },
+    "flickerSpeed": {
+     "label": "Kecepatan kedip"
+    },
+    "floor": {
+     "label": "Lantai",
+     "options": [
+      "Otomatis",
+      "Manual"
+     ]
+    },
+    "floorAt": {
+     "label": "Posisi lantai"
+    },
+    "glow": {
+     "label": "Ukuran pendar"
+    },
+    "light": {
+     "label": "Cahaya"
+    },
+    "opacity": {
+     "label": "Kuat bayangan"
+    },
+    "seed": {
+     "label": "Seed"
+    },
+    "shadow": {
+     "label": "Bayangan",
+     "options": [
+      "Lantai",
+      "Dinding",
+      "Tanpa"
+     ]
+    },
+    "softness": {
+     "label": "Lembut bayangan"
+    },
+    "subject": {
+     "label": "Cahaya pada objek"
+    },
+    "tilt": {
+     "label": "Kemiringan lantai"
+    },
+    "wall": {
+     "label": "Jarak dinding"
+    }
+   },
+   "presets": {
+    "neon": "Neon",
+    "sunset": "Matahari terbenam",
+    "warm-lamp": "Lampu hangat"
+   }
+  },
   "lightsweep": {
    "description": "Sweeps a soft band of light across the layer.",
    "name": "Light Sweep",
    "params": {
     "angle": {
-     "label": "Angle"
+     "label": "Sudut"
     },
     "intensity": {
-     "label": "Intensity"
+     "label": "Kuat"
     },
     "position": {
-     "label": "Position"
+     "label": "Posisi"
     },
     "softness": {
-     "label": "Softness"
+     "label": "Lembut"
     },
     "speed": {
-     "label": "Speed"
+     "label": "Laju"
     },
     "width": {
-     "label": "Width"
+     "label": "Lebar"
     }
    }
   },
@@ -5232,6 +6099,13 @@
    "description": "Menghapus bagian gelap lapisan (atau bagian terang).",
    "name": "Kunci luma",
    "params": {
+    "alight": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
+    },
     "high": {
      "label": "Ambang atas"
     },
@@ -5345,6 +6219,41 @@
     }
    }
   },
+  "metaballs": {
+   "aliases": [
+    "Gumpalan",
+    "Lampu Lava",
+    "Lengket"
+   ],
+   "description": "Gumpalan lembut melayang dan melebur satu sama lain. Memakai dua warna dengan cahaya lembut, atau menampilkan lapisan itu sendiri di dalam gumpalan. Semua di luar gumpalan transparan.",
+   "name": "Metaballs",
+   "params": {
+    "color1": {
+     "label": "Warna 1"
+    },
+    "color2": {
+     "label": "Warna 2"
+    },
+    "count": {
+     "label": "Jumlah"
+    },
+    "goo": {
+     "label": "Kehalusan"
+    },
+    "light": {
+     "label": "Cahaya"
+    },
+    "radius": {
+     "label": "Ukuran"
+    },
+    "speed": {
+     "label": "Kecepatan"
+    },
+    "useLayer": {
+     "label": "Pakai lapisan sebagai warna"
+    }
+   }
+  },
   "mirror": {
    "description": "Memantulkan separuh gambar melintasi garis cermin yang ditentukan oleh sudut dan titik pusat.",
    "name": "Cermin",
@@ -5366,6 +6275,14 @@
     "center": {
      "label": "Pusat"
     },
+    "cover": {
+     "label": "Salinan",
+     "options": [
+      "Di atas",
+      "Ganti",
+      "Di bawah"
+     ]
+    },
     "offset": {
      "label": "Offset"
     },
@@ -5375,6 +6292,91 @@
       "Lipat",
       "Balik"
      ]
+    }
+   }
+  },
+  "monitor3d": {
+   "aliases": [
+    "Komputer",
+    "Layar",
+    "TV"
+   ],
+   "description": "Menampilkan lapisan dengan warna aslinya di layar monitor 3D. Putar dengan tangan atau dengan keyframe. Bisa untuk gambar, video, teks, dan grup.",
+   "name": "Monitor 3D",
+   "params": {
+    "border": {
+     "label": "Border"
+    },
+    "brightness": {
+     "label": "Kecerahan bingkai"
+    },
+    "color": {
+     "label": "Warna bingkai"
+    },
+    "direction": {
+     "label": "Arah",
+     "options": [
+      "Otomatis",
+      "Tegak",
+      "Mendatar"
+     ]
+    },
+    "fit": {
+     "label": "Gambar",
+     "options": [
+      "Isi",
+      "Pas",
+      "Regangkan"
+     ]
+    },
+    "lean": {
+     "label": "Condong belakang"
+    },
+    "light": {
+     "label": "Sudut cahaya"
+    },
+    "perspective": {
+     "label": "Perspektif"
+    },
+    "position": {
+     "label": "Posisi"
+    },
+    "ratio": {
+     "label": "Rasio"
+    },
+    "reflection": {
+     "label": "Pantulan"
+    },
+    "rotX": {
+     "label": "Rotasi X"
+    },
+    "rotY": {
+     "label": "Rotasi Y"
+    },
+    "rotZ": {
+     "label": "Rotasi Z"
+    },
+    "scale": {
+     "label": "Skala"
+    },
+    "screenColor": {
+     "label": "Warna layar"
+    },
+    "shadow": {
+     "label": "Bayangan"
+    },
+    "shape": {
+     "label": "Bentuk layar",
+     "options": [
+      "Seperti gambar",
+      "Rasio sendiri"
+     ]
+    },
+    "softness": {
+     "label": "Lembut bayangan"
+    },
+    "stand": {
+     "label": "Dudukan"
     }
    }
   },
@@ -5449,6 +6451,41 @@
       "Klasik",
       "Standar"
      ]
+    }
+   }
+  },
+  "newsprint": {
+   "aliases": [
+    "Koran",
+    "Cetakan Lama"
+   ],
+   "description": "Mencetak gambar seperti koran lama: titik tinta di atas kertas, makin besar di bagian gelap. Ganti ke CMYK untuk cetak empat warna. Tinta meluber membuat tepi tinta tidak rata, Butiran menambah serat kertas.",
+   "name": "Kertas Koran",
+   "params": {
+    "angle": {
+     "label": "Sudut"
+    },
+    "bleed": {
+     "label": "Tinta meluber"
+    },
+    "cell": {
+     "label": "Ukuran titik"
+    },
+    "contrast": {
+     "label": "Kontras"
+    },
+    "grain": {
+     "label": "Butiran kertas"
+    },
+    "mode": {
+     "label": "Tinta",
+     "options": [
+      "Hitam putih",
+      "CMYK"
+     ]
+    },
+    "paper": {
+     "label": "Warna kertas"
     }
    }
   },
@@ -5614,6 +6651,25 @@
     },
     "texRepeatY": {
      "label": "Pengulangan Y"
+    },
+    "texTwirl": {
+     "label": "Pusaran"
+    },
+    "texFit": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
+    },
+    "orientA": {
+     "label": "Orientasi α"
+    },
+    "orientB": {
+     "label": "Orientasi β"
+    },
+    "orientG": {
+     "label": "Orientasi γ"
     }
    }
   },
@@ -5788,9 +6844,16 @@
    }
   },
   "oscillate": {
-   "description": "Menggerakkan lapisan maju-mundur sepanjang sudut, ke arah kedalaman, atau berputar dalam orbit.",
+   "description": "Menggerakkan lapisan maju-mundur sepanjang sudut, ke arah kedalaman, berputar dalam orbit, atau berkeliling dalam 3D.",
    "name": "Osilasi",
    "params": {
+    "alight": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
+    },
     "angle": {
      "label": "Sudut"
     },
@@ -5799,7 +6862,8 @@
      "options": [
       "Sudut",
       "Kedalaman",
-      "Orbit"
+      "Orbit",
+      "Orbit 3D"
      ]
     },
     "frequency": {
@@ -5810,6 +6874,13 @@
     },
     "phase": {
      "label": "Fase"
+    },
+    "style": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
     },
     "wave": {
      "label": "Gelombang",
@@ -6218,6 +7289,91 @@
     "twinkle": "Kelip"
    }
   },
+  "phone3d": {
+   "aliases": [
+    "Smartphone",
+    "HP",
+    "Mockup"
+   ],
+   "description": "Menampilkan lapisan dengan warna aslinya di layar ponsel 3D. Putar dengan tangan atau dengan keyframe. Bisa untuk gambar, video, teks, dan grup.",
+   "name": "Ponsel 3D",
+   "params": {
+    "border": {
+     "label": "Border"
+    },
+    "brightness": {
+     "label": "Kecerahan bingkai"
+    },
+    "camera": {
+     "label": "Kamera depan"
+    },
+    "color": {
+     "label": "Warna bingkai"
+    },
+    "direction": {
+     "label": "Arah",
+     "options": [
+      "Otomatis",
+      "Tegak",
+      "Mendatar"
+     ]
+    },
+    "fit": {
+     "label": "Gambar",
+     "options": [
+      "Isi",
+      "Pas",
+      "Regangkan"
+     ]
+    },
+    "lean": {
+     "label": "Condong belakang"
+    },
+    "light": {
+     "label": "Sudut cahaya"
+    },
+    "perspective": {
+     "label": "Perspektif"
+    },
+    "position": {
+     "label": "Posisi"
+    },
+    "ratio": {
+     "label": "Rasio"
+    },
+    "reflection": {
+     "label": "Pantulan"
+    },
+    "rotX": {
+     "label": "Rotasi X"
+    },
+    "rotY": {
+     "label": "Rotasi Y"
+    },
+    "rotZ": {
+     "label": "Rotasi Z"
+    },
+    "scale": {
+     "label": "Skala"
+    },
+    "screenColor": {
+     "label": "Warna layar"
+    },
+    "shadow": {
+     "label": "Bayangan"
+    },
+    "shape": {
+     "label": "Bentuk layar",
+     "options": [
+      "Seperti gambar",
+      "Rasio sendiri"
+     ]
+    },
+    "softness": {
+     "label": "Lembut bayangan"
+    }
+   }
+  },
   "pixelate": {
    "description": "Mengubah lapisan menjadi blok-blok satu warna yang diambil dari tengah blok, pada grid yang berpusat di lapisan (atau di frame dengan Ruang Layar); Regangan, Offset, dan Sudut membentuk grid, sedangkan Vignette menggelapkan tiap blok ke arah tepinya.",
    "name": "Pikselasi",
@@ -6269,6 +7425,69 @@
     },
     "vignette": {
      "label": "Vignette"
+    }
+   }
+  },
+  "pixelsort": {
+   "description": "Menemukan rentetan piksel yang cocok dengan mask ambang di sepanjang baris, kolom, atau sudut, lalu mengurutkan setiap rentang di tempat berdasarkan kecerahan, hue, saturasi, atau kanal RGB.",
+   "name": "Pixel Sort",
+   "params": {
+    "amount": {
+     "label": "Jumlah"
+    },
+    "angle": {
+     "label": "Sudut"
+    },
+    "direction": {
+     "label": "Arah",
+     "options": [
+      "Horizontal",
+      "Vertikal",
+      "Sudut"
+     ]
+    },
+    "jitter": {
+     "label": "Jitter Baris"
+    },
+    "lower": {
+     "label": "Ambang Bawah"
+    },
+    "maskMode": {
+     "label": "Mode Mask",
+     "options": [
+      "Di Dalam",
+      "Di Luar"
+     ]
+    },
+    "maxSpan": {
+     "label": "Rentang Maks"
+    },
+    "order": {
+     "label": "Urutan",
+     "options": [
+      "Menaik",
+      "Menurun"
+     ]
+    },
+    "seed": {
+     "label": "Seed"
+    },
+    "showMask": {
+     "label": "Tampilkan Mask"
+    },
+    "sortBy": {
+     "label": "Urutkan Menurut",
+     "options": [
+      "Kecerahan",
+      "Hue",
+      "Saturasi",
+      "Merah",
+      "Hijau",
+      "Biru"
+     ]
+    },
+    "upper": {
+     "label": "Ambang Atas"
     }
    }
   },
@@ -6449,6 +7668,49 @@
       "B",
       "Alpha"
      ]
+    }
+   }
+  },
+  "popcorn": {
+   "aliases": [
+    "Muncul",
+    "Stiker Muncul"
+   ],
+   "description": "Salinan lapisan muncul satu per satu di tempat acak, masing-masing membesar memantul dan sedikit miring, sampai areanya penuh; lalu mulai lagi. Pasang di kata, stiker, atau gambar.",
+   "name": "Popcorn",
+   "params": {
+    "area": {
+     "label": "Area"
+    },
+    "bounce": {
+     "label": "Pantulan"
+    },
+    "count": {
+     "label": "Jumlah"
+    },
+    "hold": {
+     "label": "Tahan sebelum loop"
+    },
+    "interval": {
+     "label": "Jeda antar kemunculan"
+    },
+    "loop": {
+     "label": "Loop"
+    },
+    "popTime": {
+     "label": "Lama muncul"
+    },
+    "seed": {
+     "label": "Seed"
+    },
+    "sizeVariance": {
+     "label": "Variasi ukuran"
+    },
+    "spin": {
+     "label": "Berputar saat muncul"
+    },
+    "tilt": {
+     "label": "Miring"
     }
    }
   },
@@ -6675,10 +7937,48 @@
     },
     "texRepeatY": {
      "label": "Pengulangan Y"
+    },
+    "texTwirl": {
+     "label": "Pusaran"
+    },
+    "texFit": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
+    },
+    "orientA": {
+     "label": "Orientasi α"
+    },
+    "orientB": {
+     "label": "Orientasi β"
+    },
+    "orientG": {
+     "label": "Orientasi γ"
+    }
+   }
+  },
+  "quickshake": {
+   "aliases": [
+    "Guncangan Kamera",
+    "Kamera Genggam"
+   ],
+   "description": "Mengguncang lapisan seperti kamera genggam, dengan sedikit putaran. Tepinya diisi dengan cerminan gambar, jadi latar belakang tidak terlihat.",
+   "name": "Guncang Cepat",
+   "params": {
+    "intensity": {
+     "label": "Intensitas"
+    },
+    "speed": {
+     "label": "Kecepatan"
     }
    }
   },
   "radialblur": {
+   "aliases": [
+    "Blur Radial"
+   ],
    "description": "Memberi blur zoom radial dengan merata-ratakan sampel di sepanjang sinar dari titik pusat, dengan kekuatan yang bisa diatur. Dengan Adaptif, guratan memanjang sesuai jarak dari pusat; jika dimatikan, semua guratan sama panjang.",
    "name": "Blur Zoom",
    "params": {
@@ -7020,6 +8320,31 @@
       "Klasik",
       "Standar"
      ]
+    },
+    "widthRatio": {
+     "label": "Lebar"
+    },
+    "heightRatio": {
+     "label": "Tinggi"
+    },
+    "fade": {
+     "label": "Pudar"
+    },
+    "mixStyle": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
+    },
+    "interiorMix": {
+     "label": "Interior"
+    },
+    "fadeColor": {
+     "label": "Warna pudar"
+    },
+    "rounded": {
+     "label": "Tepi Membulat"
     }
    },
    "shortcuts": {
@@ -7079,6 +8404,9 @@
     },
     "color": {
      "label": "Warna"
+    },
+    "grown": {
+     "label": "Skala"
     },
     "intensity": {
      "label": "Intensitas"
@@ -7253,6 +8581,13 @@
    "description": "Mengganti satu warna dengan warna lain. Alpha mengatur kekuatan penggantian; Kunci Luminansi mempertahankan terang-gelap aslinya.",
    "name": "Ganti Warna",
    "params": {
+    "alight": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
+    },
     "alpha": {
      "label": "Alpha"
     },
@@ -7899,7 +9234,8 @@
      "label": "Gaya",
      "options": [
       "Klasik",
-      "Blok"
+      "Blok",
+      "Bulat"
      ]
     }
    }
@@ -8228,6 +9564,25 @@
     },
     "texRepeatY": {
      "label": "Pengulangan Y"
+    },
+    "texTwirl": {
+     "label": "Pusaran"
+    },
+    "texFit": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
+    },
+    "orientA": {
+     "label": "Orientasi α"
+    },
+    "orientB": {
+     "label": "Orientasi β"
+    },
+    "orientG": {
+     "label": "Orientasi γ"
     }
    }
   },
@@ -8409,7 +9764,7 @@
     "Karakter Game"
    ],
    "description": "Mengubah layer gambar menjadi karakter game 2D. Ketuk Buka Controller untuk memberinya sprite saat diam dan saat berjalan ke atas, bawah, kiri, dan kanan, lalu tekan Rekam dan arahkan dengan joystick (tombol panah atau WASD di komputer, Shift untuk lari). Karakter berjalan dengan kecepatannya sendiri dalam piksel per detik dan jalurnya disimpan sebagai keyframe posisi, jadi bisa diputar dan diekspor seperti gerakan lainnya. Sprite yang sesuai diputar otomatis saat karakter bergerak. Lari dan Sprint menambah kecepatan, dan dinding 2D Collider akan menghentikannya.",
-   "name": "2D Sprite Controller",
+   "name": "Pengontrol Sprite 2D",
    "params": {
     "directions": {
      "label": "Arah",
@@ -8449,6 +9804,48 @@
     },
     "walkSpeed": {
      "label": "Kecepatan Jalan"
+    }
+   }
+  },
+  "spritecorruption": {
+   "description": "Merobek karakter atau layer menjadi irisan horizontal yang berkedip dengan pemisahan kanal RGB, blok yang ditukar atau dibalik, pita cermin, dan noise statis dalam ledakan mendadak.",
+   "name": "Korupsi Sprite",
+   "params": {
+    "blockSize": {
+     "label": "Ukuran Blok"
+    },
+    "blocks": {
+     "label": "Blok"
+    },
+    "burst": {
+     "label": "Ledakan"
+    },
+    "channelSplit": {
+     "label": "Pemisahan Kanal"
+    },
+    "density": {
+     "label": "Kepadatan"
+    },
+    "offsetMax": {
+     "label": "Offset Maks"
+    },
+    "offsetMin": {
+     "label": "Offset Min"
+    },
+    "pixelSnap": {
+     "label": "Pixel Snap"
+    },
+    "rate": {
+     "label": "Laju"
+    },
+    "seed": {
+     "label": "Seed"
+    },
+    "slices": {
+     "label": "Irisan"
+    },
+    "staticAmount": {
+     "label": "Statis"
     }
    }
   },
@@ -8715,6 +10112,16 @@
     },
     "texRepeatY": {
      "label": "Pengulangan Y"
+    },
+    "texTwirl": {
+     "label": "Pusaran"
+    },
+    "texFit": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
     }
    }
   },
@@ -8846,6 +10253,28 @@
     },
     "texRepeatY": {
      "label": "Pengulangan Y"
+    },
+    "texTwirl": {
+     "label": "Pusaran"
+    },
+    "texFit": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
+    },
+    "orientA": {
+     "label": "Orientasi α"
+    },
+    "orientB": {
+     "label": "Orientasi β"
+    },
+    "orientG": {
+     "label": "Orientasi γ"
+    },
+    "rounded": {
+     "label": "Tepi Membulat"
     }
    }
   },
@@ -8894,6 +10323,9 @@
     },
     "shift": {
      "label": "Offset"
+    },
+    "soften": {
+     "label": "Kehalusan"
     },
     "span": {
      "label": "Regangan"
@@ -9032,6 +10464,89 @@
     }
    }
   },
+  "tablet3d": {
+   "aliases": [
+    "Mockup"
+   ],
+   "description": "Menampilkan lapisan dengan warna aslinya di layar tablet 3D. Putar dengan tangan atau dengan keyframe. Bisa untuk gambar, video, teks, dan grup.",
+   "name": "Tablet 3D",
+   "params": {
+    "border": {
+     "label": "Border"
+    },
+    "brightness": {
+     "label": "Kecerahan bingkai"
+    },
+    "camera": {
+     "label": "Kamera depan"
+    },
+    "color": {
+     "label": "Warna bingkai"
+    },
+    "direction": {
+     "label": "Arah",
+     "options": [
+      "Otomatis",
+      "Tegak",
+      "Mendatar"
+     ]
+    },
+    "fit": {
+     "label": "Gambar",
+     "options": [
+      "Isi",
+      "Pas",
+      "Regangkan"
+     ]
+    },
+    "lean": {
+     "label": "Condong belakang"
+    },
+    "light": {
+     "label": "Sudut cahaya"
+    },
+    "perspective": {
+     "label": "Perspektif"
+    },
+    "position": {
+     "label": "Posisi"
+    },
+    "ratio": {
+     "label": "Rasio"
+    },
+    "reflection": {
+     "label": "Pantulan"
+    },
+    "rotX": {
+     "label": "Rotasi X"
+    },
+    "rotY": {
+     "label": "Rotasi Y"
+    },
+    "rotZ": {
+     "label": "Rotasi Z"
+    },
+    "scale": {
+     "label": "Skala"
+    },
+    "screenColor": {
+     "label": "Warna layar"
+    },
+    "shadow": {
+     "label": "Bayangan"
+    },
+    "shape": {
+     "label": "Bentuk layar",
+     "options": [
+      "Seperti gambar",
+      "Rasio sendiri"
+     ]
+    },
+    "softness": {
+     "label": "Lembut bayangan"
+    }
+   }
+  },
   "temperature": {
    "description": "Menghangatkan atau mendinginkan gambar seperti cahaya pada suhu warna dalam kelvin; 6500 K tidak mengubahnya.",
    "name": "Suhu warna",
@@ -9148,6 +10663,62 @@
     },
     "start": {
      "label": "Awal"
+    }
+   }
+  },
+  "textphysics": {
+   "description": "Menjatuhkan huruf dengan gravitasi dan memecahkannya saat mengenai tepi layar, lantai, atau lapisan lain. Secara default memakai Tepi layar; pilih Lantai untuk mengatur tinggi lantai, atau Lapisan untuk bertabrakan dengan lapisan lain di proyek.",
+   "name": "Fisika Teks",
+   "params": {
+    "bounce": {
+     "label": "Pantul"
+    },
+    "colliderLayer": {
+     "label": "Lapisan"
+    },
+    "colliderMode": {
+     "label": "Tabrakan",
+     "options": [
+      "Lantai",
+      "Lapisan",
+      "Tepi layar"
+     ]
+    },
+    "fadeAfterImpact": {
+     "label": "Memudar"
+    },
+    "fadeDelay": {
+     "label": "Jeda pemudaran"
+    },
+    "fadeDuration": {
+     "label": "Durasi pemudaran"
+    },
+    "floorY": {
+     "label": "Tinggi lantai"
+    },
+    "friction": {
+     "label": "Gesekan"
+    },
+    "gravity": {
+     "label": "Gravitasi"
+    },
+    "gravityAngle": {
+     "label": "Arah"
+    },
+    "seed": {
+     "label": "Seed"
+    },
+    "shatterForce": {
+     "label": "Daya sebar"
+    },
+    "solidUntilImpact": {
+     "label": "Padat hingga benturan"
+    },
+    "spin": {
+     "label": "Rotasi"
+    },
+    "startTime": {
+     "label": "Waktu mulai"
     }
    }
   },
@@ -9385,6 +10956,13 @@
     "end": {
      "label": "Akhir"
     },
+    "fade": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
+    },
     "offset": {
      "label": "Fase"
     },
@@ -9552,6 +11130,9 @@
     "angle": {
      "label": "Sudut"
     },
+    "growth": {
+     "label": "Inset pengambilan sampel"
+    },
     "mirror": {
      "label": "Cermin"
     },
@@ -9675,6 +11256,42 @@
     }
    }
   },
+  "timeslice": {
+   "aliases": [
+    "Slit Scan",
+    "Pergeseran Waktu"
+   ],
+   "description": "Memotong frame menjadi strip atau cincin dan menampilkan lapisan pada momen berbeda di tiap bagian, sehingga gerakan bergeser dan memanjang di antara irisan. Sudut memutar strip, Offset frame menggeser semua irisan dalam waktu, dan Feather membaurkan irisan yang bersebelahan. Berfungsi pada video, gambar, teks, dan bentuk.",
+   "name": "Time Slice",
+   "params": {
+    "angle": {
+     "label": "Sudut"
+    },
+    "direction": {
+     "label": "Arah",
+     "options": [
+      "Kiri ke Kanan",
+      "Kanan ke Kiri",
+      "Atas ke Bawah",
+      "Bawah ke Atas",
+      "Dari Tengah ke Luar",
+      "Dari Tepi ke Dalam"
+     ]
+    },
+    "feather": {
+     "label": "Feather"
+    },
+    "frames": {
+     "label": "Frame per Irisan"
+    },
+    "offset": {
+     "label": "Offset frame"
+    },
+    "slices": {
+     "label": "Irisan"
+    }
+   }
+  },
   "tint": {
    "description": "Memetakan luminansi gambar di antara warna bayangan dan warna sorotan dengan besaran blending.",
    "name": "Pewarnaan",
@@ -9795,6 +11412,25 @@
     },
     "thickness": {
      "label": "Ketebalan"
+    },
+    "texTwirl": {
+     "label": "Pusaran"
+    },
+    "texFit": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
+    },
+    "orientA": {
+     "label": "Orientasi α"
+    },
+    "orientB": {
+     "label": "Orientasi β"
+    },
+    "orientG": {
+     "label": "Orientasi γ"
     }
    }
   },
@@ -9931,6 +11567,9 @@
    "description": "Mendorong lapisan dengan noise fraktal halus, untuk api, air, kabut panas, atau tepi alami yang kasar.",
    "name": "Displace Turbulen",
    "params": {
+    "axes": {
+     "label": "Gaya"
+    },
     "bias": {
      "label": "Bias"
     },
@@ -10044,6 +11683,59 @@
     },
     "threshold": {
      "label": "Ambang batas"
+    }
+   }
+  },
+  "vaporize": {
+   "description": "Menghapus layer dari atas ke bawah dalam baris-baris terpisah dan mengubah siluet yang terhapus menjadi bintik piksel yang melayang atau goresan horizontal yang tersebar, mengambang melewati batas layer, lalu memudar.",
+   "name": "Penguapan",
+   "params": {
+    "colorMode": {
+     "label": "Mode Warna",
+     "options": [
+      "Warna Debu",
+      "Warna Sprite"
+     ]
+    },
+    "density": {
+     "label": "Kepadatan"
+    },
+    "driftAngle": {
+     "label": "Arah Hanyut"
+    },
+    "driftDistance": {
+     "label": "Jarak Hanyut"
+    },
+    "dustColor": {
+     "label": "Warna Debu"
+    },
+    "edgeSoftness": {
+     "label": "Kehalusan Tepi"
+    },
+    "linesPerStep": {
+     "label": "Garis per Langkah"
+    },
+    "pixelSize": {
+     "label": "Ukuran Piksel"
+    },
+    "progress": {
+     "label": "Progres"
+    },
+    "seed": {
+     "label": "Seed"
+    },
+    "speckLife": {
+     "label": "Usia Bintik"
+    },
+    "speckSize": {
+     "label": "Ukuran Bintik"
+    },
+    "style": {
+     "label": "Gaya",
+     "options": [
+      "Debu",
+      "Garis"
+     ]
     }
    }
   },
@@ -10175,6 +11867,13 @@
    "description": "Menggelapkan lapisan ke arah tepinya di luar bentuk bulat: Ukuran mengatur bentuknya, Kebulatan mengatur seberapa bulat, Kelembutan mengatur seberapa lembut tepinya, Kekuatan mengatur seberapa gelap, dan Rona mengatur seberapa banyak Warna yang diambil. Lubangi membuat tepinya transparan.",
    "name": "Vignette",
    "params": {
+    "alight": {
+     "label": "Gaya",
+     "options": [
+      "Klasik",
+      "Standar"
+     ]
+    },
     "color": {
      "label": "Warna"
     },
@@ -10202,6 +11901,89 @@
     },
     "tint": {
      "label": "Rona"
+    }
+   }
+  },
+  "volumetricclouds": {
+   "description": "Merender awan volumetrik 3D hasil raymarching dengan sinar matahari terarah, hamburan langit, gerakan angin, serta kualitas dan resolusi yang dapat diatur untuk pemutaran real-time yang mulus.",
+   "name": "Awan Volumetrik",
+   "params": {
+    "camera": {
+     "label": "Kamera XY"
+    },
+    "cameraTilt": {
+     "label": "Kemiringan Kamera"
+    },
+    "cameraYaw": {
+     "label": "Yaw Kamera"
+    },
+    "cameraZ": {
+     "label": "Kedalaman Kamera"
+    },
+    "coverage": {
+     "label": "Cakupan"
+    },
+    "density": {
+     "label": "Kepadatan"
+    },
+    "evolution": {
+     "label": "Evolusi"
+    },
+    "height": {
+     "label": "Tinggi Awan"
+    },
+    "lightColor": {
+     "label": "Warna Cahaya"
+    },
+    "quality": {
+     "label": "Kualitas",
+     "options": [
+      "Rendah",
+      "Sedang",
+      "Tinggi",
+      "Ultra"
+     ]
+    },
+    "resolution": {
+     "label": "Resolusi",
+     "options": [
+      "Penuh",
+      "Setengah",
+      "Seperempat"
+     ]
+    },
+    "scale": {
+     "label": "Skala"
+    },
+    "seed": {
+     "label": "Seed"
+    },
+    "shadowColor": {
+     "label": "Warna Bayangan"
+    },
+    "sky": {
+     "label": "Tampilkan Langit"
+    },
+    "skyHorizon": {
+     "label": "Langit Cakrawala"
+    },
+    "skyTop": {
+     "label": "Langit Atas"
+    },
+    "sunAngle": {
+     "label": "Sudut Matahari"
+    },
+    "sunColor": {
+     "label": "Warna Matahari"
+    },
+    "sunElevation": {
+     "label": "Elevasi Matahari"
+    },
+    "thickness": {
+     "label": "Ketebalan"
+    },
+    "wind": {
+     "label": "Angin"
     }
    }
   },

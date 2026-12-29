@@ -8,6 +8,7 @@ import app.absentmotion.export.Smoothing
 import app.absentmotion.media.VideoSources
 import app.absentmotion.media.smoothFrame
 import app.absentmotion.media.ptsAt
+import app.absentmotion.model.FramePair
 import app.absentmotion.model.Scene
 import app.absentmotion.model.videoTiming
 import app.absentmotion.model.videoTimeUs
@@ -24,6 +25,13 @@ internal class DeskInterpolation(private val context: Context, private val smoot
     private val stamps = HashMap<String, LongArray>()
     private val variableRates = HashMap<String, Boolean>()
     private val frameCache = HashMap<String, MutableList<CachedFrame>>()
+    private val pairs = HashMap<Pair<String, Long>, FramePair>()
+
+    private fun params(uri: String, layer: Long, a: Long, b: Long): FloatArray {
+        val pair = FramePair(a, b, 0f)
+        val same = pairs.put(uri to layer, pair) == pair
+        return smoothing.flowParams(floatArrayOf(4f, 5f, 6f, 1f, 0.15f, 4f)).copyOf(8).also { it[7] = if (same) 1f else 0f }
+    }
 
     suspend fun apply(scene: Scene, timeMs: Int, engine: NativeEngine) {
         if (fps <= 0) return
@@ -48,9 +56,9 @@ internal class DeskInterpolation(private val context: Context, private val smoot
             val variable = variableRates.getOrPut(fill.uri) { times.variableRate() }
             fun read(stamp: Long) = if (variable) reader.frameExact(stamp) else reader.frame((stamp + 999) / 1000)
             val cache = frameCache.getOrPut(fill.uri) { ArrayList(2) }
-            fun cached(stamp: Long): CachedFrame {
+            fun cached(stamp: Long): CachedFrame? {
                 cache.firstOrNull { it.pts == stamp }?.let { return it }
-                val decoded = checkNotNull(read(stamp))
+                val decoded = read(stamp) ?: (if (variable) reader.frame((stamp + 999) / 1000) else null) ?: return null
                 val entry = CachedFrame(stamp, decoded.width, decoded.height, decoded.rgba.copyOf())
                 if (cache.size >= 2) cache.removeAt(0)
                 cache.add(entry)
@@ -64,18 +72,18 @@ internal class DeskInterpolation(private val context: Context, private val smoot
             val a = frame.pair.a
             val b = frame.pair.b
             if (a == b) {
-                val one = cached(a)
+                val one = cached(a) ?: continue
                 check(engine.setLayerFrame(fill.uri, layer.id, one.width, one.height, one.rgba))
                 continue
             }
             if (b > fill.outTime.toLong() * 1000L - 500 || b < a) continue
             val interpolate = frame.interpolating
             val t = frame.pair.t
-            val first = cached(a)
+            val first = cached(a) ?: continue
             val width = first.width
             val height = first.height
             val before = first.rgba
-            val second = cached(b)
+            val second = cached(b) ?: continue
             if (second.width != width || second.height != height) continue
             val after = second.rgba
             val blur = frame.blur
@@ -90,7 +98,7 @@ internal class DeskInterpolation(private val context: Context, private val smoot
                         rgba[4*i] = (result[i] shr 16).toByte(); rgba[4*i+1] = (result[i] shr 8).toByte()
                         rgba[4*i+2] = result[i].toByte(); rgba[4*i+3] = (result[i] ushr 24).toByte()
                     }
-                    check(engine.interpolate(fill.uri, layer.id, width, height, before, after, null, null, rgba, t, 3, blur, smoothing.flowParams(floatArrayOf(4f, 5f, 6f, 1f, 0.15f, 4f))))
+                    check(engine.interpolate(fill.uri, layer.id, width, height, before, after, null, null, rgba, t, 3, blur, params(fill.uri, layer.id, a, b)))
                     continue
                 }
             }
@@ -98,8 +106,7 @@ internal class DeskInterpolation(private val context: Context, private val smoot
             val previous = if (frame.soft) extra(frame.before) else null
             val following = if (frame.soft) extra(frame.after) else null
             val mode = if (!interpolate) 0 else when (smoothing.method) { FrameInterpolation.Blend -> 1; else -> 2 }
-            val params = smoothing.flowParams(floatArrayOf(4f, 5f, 6f, 1f, 0.15f, 4f))
-            check(engine.interpolate(fill.uri, layer.id, width, height, before, after, previous, following, null, t, mode, blur, params))
+            check(engine.interpolate(fill.uri, layer.id, width, height, before, after, previous, following, null, t, mode, blur, params(fill.uri, layer.id, a, b)))
         }
         if (!app.absentmotion.platform.PlatformFeatures.desktop) (readers.keys - used).forEach { uri -> readers.remove(uri)?.close(); frameCache.remove(uri) }
     }

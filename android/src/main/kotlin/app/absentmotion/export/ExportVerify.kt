@@ -16,6 +16,7 @@ import app.absentmotion.i18n.AppText
 import app.absentmotion.i18n.UiText
 import app.absentmotion.i18n.txt
 import app.absentmotion.media.openDecoder
+import app.absentmotion.media.sampleTimes
 import app.absentmotion.platform.intOr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -54,14 +55,19 @@ internal fun lookSize(width: Int, height: Int): Pair<Int, Int> {
 
 internal fun lookDistance(a: FloatArray, b: FloatArray): Float = a.indices.sumOf { kotlin.math.abs(a[it] - b[it]).toDouble() }.toFloat() / a.size.coerceAtLeast(1)
 
+internal fun flatLook(look: FloatArray): Boolean = (look.maxOrNull() ?: 0f) - (look.minOrNull() ?: 0f) <= 0.02f
+
+internal fun lostPicture(drawn: FloatArray, seen: FloatArray): Boolean = flatLook(seen) && (drawn.maxOrNull() ?: 0f) - (drawn.minOrNull() ?: 0f) >= 0.06f
+
 internal fun middleLooksRight(drawn: FrameLooks, decodedFirst: FloatArray, decodedMiddle: FloatArray): Boolean {
     if (lookDistance(drawn.middle, decodedMiddle) > 0.2f) return false
+    if (flatLook(decodedFirst) && lostPicture(drawn.middle, decodedMiddle)) return false
     return !(lookDistance(decodedFirst, decodedMiddle) < 0.01f && lookDistance(drawn.first, drawn.middle) > 0.06f)
 }
 
 internal fun isUnchecked(expect: Expectation, videoIndex: Int, first: Boolean?): Boolean = expect.video && videoIndex >= 0 && first == null
 
-internal fun firstLooksRight(drawn: FrameLooks, decodedFirst: FloatArray): Boolean = lookDistance(drawn.first, decodedFirst) <= 0.2f
+internal fun firstLooksRight(drawn: FrameLooks, decodedFirst: FloatArray): Boolean = lookDistance(drawn.first, decodedFirst) <= 0.2f && !lostPicture(drawn.first, decodedFirst)
 
 internal fun uprightLook(look: FloatArray, degrees: Int): FloatArray {
     val n = LookCells - 1
@@ -179,10 +185,7 @@ private fun decodeFrames(extractor: MediaExtractor, track: Int, format: MediaFor
         }
         var lastSample = 0L
         extractor.seekTo(if (format.containsKey(MediaFormat.KEY_DURATION)) format.getLong(MediaFormat.KEY_DURATION) else Long.MAX_VALUE / 2, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
-        while (extractor.sampleTime >= 0) {
-            lastSample = maxOf(lastSample, extractor.sampleTime)
-            if (!extractor.advance()) break
-        }
+        for (time in extractor.sampleTimes()) lastSample = maxOf(lastSample, time)
         codec.flush()
         extractor.seekTo(lastSample, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
         val last = decode(codec, extractor, SystemClock.elapsedRealtime() + budget)?.let { it >= 0 && lastSample - it <= 1_000 }
@@ -252,7 +255,7 @@ private fun decode(codec: MediaCodec, extractor: MediaExtractor, deadline: Long)
 
 internal fun expectationFor(kind: ExportKind, scene: app.absentmotion.model.Scene, s: ExportSettings, hasAudio: Boolean, looks: FrameLooks? = null): Expectation? = when (kind) {
     ExportKind.Video -> Expectation(true, hasAudio, frameCount(scene, s.fps) * 1_000_000L / s.fps, 1_000_000L / s.fps, looks)
-    ExportKind.Audio -> Expectation(false, true, (scene.totalTime + 1) * 1000L, 30_000)
+    ExportKind.Audio -> Expectation(false, true, scene.exportMs * 1000L, 30_000)
     else -> null
 }
 
@@ -264,7 +267,7 @@ internal fun pictureExpectationFor(kind: ExportKind, scene: app.absentmotion.mod
     ExportKind.Gif -> {
         val (width, height) = exportSize(scene, s.shortSide, even = false)
         val frames = frameCount(scene, s.fps)
-        PictureExpectation(width, height, frames, frames * 1_000_000L / s.fps, 1_000_000L / s.fps)
+        PictureExpectation(width, height, gifFrameCount(frames, s.fps), frames * 1_000_000L / s.fps, maxOf(20_000L, 1_000_000L / s.fps))
     }
     ExportKind.Frame, ExportKind.FrameAs -> PictureExpectation(scene.width, scene.height)
     else -> null

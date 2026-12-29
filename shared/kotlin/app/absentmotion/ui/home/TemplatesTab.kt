@@ -82,12 +82,12 @@ private val Grey get() = Am.HomeDim
 private val FactText get() = Am.HomeDim
 
 @Composable
-fun TemplatesTab(version: Int, onTemplate: (String) -> Unit, onProject: (Scene) -> Unit, modifier: Modifier = Modifier, query: String = "", engine: (() -> app.absentmotion.engine.EngineThread)? = null) {
+fun TemplatesTab(version: Int, onTemplate: (String) -> Unit, onProject: (Scene) -> Unit, modifier: Modifier = Modifier, query: String = "", engine: (() -> app.absentmotion.engine.EngineThread)? = null, presetsOnly: Boolean = false) {
     val context = LocalContext.current
     val templates = remember { TemplateStore(context) }
     val presets = remember { PresetStore(context) }
     val scope = rememberCoroutineScope()
-    var sub by rememberSaveable { mutableIntStateOf(0) }
+    var sub by rememberSaveable { mutableIntStateOf(if (presetsOnly) 1 else 0) }
     var rev by remember { mutableIntStateOf(0) }
     var menu by remember { mutableStateOf<String?>(null) }
     var renaming by remember { mutableStateOf<Pair<String, String>?>(null) }
@@ -99,10 +99,15 @@ fun TemplatesTab(version: Int, onTemplate: (String) -> Unit, onProject: (Scene) 
     val wide = LocalWide.current || LocalTablet.current
 
     Column(modifier.fillMaxSize()) {
+        if (presetsOnly) {
+            Spacer(Modifier.height(8.dp))
+            PresetTools(savedPresets.isNotEmpty()) { rev++ }
+        } else {
         Spacer(Modifier.height(if (wide) 8.dp else 24.dp))
         Row(Modifier.padding(start = 16.dp), horizontalArrangement = Arrangement.spacedBy(if (wide) 8.dp else 12.dp)) {
             SubChip(stringResource(R.string.template_my_templates), sub == 0, wide) { sub = 0; menu = null }
             SubChip(stringResource(R.string.template_my_presets), sub == 1, wide) { sub = 1; menu = null }
+        }
         }
         Spacer(Modifier.height(13.dp))
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -139,7 +144,7 @@ fun TemplatesTab(version: Int, onTemplate: (String) -> Unit, onProject: (Scene) 
                     val presetCard: @Composable (SavedPreset, Modifier) -> Unit = { p, itemModifier ->
                         Card(itemModifier.heightIn(min = 96.dp), onClick = null) {
                             Box(Modifier.padding(8.dp).size(80.dp).clip(RoundedCornerShape(8.dp)).checkerboard(5.dp)) {
-                                rememberPresetPicture(p, engine)?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
+                                rememberPresetPicture(p, engine, PresetPreview.media.takeIf { presetsOnly })?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
                             }
                             Text(p.title, Modifier.weight(1f).padding(start = 8.dp), color = Am.Navy, fontSize = 17.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Menu(
@@ -193,16 +198,29 @@ private fun EmptyText(text: String) {
 }
 
 @Composable
-private fun SubChip(text: String, selected: Boolean, crisp: Boolean, onClick: () -> Unit) = Chip(text, selected, crisp, onClick)
+private fun SubChip(text: String, selected: Boolean, crisp: Boolean, onClick: () -> Unit) = Chip(text, selected, crisp, onClick = onClick)
 
 @Composable
-internal fun Chip(text: String, selected: Boolean, crisp: Boolean, onClick: () -> Unit) {
+internal fun chipSize(labels: List<String>, most: Float, room: androidx.compose.ui.unit.Dp): Float {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val style = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontWeight = FontWeight.Medium))
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    return remember(labels, most, room, style, density) {
+        fun wide(label: String, size: Float) = measurer.measure(label, style.copy(fontSize = size.sp), softWrap = false, maxLines = 1).size.width
+        val free = with(density) { room.roundToPx() }
+        if (labels.dropLast(1).sumOf { wide(it, most) } + wide(labels.last(), 11f) <= free) most
+        else generateSequence(most) { it - 0.5f }.first { size -> size <= 8f || labels.sumOf { wide(it, size) } <= free }
+    }
+}
+
+@Composable
+internal fun Chip(text: String, selected: Boolean, crisp: Boolean, most: Float = if (crisp) 15f else 18f, onClick: () -> Unit) {
     val shape = RoundedCornerShape(if (crisp) 8.dp else 14.dp)
     Box(
         Modifier.height(if (crisp) 36.dp else 40.dp).then(if (crisp) Modifier.border(1.dp, Am.NavyLine, shape) else Modifier.shadow(3.dp, shape)).clip(shape)
             .background(animatedColor(if (selected) Am.Navy else Am.Card)).clickable(onClick = onClick).padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(text, color = animatedColor(if (selected) Am.OnNavy else Grey), fontWeight = FontWeight.Medium, maxLines = 1, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(11.sp, if (crisp) 15.sp else 18.sp, 0.5.sp)) }
+    ) { Text(text, color = animatedColor(if (selected) Am.OnNavy else Grey), fontWeight = FontWeight.Medium, maxLines = 1, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minOf(11f, most).sp, most.sp, 0.5.sp)) }
 }
 
 @Composable
@@ -281,12 +299,12 @@ private fun Menu(open: Boolean, onOpen: (Boolean) -> Unit, vararg rows: Pair<Pai
 }
 
 @Composable
-internal fun rememberPresetPicture(preset: SavedPreset, engine: (() -> app.absentmotion.engine.EngineThread)?): ImageBitmap? {
+internal fun rememberPresetPicture(preset: SavedPreset, engine: (() -> app.absentmotion.engine.EngineThread)?, on: app.absentmotion.model.MediaDeclaration? = null): ImageBitmap? {
     val context = LocalContext.current
-    val picture by produceState<ImageBitmap?>(null, preset, engine != null) {
+    val picture by produceState<ImageBitmap?>(null, preset, engine != null, on) {
         value = engine?.let { make ->
             try {
-                withContext(Dispatchers.IO) { decodeCommunityThumb(app.absentmotion.library.presetCardPicture(context, preset, make())) }
+                withContext(Dispatchers.IO) { decodeCommunityThumb(app.absentmotion.library.presetCardPicture(context, preset, make(), on)) }
             } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null }
         }
     }

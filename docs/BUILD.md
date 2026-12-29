@@ -64,7 +64,8 @@ Set `ANDROID_NDK` to the NDK directory if it is not at `~/Library/Android/sdk/nd
 | `third_party/rnnoise` | RNNoise (BSD-3-Clause), for noise reduction | Vendored copy in the tree. Meant to become a pinned submodule; the upstream commit is not recorded yet. |
 | `third_party/skia` | Skia | **Not in the repository** (git-ignored). Fetched by `tools/build_skia.sh`. |
 
-Nothing else needs to be fetched by hand. The Whisper speech models and the AI Enhance and AI Smooth models are not part
+Nothing else needs to be fetched by hand. The iPhone and iPad build downloads Python for the Video Downloader by itself
+(`ios/python.sh`, see `ios/README.md`). The Whisper speech models and the AI Enhance and AI Smooth models are not part
 of the build: the app downloads each one the first time it is used.
 
 ## 5. Skia
@@ -232,7 +233,10 @@ GitHub's website carry GitHub as committer), an attribution line (`Co-Authored-B
 refused word, and a file name it cannot read back (a quote, a backslash or a control character).
 
 `tools/release.sh [patch|minor|major]` needs `signing.properties`. It bumps `version.properties` (with no argument it keeps the current
-version), runs `tools/check.sh --quick` so that a missing changelog or a failing test stops it before the long builds, builds the release APKs
+version), runs `tools/check.sh --quick` so that a missing changelog or a failing test stops it before the long builds, then on a Mac the
+playback speed check (`tools/render_bench/run.py --base <last release tag> --playing --gpu --gate 1.15` draws the bench scenes on the GPU the
+way the preview draws them while playing, with the last release's engine and the current one, and stops the release when a scene is more
+than 15% slower; run it yourself after any change that adds work per frame), builds the release APKs
 of every flavour (signed as described in section 6), runs the full `tools/check.sh` against those builds, and then `tools/api_floor.py`,
 `tools/apk_check.py` and `tools/publish_check.sh --apk` on every APK. When a step fails, a bumped version is put back. Results:
 

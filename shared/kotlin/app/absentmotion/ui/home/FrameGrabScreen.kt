@@ -45,16 +45,24 @@ import java.io.File
 
 private val UnsafeName = Regex("[\\\\/:*?\"<>|\\p{Cntrl}]")
 
+internal fun frameGrabName(projectTitle: String, atMs: Int): String {
+    val title = projectTitle.replace(UnsafeName, "").trim().take(60).ifEmpty { "AbsentMotion" }
+    return "$title ${clock(atMs * 1000L).replace(':', '.')}.png"
+}
+
+internal suspend fun grabFrameFile(context: android.content.Context, state: EditorState, atMs: Int, file: File): Boolean = withContext(Dispatchers.IO) {
+    file.parentFile?.listFiles()?.forEach { it.delete() }
+    file.parentFile?.mkdirs()
+    runCatching { state.toolProject(context).frame(atMs, file) }.getOrDefault(false) && file.isFile
+}
+
 @Composable
 internal fun FrameGrabScreen(state: EditorState, onClose: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val atMs = remember { state.timeMs }
     val (width, height) = remember { state.scene.frameSize() }
-    val name = remember {
-        val title = state.project.title.replace(UnsafeName, "").trim().take(60).ifEmpty { "AbsentMotion" }
-        "$title ${clock(atMs * 1000L).replace(':', '.')}.png"
-    }
+    val name = remember { frameGrabName(state.project.title, atMs) }
     val file = remember { File(context.cacheDir, "frame-grab/$name") }
     var picture by remember { mutableStateOf<ImageBitmap?>(null) }
     var ready by remember { mutableStateOf(false) }
@@ -62,11 +70,7 @@ internal fun FrameGrabScreen(state: EditorState, onClose: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf("") }
     LaunchedEffect(Unit) {
-        val ok = withContext(Dispatchers.IO) {
-            file.parentFile?.listFiles()?.forEach { it.delete() }
-            file.parentFile?.mkdirs()
-            runCatching { state.toolProject(context).frame(atMs, file) }.getOrDefault(false) && file.isFile
-        }
+        val ok = grabFrameFile(context, state, atMs, file)
         if (ok) picture = withContext(Dispatchers.IO) { decodeThumbnail(file, 1280) }
         ready = ok
         failed = !ok
@@ -97,15 +101,17 @@ internal fun FrameGrabScreen(state: EditorState, onClose: () -> Unit) {
         Spacer(Modifier.height(20.dp))
         val ratio = (width.toFloat() / height.coerceAtLeast(1)).coerceIn(0.4f, 3f)
         Box(Modifier.fillMaxWidth().heightIn(max = 460.dp), contentAlignment = Alignment.Center) {
-            Box(
-                Modifier.aspectRatio(ratio, matchHeightConstraintsFirst = ratio < 1f).clip(RoundedCornerShape(12.dp)).background(Am.Scrim),
-                contentAlignment = Alignment.Center,
-            ) {
-                val shown = picture
-                when {
-                    shown != null -> Image(shown, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
-                    failed -> Text(stringResource(R.string.frame_grab_failed), Modifier.padding(16.dp), color = Am.OnScrim, fontSize = 15.sp)
-                    else -> CircularProgressIndicator(color = Am.OnScrim)
+            app.absentmotion.platform.FileDragOut(if (picture != null) listOf(android.net.Uri.fromFile(file)) else emptyList()) {
+                Box(
+                    Modifier.aspectRatio(ratio, matchHeightConstraintsFirst = ratio < 1f).clip(RoundedCornerShape(12.dp)).background(Am.Scrim),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    val shown = picture
+                    when {
+                        shown != null -> Image(shown, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                        failed -> Text(stringResource(R.string.frame_grab_failed), Modifier.padding(16.dp), color = Am.OnScrim, fontSize = 15.sp)
+                        else -> CircularProgressIndicator(color = Am.OnScrim)
+                    }
                 }
             }
         }

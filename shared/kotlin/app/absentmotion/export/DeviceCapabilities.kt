@@ -118,8 +118,6 @@ data class DeviceReport(
         return if (turned) height to width else width to height
     }
 
-    val videoCodecs: List<Codec> get() = Codec.entries.filter { encodersFor(it.mime).isNotEmpty() }
-
     fun unconfirmed(width: Int, height: Int): List<EncoderCaps> = encoders.filter { encoder ->
         val (w, h) = encoder.sizeForExport(width, height)
         encoder.video && encoder.inRange(w, h) && !encoder.fitsSize(w, h)
@@ -161,6 +159,7 @@ data class DeviceReport(
         audioFormatProblem(s.audioFormat, sdk)?.let { return it }
         val (mime, label) = when (s.audioFormat) {
             AudioFormat.Flac -> "audio/flac" to "FLAC"
+            AudioFormat.Flac24 -> "audio/flac-24" to "FLAC 24-bit"
             AudioFormat.M4a -> AudioCodec.Aac.mime to AudioCodec.Aac.label
             AudioFormat.Ogg -> AudioCodec.Opus.mime to AudioCodec.Opus.label
             else -> return null
@@ -423,9 +422,13 @@ private fun encoderCaps(info: MediaCodecInfo, mime: String): EncoderCaps? {
         )
     }
     caps.audioCapabilities?.let { a ->
-        val rates = a.supportedSampleRates?.toList() ?: a.supportedSampleRateRanges.flatMap { r -> listOf(44100, 48000).filter { it in r.lower..r.upper } }
+        val rates = audioSampleRates(a.supportedSampleRates, a.supportedSampleRateRanges.map { it.lower..it.upper })
         return EncoderCaps(info.name, mime, info.hardware, bitrates = a.bitrateRange.lower..a.bitrateRange.upper,
             sampleRates = rates, maxChannels = a.maxInputChannelCount)
     }
     return null
 }
+
+internal fun audioSampleRates(supported: IntArray?, ranges: List<IntRange>): List<Int> =
+    supported?.toList() ?: ranges.flatMap { r -> listOf(44100, 48000).filter { it in r } }
+        .ifEmpty { if (ranges.isEmpty()) emptyList() else listOf(-1) }

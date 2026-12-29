@@ -47,8 +47,13 @@ object ExportDebug {
     @Volatile var fakeFreeBytes = -1L
     @Volatile var refuseHardware = false
     @Volatile var failPlayers = 0
+    @Volatile var emptyPlain = false
     val lostReads = AtomicInteger()
     val lostDraws = AtomicInteger()
+    val lostStills = AtomicInteger()
+    val lostVideo = AtomicInteger()
+    val stuckVideo = AtomicInteger()
+    val processorDraws = AtomicInteger()
 }
 
 object ExportAudio {
@@ -99,6 +104,7 @@ internal object EncoderTrouble {
     private val badScoped = java.util.concurrent.ConcurrentHashMap<String, Long>()
     private const val EXPIRE_MS = 10L * 60_000L
     @Volatile var last: String? = null
+    @Volatile var copying = false
 
     private fun key(name: String, codec: Codec, width: Int, height: Int): String {
         val bucket = maxOf(width, height) / 720
@@ -199,7 +205,7 @@ internal object DeskEncoders {
             val old = runCatching { prefs.getString("report", null)?.let { DeviceReport.fromJson(JSONObject(it)) } }.getOrNull()
             val video = videoCaps(::video)
             val sound = AudioCodec.entries.flatMap { codec -> audio(codec, 192).map { EncoderCaps(it, codec.mime, false, maxChannels = 2, channelBits = channelBits[it] ?: 0) } } +
-                listOf("flac").filter { it in available }.map { EncoderCaps(it, "audio/flac", false, maxChannels = 2) }
+                listOf("audio/flac", "audio/flac-24").filter { "flac" in available }.map { EncoderCaps("flac", it, false, maxChannels = 2) }
             val report = DeviceReport(caps.key, video + sound, old?.takeIf { it.key == caps.key }?.probe, android.os.Build.VERSION.SDK_INT)
             prefs.edit().putString("report", report.toJson().toString()).apply()
         }.onFailure { Log.w("AMExport", "cannot list the encoders", it) }
@@ -275,7 +281,7 @@ internal suspend fun exportVideo(
         var firstEncoder: String? = withContext(Dispatchers.IO) { DeskEncoders.pick(names, s, width, height) }
             ?: throw ExportError(txt(R.string.desk_export_no_encoder, s.codec.label, "${width}x$height"))
         val mixed = if (pcm != null) 0.05f else 0f
-        if (audio != null && pcm != null) writePcm(audio, (scene.totalTime + 1) * 1000L, s.audio.effectiveRate, pcm) { progress(it * mixed) }
+        if (audio != null && pcm != null) writePcm(audio, scene.exportMs * 1000L, s.audio.effectiveRate, pcm) { progress(it * mixed) }
         var trouble: Throwable? = null
         var readBack = true
         while (true) {
@@ -314,7 +320,7 @@ internal suspend fun exportVideo(
                 while (failure.get() == null && !stuck()) step()?.let { return it }
                 return null
             }
-            val writer = thread(name = "am-export-write") {
+            val writer = thread(isDaemon = true, name = "am-export-write") {
                 try {
                     DesktopNative.lowerThread()
                     val stdin = running.output
@@ -341,9 +347,13 @@ internal suspend fun exportVideo(
             var drawnFirst: FloatArray? = null
             var drawnLooks: FrameLooks? = null
             var misread = false
+            var flatFrames = 0
+            val looksAt = lookFrames(frames, s.fps)
+            val more = ArrayList<Pair<Long, FloatArray>>()
             val ok = try {
                 try {
                     repeat(buffers) { free.add(ByteArray(width * height * 4)) }
+                    if (!app.absentmotion.platform.PlatformFeatures.desktop) engine.trimMemory()
                     engine.exportSession(scene, s.smoothing, s.fps) {
                         suspend fun buffer() = runInterruptible(Dispatchers.IO) { waitFor { free.poll(50, java.util.concurrent.TimeUnit.MILLISECONDS) } }
                         suspend fun send(pixels: ByteArray) { runInterruptible(Dispatchers.IO) { waitFor { pixels.takeIf { queue.offer(it, 50, java.util.concurrent.TimeUnit.MILLISECONDS) } } } }
@@ -372,6 +382,14 @@ internal suspend fun exportVideo(
                                         throw IllegalStateException("frame ${k - 1} read back from the graphics card does not match the drawn frame").also { failure.compareAndSet(null, it) }
                                     }
                                 }
+                                if (got == 1 && readBack && sample == null && !s.clear && k > 0 && flatPixels(pixels, width, height) && (++flatFrames <= 20 || flatFrames % 30 == 0)) {
+                                    val (w, h) = lookSize(width, height)
+                                    val drawn = still(frameTimeMs(scene, s.fps, k - 1), w, h)?.let { rgbaLook(it, w, h) }
+                                    if (drawn != null && lostPicture(drawn, rgbaLook(pixels, width, height, premultiplied = true))) {
+                                        misread = true
+                                        throw IllegalStateException("frame ${k - 1} came back empty from the graphics card").also { failure.compareAndSet(null, it) }
+                                    }
+                                }
                                 when (got) {
                                     1 -> send(pixels)
                                     0 -> free.offer(pixels)
@@ -379,8 +397,9 @@ internal suspend fun exportVideo(
                                 }
                                 val frameNs = System.nanoTime() - drawing
                                 val (lookWidth, lookHeight) = lookSize(width, height)
-                                if (sample == null && !s.clear && (k == 0 || k == frames / 2)) still(frameTimeMs(scene, s.fps, k), lookWidth, lookHeight)?.let { rgba ->
+                                if (sample == null && !s.clear && (k == 0 || k == frames / 2 || k in looksAt)) still(frameTimeMs(scene, s.fps, k), lookWidth, lookHeight)?.let { rgba ->
                                     val seen = rgbaLook(rgba, lookWidth, lookHeight)
+                                    if (k in looksAt) more += k * 1_000_000L / s.fps to seen
                                     if (k == 0) drawnFirst = seen
                                     if (k == frames / 2) drawnFirst?.let { drawnLooks = FrameLooks(k * 1_000_000L / s.fps, it, seen) }
                                 }
@@ -442,13 +461,25 @@ internal suspend fun exportVideo(
             if (problem != null) throw problem
             Log.i("AMExport", "${written.get()} frames written by $encoder")
             running.close()
-            val looked = drawnLooks?.also(looks)?.let { withContext(Dispatchers.IO) { decodedLooks(result, it) } }
+            val looked = drawnLooks?.let { FrameLooks(it.middleUs, it.first, it.middle, more) }?.also(looks)?.let { withContext(Dispatchers.IO) { decodedLooks(result, it) } }
+            if (looked != null && (looked.first == false || looked.second == false) && readBack) {
+                Log.w("AMExport", "$encoder wrote pictures that do not look like the drawn frames, exporting again with direct reads")
+                result.delete()
+                readBack = false
+                firstEncoder = encoder
+                note(txt(R.string.export_note_retry))
+                continue
+            }
             if (looked != null && (looked.first == false || looked.second == false) && names.isNotEmpty()) {
                 Log.w("AMExport", "$encoder wrote pictures that do not look like the drawn frames, trying the next encoder")
                 result.delete()
                 EncoderTrouble.blame(encoder, s.codec, width, height)
                 note(txt(R.string.export_note_retry))
                 continue
+            }
+            if (looked != null && (looked.first == false || looked.second == false)) {
+                result.delete()
+                throw trouble ?: ExportError(txt(if (looked.first == false) R.string.export_verify_first_look else R.string.export_verify_middle_frame))
             }
             break
         }

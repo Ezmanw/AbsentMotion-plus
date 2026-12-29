@@ -118,3 +118,14 @@ fun EditorState.keyframesOnMarkers(id: Long): Boolean {
     }
     return true
 }
+
+suspend fun EditorState.markBeatsNote(context: android.content.Context): String = try {
+    markBeats(context).let {
+        if (it == 0) context.getString(app.absentmotion.R.string.menu_no_new_beats)
+        else context.resources.getQuantityString(app.absentmotion.R.plurals.menu_beats_marked, it, it.toString())
+    }
+} catch (e: kotlinx.coroutines.CancellationException) {
+    throw e
+} catch (e: Exception) {
+    app.absentmotion.i18n.failureText(context.getString(app.absentmotion.R.string.menu_beats_not_found), e)
+}

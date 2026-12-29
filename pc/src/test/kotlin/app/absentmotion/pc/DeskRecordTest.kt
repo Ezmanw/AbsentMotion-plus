@@ -14,12 +14,17 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.graphics.toAwtImage
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import app.absentmotion.R
 import app.absentmotion.audio.AudioTake
+import app.absentmotion.audio.DeskOutput
 import app.absentmotion.desk.DeskAppState
 import app.absentmotion.editor.EditorState
 import app.absentmotion.i18n.AppText
@@ -104,10 +109,16 @@ class DeskRecordTest {
             }
             mainClock.autoAdvance = false
             onNodeWithContentDescription(AppText.get(R.string.camera_start_recording)).performClick()
-            until { onAllNodesWithContentDescription(AppText.get(R.string.stop)).fetchSemanticsNodes().isNotEmpty() }
+            until { onAllNodes(hasContentDescription(AppText.get(R.string.stop)) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
             onNodeWithContentDescription(AppText.get(R.string.stop)).performClick()
-            until { onAllNodesWithText(AppText.get(R.string.palette_use)).fetchSemanticsNodes().isNotEmpty() }
-            onNodeWithText(AppText.get(R.string.palette_use)).performClick()
+            until { onAllNodes(hasContentDescription(AppText.get(R.string.palette_use)) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+            until { onAllNodes(hasContentDescription(AppText.get(R.string.export_play)) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+            val redo = onNodeWithContentDescription(AppText.get(R.string.audio_record_retake)).fetchSemanticsNode().boundsInRoot
+            val play = onNodeWithContentDescription(AppText.get(R.string.export_play)).fetchSemanticsNode().boundsInRoot
+            val use = onNodeWithContentDescription(AppText.get(R.string.palette_use)).fetchSemanticsNode().boundsInRoot
+            assertTrue("play between redo and use: $redo $play $use", redo.center.x < play.center.x && play.center.x < use.center.x)
+            assertTrue("buttons aligned: $redo $play $use", abs(redo.center.y - play.center.y) < 1f && abs(play.center.y - use.center.y) < 1f)
+            onNodeWithContentDescription(AppText.get(R.string.palette_use)).performClick()
             until { !shown && take.closed }
         }
         assertEquals(before + 1, state.scene.layers.size)
@@ -123,6 +134,76 @@ class DeskRecordTest {
         assertFalse(take.file.exists())
         state.undo()
         assertEquals(before, state.scene.layers.size)
+    }
+
+    @Test fun theProjectPlaysAlongAndTheTakeStartsWhereItWasSpoken() {
+        val state = open("record-along")
+        state.frame = 45
+        val take = FakeTake(File("build/record-along-source").also { it.mkdirs() }.resolve("take.wav"), 1.5)
+        val prefs = android.content.Desk.context.getSharedPreferences("camera", android.content.Context.MODE_PRIVATE)
+        prefs.edit().putBoolean("recordPlays", true).apply()
+        try {
+            runSkikoComposeUiTest(size = Size(900f, 700f)) {
+                var shown by mutableStateOf(true)
+                setContent {
+                    CompositionLocalProvider(LocalDeskEditor provides true, LocalWide provides true) {
+                        androidx.compose.runtime.LaunchedEffect(state.playing) {
+                            if (state.playing) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Thread.sleep(400) }
+                            while (state.playing) { state.frame++; androidx.compose.runtime.withFrameNanos { } }
+                        }
+                        if (shown) RecordSheet(state, { shown = false }) { take }
+                    }
+                }
+                mainClock.autoAdvance = false
+                onNodeWithContentDescription(AppText.get(R.string.camera_start_recording)).performClick()
+                until { state.playing && state.frame > 47 }
+                onAllNodes(androidx.compose.ui.test.isRoot()).let { r -> r[r.fetchSemanticsNodes().lastIndex] }.captureToImage().let { image ->
+                    javax.imageio.ImageIO.write(image.toAwtImage(), "png", File("build/record-along.png"))
+                }
+                onNodeWithContentDescription(AppText.get(R.string.stop)).performClick()
+                until { onAllNodes(hasContentDescription(AppText.get(R.string.palette_use)) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+                assertFalse(state.playing)
+                assertEquals(45, state.frame)
+                onNodeWithContentDescription(AppText.get(R.string.palette_use)).performClick()
+                until { !shown && take.closed }
+            }
+        } finally {
+            prefs.edit().remove("recordPlays").apply()
+        }
+        val audio = state.scene.layers.single { it.node.name == "audio" }
+        assertEquals(1500, audio.startTime)
+        val skip = audio.node["inTime"]!!.toInt()
+        assertTrue("skipped $skip", skip in 300..1400)
+        assertTrue("end ${audio.endTime}", abs(audio.endTime - audio.startTime - (1500 - skip)) <= 40)
+    }
+
+    @Test fun reviewPlaybackPlaysPausesAndStopsOnRetake() {
+        val state = open("record-playback")
+        val take = FakeTake(File("build/record-playback-source").also { it.mkdirs() }.resolve("take.wav"), 1.5)
+        DeskOutput.capture = { _, _ -> }
+        try {
+            runSkikoComposeUiTest(size = Size(900f, 700f)) {
+                var shown by mutableStateOf(true)
+                setContent {
+                    CompositionLocalProvider(LocalDeskEditor provides true, LocalWide provides true) {
+                        if (shown) RecordSheet(state, { shown = false }) { take }
+                    }
+                }
+                mainClock.autoAdvance = false
+                onNodeWithContentDescription(AppText.get(R.string.camera_start_recording)).performClick()
+                until { onAllNodes(hasContentDescription(AppText.get(R.string.stop)) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+                onNodeWithContentDescription(AppText.get(R.string.stop)).performClick()
+                until { onAllNodes(hasContentDescription(AppText.get(R.string.export_play)) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+                onNodeWithContentDescription(AppText.get(R.string.export_play)).performClick()
+                until { onAllNodes(hasContentDescription(AppText.get(R.string.export_pause)) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+                onNodeWithContentDescription(AppText.get(R.string.export_pause)).performClick()
+                until { onAllNodes(hasContentDescription(AppText.get(R.string.export_play)) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+                onNodeWithContentDescription(AppText.get(R.string.audio_record_retake)).performClick()
+                until { onAllNodes(hasContentDescription(AppText.get(R.string.camera_start_recording)) and isEnabled()).fetchSemanticsNodes().isNotEmpty() && take.closed }
+            }
+        } finally {
+            DeskOutput.capture = null
+        }
     }
 
     @Test fun textToSpeechSitsInObjectsAndAssetsNotInAudio() {

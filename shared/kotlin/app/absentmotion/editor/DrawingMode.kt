@@ -83,6 +83,7 @@ class FreehandMode(layerId: Long, created: Boolean, val target: StrokeTarget = S
     var color by mutableIntStateOf(DrawingDefaults.color)
         private set
     var settingsOpen by mutableStateOf(false)
+    var colourOpen by mutableStateOf(false)
     var eyedropper by mutableStateOf(false)
     var layersOpen by mutableStateOf(false)
     var brushesOpen by mutableStateOf(false)
@@ -191,8 +192,10 @@ private fun EditorState.enter(layer: Layer, mode: DrawingMode, created: Boolean)
     selectedId = layer.id
     playing = false
     addOpen = false
+    easingOpen = false
     panel = EditorPanel.Tools
     drawing = mode
+    if (mode is PointMode) keyTarget = KeyTarget(app.absentmotion.model.PathRef, "", "path")
 }
 
 fun EditorState.startFreehand() {
@@ -281,6 +284,8 @@ internal fun EditorState.dropsOnLeave(mode: DrawingMode): Boolean {
 fun EditorState.leaveDrawing() {
     val mode = drawing ?: return
     drawing = null
+    easingOpen = false
+    if (mode is PointMode && keyTarget?.ref == app.absentmotion.model.PathRef) keyTarget = null
     endGesture()
     if (dropsOnLeave(mode)) {
         if (!forgetEdit(mode.added)) edit { it.remove(mode.layerId) }
@@ -303,7 +308,7 @@ fun EditorState.convertToPoints(): Boolean {
     val layer = selected ?: return false
     if (layer.kind != "shape" || layer.shape.isEmpty() && layer.outlineShape == null) return false
     val before = scene
-    edit { s -> s.update(id, sampleMs) { it.asPoints() ?: it } }
+    edit { s -> s.update(id, sampleMs, drawn = true) { it.asPoints() ?: it } }
     return scene.node !== before.node
 }
 

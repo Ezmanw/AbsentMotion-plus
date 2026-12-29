@@ -175,10 +175,124 @@
     "terminal": "터미널"
    }
   },
+  "audioreact": {
+   "aliases": [
+    "소리 반응",
+    "베이스 흔들기",
+    "사운드 반응"
+   ],
+   "description": "프로젝트의 소리에 맞춰 레이어를 움직입니다. 소리가 클수록 커지거나 돌고, 움직이고, 흔들리거나 흐려집니다. 전체 소리, 저음, 중간의 목소리, 고음 중에서 따라갈 것을 고르세요. 비트 마커는 필요 없습니다.",
+   "name": "오디오 반응",
+   "params": {
+    "attack": {
+     "label": "상승"
+    },
+    "audioSource": {
+     "label": "소리"
+    },
+    "band": {
+     "label": "따라갈 소리",
+     "options": [
+      "볼륨",
+      "저음",
+      "중음",
+      "고음"
+     ]
+    },
+    "fade": {
+     "label": "조용할 때 흐리게"
+    },
+    "move": {
+     "label": "이동"
+    },
+    "release": {
+     "label": "하강"
+    },
+    "rotation": {
+     "label": "회전"
+    },
+    "scale": {
+     "label": "크기"
+    },
+    "shake": {
+     "label": "흔들기"
+    },
+    "threshold": {
+     "label": "이 값 아래 무시"
+    }
+   }
+  },
+  "audiospectrum": {
+   "aliases": [
+    "비주얼라이저",
+    "오디오 비주얼라이저",
+    "이퀄라이저 막대",
+    "음악 막대"
+   ],
+   "description": "프로젝트의 소리에 맞춰 움직이는 막대, 선, 고리를 그립니다. 왼쪽이 저음, 오른쪽이 고음입니다. 따라갈 소리, 막대 개수, 떨어지는 속도를 고를 수 있습니다. 소리가 없으면 막대는 멈춰 있습니다.",
+   "name": "오디오 스펙트럼",
+   "params": {
+    "across": {
+     "label": "가로 방향 색 변화"
+    },
+    "audioSource": {
+     "label": "소리"
+    },
+    "color1": {
+     "label": "색상"
+    },
+    "color2": {
+     "label": "색상 2"
+    },
+    "count": {
+     "label": "막대"
+    },
+    "gap": {
+     "label": "간격"
+    },
+    "height": {
+     "label": "높이"
+    },
+    "keep": {
+     "label": "레이어 표시"
+    },
+    "radius": {
+     "label": "고리 크기"
+    },
+    "rest": {
+     "label": "기본 높이"
+    },
+    "roundness": {
+     "label": "둥글기"
+    },
+    "sensitivity": {
+     "label": "감도"
+    },
+    "smoothing": {
+     "label": "스무딩"
+    },
+    "style": {
+     "label": "스타일",
+     "options": [
+      "막대",
+      "대칭 막대",
+      "선",
+      "고리"
+     ]
+    }
+   }
+  },
   "autoshake": {
    "description": "설정한 범위 안에서 시간이 지남에 따라 레이어를 무작위로 움직입니다.",
    "name": "자동 흔들기",
    "params": {
+    "alight": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
+    },
     "angle": {
      "label": "각도"
     },
@@ -524,6 +638,48 @@
     },
     "tuneTail": {
      "label": "끝점 조정"
+    },
+    "pivot": {
+     "label": "기준점에서 시작"
+    }
+   }
+  },
+  "bitwisecorruption": {
+   "description": "비트 연산 바이트 처리, 좌표 XOR 픽셀 교환, 순환하는 블록 행 이동, 매크로블록 양자화, YCbCr 크로마 손상으로 데이터 벤딩 아티팩트를 만듭니다.",
+   "name": "비트 연산 손상",
+   "params": {
+    "amount": {
+     "label": "양"
+    },
+    "bits": {
+     "label": "비트"
+    },
+    "blockSize": {
+     "label": "블록 크기"
+    },
+    "chromaShift": {
+     "label": "크로마 이동"
+    },
+    "coordXor": {
+     "label": "좌표 XOR"
+    },
+    "operation": {
+     "label": "연산",
+     "options": [
+      "XOR",
+      "AND",
+      "OR",
+      "시프트"
+     ]
+    },
+    "quantize": {
+     "label": "양자화 단계"
+    },
+    "rate": {
+     "label": "비율"
+    },
+    "seed": {
+     "label": "시드"
     }
    }
   },
@@ -632,6 +788,155 @@
       "표준"
      ]
     }
+   }
+  },
+  "bones": {
+   "aliases": [
+    "본",
+    "리그",
+    "뼈대",
+    "캐릭터 리그",
+    "퍼펫 본"
+   ],
+   "description": "사진, 그림, 그룹 안에 뼈대를 넣습니다. 본을 그리고 돌리면 그림이 함께 휘어집니다. 본은 매달린 본을 따라가고, 손으로 팔 전체를 당길 수 있으며, 머리카락, 귀, 꼬리는 저절로 흔들리게 할 수 있습니다.",
+   "name": "2D 본",
+   "params": {
+    "damping": {
+     "label": "감쇠"
+    },
+    "detail": {
+     "label": "디테일"
+    },
+    "drag": {
+     "label": "공기 저항"
+    },
+    "gravity": {
+     "label": "중력"
+    },
+    "limit": {
+     "label": "최대 흔들림"
+    },
+    "physics": {
+     "label": "흔들림",
+     "options": [
+      "끔",
+      "선택한 본",
+      "모든 본"
+     ]
+    },
+    "reach": {
+     "label": "영향 범위"
+    },
+    "softness": {
+     "label": "부드러움"
+    },
+    "stiffness": {
+     "label": "뻣뻣함"
+    },
+    "wind": {
+     "label": "바람"
+    }
+   }
+  },
+  "book3d": {
+   "aliases": [
+    "사진 앨범",
+    "잡지",
+    "페이지 넘김",
+    "플립북"
+   ],
+   "description": "페이지를 넘길 수 있는 책입니다. 그룹에 적용하면 그룹의 레이어 하나하나가 페이지가 되고, 맨 아래 레이어가 표지가 됩니다. 페이지 값을 애니메이션하면 책이 열리고 페이지가 차례로 넘어갑니다. 레이어 하나에 적용하면 모든 페이지에 같은 그림이 보입니다.",
+   "name": "3D 책",
+   "params": {
+    "bend": {
+     "label": "휨"
+    },
+    "closes": {
+     "label": "끝에서 덮기"
+    },
+    "color": {
+     "label": "표지 색상"
+    },
+    "cover": {
+     "label": "표지에 사진"
+    },
+    "fit": {
+     "label": "사진 맞춤",
+     "options": [
+      "채우기",
+      "맞춤",
+      "늘이기"
+     ]
+    },
+    "light": {
+     "label": "조명 각도"
+    },
+    "margin": {
+     "label": "여백"
+    },
+    "order": {
+     "label": "첫 페이지",
+     "options": [
+      "맨 아래 레이어",
+      "맨 위 레이어"
+     ]
+    },
+    "page": {
+     "label": "페이지"
+    },
+    "paper": {
+     "label": "종이 색상"
+    },
+    "perspective": {
+     "label": "원근"
+    },
+    "position": {
+     "label": "위치"
+    },
+    "ratio": {
+     "label": "비율"
+    },
+    "rotX": {
+     "label": "X 회전"
+    },
+    "rotY": {
+     "label": "Y 회전"
+    },
+    "rotZ": {
+     "label": "Z 회전"
+    },
+    "scale": {
+     "label": "크기"
+    },
+    "shading": {
+     "label": "음영"
+    },
+    "shadow": {
+     "label": "그림자"
+    },
+    "shape": {
+     "label": "페이지 모양",
+     "options": [
+      "사진과 같게",
+      "직접 정한 비율"
+     ]
+    },
+    "shine": {
+     "label": "광택"
+    },
+    "softness": {
+     "label": "그림자 부드러움"
+    },
+    "spread": {
+     "label": "양쪽 페이지에 걸치기"
+    },
+    "thickness": {
+     "label": "두께"
+    }
+   },
+   "presets": {
+    "flip-through": "훑어 넘기기",
+    "open": "열기"
    }
   },
   "box": {
@@ -759,6 +1064,25 @@
     },
     "width": {
      "label": "너비"
+    },
+    "texTwirl": {
+     "label": "소용돌이"
+    },
+    "texFit": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
+    },
+    "orientA": {
+     "label": "방향 α"
+    },
+    "orientB": {
+     "label": "방향 β"
+    },
+    "orientG": {
+     "label": "방향 γ"
     }
    }
   },
@@ -1201,6 +1525,7 @@
      "label": "스타일",
      "options": [
       "클래식",
+      "표준",
       "표준"
      ]
     },
@@ -1350,15 +1675,71 @@
     }
    }
   },
+  "codedisintegration": {
+   "description": "레이어 위로 분해 전선을 훑으며 픽셀을 빛나는 머리와 희미해지는 꼬리를 가진 떨어지는 디지털 코드 열로 바꿉니다.",
+   "name": "코드 분해",
+   "params": {
+    "background": {
+     "label": "배경",
+     "options": [
+      "투명",
+      "어둡게"
+     ]
+    },
+    "bandWidth": {
+     "label": "띠 너비"
+    },
+    "cellSize": {
+     "label": "셀 크기"
+    },
+    "changeRate": {
+     "label": "문자 변경 비율"
+    },
+    "codeColor": {
+     "label": "코드 색상"
+    },
+    "direction": {
+     "label": "방향",
+     "options": [
+      "위에서 아래로",
+      "아래에서 위로",
+      "왼쪽에서 오른쪽으로",
+      "디졸브",
+      "밝기"
+     ]
+    },
+    "fallSpeed": {
+     "label": "낙하 속도"
+    },
+    "headGlow": {
+     "label": "머리 발광"
+    },
+    "keepColor": {
+     "label": "이미지 색상 유지"
+    },
+    "progress": {
+     "label": "진행도"
+    },
+    "seed": {
+     "label": "시드"
+    },
+    "trailLength": {
+     "label": "꼬리 길이"
+    }
+   }
+  },
   "collider2d": {
    "aliases": [
     "콜라이더",
     "벽",
     "히트박스"
    ],
-   "description": "2D Sprite Controller 캐릭터를 막는 보이지 않는 벽입니다. 아무 레이어에나 추가하고(널 레이어가 편합니다), 사각형, 삼각형, 원 중에서 고른 뒤 너비와 높이를 정하세요. 레이어와 함께 이동, 회전, 크기 조절도 됩니다. 조이스틱으로 캐릭터를 조종하는 동안에는 콜라이더 안으로 들어갈 수 없고 가장자리를 따라 미끄러집니다. 윤곽선은 레이어를 선택했거나 컨트롤러가 열려 있을 때만 보이며, 콜라이더는 레이어의 모습이나 내보내기 결과를 바꾸지 않습니다.",
+   "description": "Sprite Controller 및 텍스트 피직스를 막는 보이지 않는 벽입니다. 아무 레이어에나 추가하고(널 레이어가 편합니다), 사각형, 삼각형, 원 중에서 고른 뒤 너비와 높이를 정하세요. 윤곽선의 점을 드래그해 크기를 조절하거나, 레이어에 맞춤을 켜서 레이어 모양이나 그림의 불투명한 부분을 따라가게 할 수 있습니다. 레이어와 함께 이동, 회전, 크기 조절도 됩니다. 윤곽선은 레이어를 선택했거나 컨트롤러가 열려 있을 때만 보이며, 콜라이더는 레이어의 모습이나 내보내기 결과를 바꾸지 않습니다.",
    "name": "2D 콜라이더",
    "params": {
+    "fit": {
+     "label": "레이어에 맞춤"
+    },
     "height": {
      "label": "높이"
     },
@@ -1627,6 +2008,48 @@
     }
    }
   },
+  "copies3d": {
+   "description": "레이어의 복사본을 3D 공간에서 옆, 위, 뒤로 나란히 배치합니다. 카메라에는 각 복사본이 저마다의 방향에서 보입니다.",
+   "name": "3D 복사본",
+   "params": {
+    "countX": {
+     "label": "X 복사 수"
+    },
+    "countY": {
+     "label": "Y 복사 수"
+    },
+    "countZ": {
+     "label": "Z 복사 수"
+    },
+    "distanceX": {
+     "label": "X 거리"
+    },
+    "distanceY": {
+     "label": "Y 거리"
+    },
+    "distanceZ": {
+     "label": "Z 거리"
+    },
+    "turnX": {
+     "label": "X 회전"
+    },
+    "turnY": {
+     "label": "Y 회전"
+    },
+    "turnZ": {
+     "label": "Z 회전"
+    },
+    "mirrorX": {
+     "label": "X 미러"
+    },
+    "mirrorY": {
+     "label": "Y 미러"
+    },
+    "mirrorZ": {
+     "label": "Z 미러"
+    }
+   }
+  },
   "countupdown": {
    "description": "텍스트 레이어의 모든 숫자에 곱하고 더합니다. 곱하기를 0%에서 100%까지 키프레임으로 설정하면 입력한 숫자까지 증가하며 주변 글자는 그대로 유지됩니다.",
    "name": "숫자 증감",
@@ -1803,6 +2226,25 @@
     },
     "thickness": {
      "label": "두께"
+    },
+    "texTwirl": {
+     "label": "소용돌이"
+    },
+    "texFit": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
+    },
+    "orientA": {
+     "label": "방향 α"
+    },
+    "orientB": {
+     "label": "방향 β"
+    },
+    "orientG": {
+     "label": "방향 γ"
     }
    }
   },
@@ -1941,6 +2383,19 @@
     },
     "texRepeatY": {
      "label": "Y 반복"
+    },
+    "texTwirl": {
+     "label": "소용돌이"
+    },
+    "texFit": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
+    },
+    "rounded": {
+     "label": "둥근 모서리"
     }
    }
   },
@@ -2088,6 +2543,25 @@
     },
     "texRepeatY": {
      "label": "Y 반복"
+    },
+    "texTwirl": {
+     "label": "소용돌이"
+    },
+    "texFit": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
+    },
+    "orientA": {
+     "label": "방향 α"
+    },
+    "orientB": {
+     "label": "방향 β"
+    },
+    "orientG": {
+     "label": "방향 γ"
     }
    }
   },
@@ -2268,6 +2742,38 @@
     }
    }
   },
+  "directionalecho": {
+   "aliases": [
+    "잔상",
+    "스트릭 에코"
+   ],
+   "description": "점점 흐려지는 레이어 복사본이 한 방향으로 꼬리를 남깁니다. 페이드 아웃은 사라지는 빠르기를, 크기 단계는 복사본이 하나씩 커지거나 작아지는 정도를 정합니다. 복사본은 레이어 뒤나 앞에 놓입니다.",
+   "name": "방향 에코",
+   "params": {
+    "angle": {
+     "label": "각도"
+    },
+    "count": {
+     "label": "개수"
+    },
+    "fade": {
+     "label": "페이드 아웃"
+    },
+    "place": {
+     "label": "복사본",
+     "options": [
+      "뒤",
+      "앞"
+     ]
+    },
+    "scaleStep": {
+     "label": "크기 단계"
+    },
+    "spacing": {
+     "label": "거리"
+    }
+   }
+  },
   "displacementmap": {
    "description": "레이어의 색상을 이용해 뒤쪽 레이어를 밀어내고 자신은 숨깁니다. 맵을 아래 레이어로 설정하면 아래 레이어를 이용해 현재 레이어를 밀어냅니다.",
    "name": "변위 맵",
@@ -2383,6 +2889,13 @@
     },
     "slack": {
      "label": "여유"
+    },
+    "style": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
     },
     "zoom": {
      "label": "크기"
@@ -2573,6 +3086,13 @@
    "description": "레이어 둘레에 지직거리며 빛나는 윤곽선을 그립니다. 두께를 늘리면 빛나는 띠가 되고, 시드 값마다 패턴이 달라져 시드를 애니메이션하면 프레임마다 지직거립니다. 변화는 흐름을 만들며 내부 윤곽선도 추가할 수 있습니다.",
    "name": "전기 가장자리",
    "params": {
+    "alight": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
+    },
     "alpha": {
      "label": "알파"
     },
@@ -2753,6 +3273,25 @@
     },
     "texRepeatY": {
      "label": "Y 반복"
+    },
+    "texTwirl": {
+     "label": "소용돌이"
+    },
+    "texFit": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
+    },
+    "orientA": {
+     "label": "방향 α"
+    },
+    "orientB": {
+     "label": "방향 β"
+    },
+    "orientG": {
+     "label": "방향 γ"
     }
    }
   },
@@ -3004,6 +3543,53 @@
     }
    }
   },
+  "fisheye": {
+   "aliases": [
+    "배럴",
+    "광각"
+   ],
+   "description": "슬라이더 하나로 레이어 전체를 오목하게(음수)부터 볼록하게(양수)까지 바꿉니다. 확대해 채우기를 켜면 오목하게 할 때도 가장자리가 비지 않습니다.",
+   "name": "어안",
+   "params": {
+    "amount": {
+     "label": "강도"
+    },
+    "center": {
+     "label": "중심"
+    },
+    "zoom": {
+     "label": "확대해 채우기"
+    }
+   }
+  },
+  "flagwave": {
+   "aliases": [
+    "천",
+    "펄럭이는 깃발"
+   ],
+   "description": "바람에 날리는 천처럼 레이어를 물결치게 하고 주름에 부드러운 빛과 음영을 넣습니다. 각도는 깃발이 날리는 방향을, 고정할 쪽은 깃발이 매달린 가장자리를 정합니다.",
+   "name": "깃발 물결",
+   "params": {
+    "amount": {
+     "label": "강도"
+    },
+    "angle": {
+     "label": "각도"
+    },
+    "pin": {
+     "label": "고정할 쪽"
+    },
+    "shading": {
+     "label": "음영"
+    },
+    "speed": {
+     "label": "속도"
+    },
+    "waves": {
+     "label": "물결 수"
+    }
+   }
+  },
   "flicker": {
    "description": "레이어의 불투명도를 무작위로 깜빡이게 합니다.",
    "name": "깜빡임",
@@ -3149,6 +3735,16 @@
     },
     "texRepeatY": {
      "label": "Y 반복"
+    },
+    "texTwirl": {
+     "label": "소용돌이"
+    },
+    "texFit": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
     }
    }
   },
@@ -3453,6 +4049,7 @@
      "label": "스타일",
      "options": [
       "클래식",
+      "표준",
       "표준"
      ]
     },
@@ -4096,6 +4693,25 @@
     },
     "texRepeatY": {
      "label": "Y 반복"
+    },
+    "texTwirl": {
+     "label": "소용돌이"
+    },
+    "texFit": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
+    },
+    "orientA": {
+     "label": "방향 α"
+    },
+    "orientB": {
+     "label": "방향 β"
+    },
+    "orientG": {
+     "label": "방향 γ"
     }
    }
   },
@@ -4164,6 +4780,13 @@
    "description": "레이어의 가운데를 육각 타일로 반복해 화면을 채웁니다.",
    "name": "육각 타일링",
    "params": {
+    "alight": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
+    },
     "angle": {
      "label": "각도"
     },
@@ -4207,6 +4830,9 @@
     },
     "stretch": {
      "label": "늘이기"
+    },
+    "twirl": {
+     "label": "회전"
     }
    }
   },
@@ -4387,6 +5013,25 @@
     },
     "texRepeatY": {
      "label": "Y 반복"
+    },
+    "texTwirl": {
+     "label": "소용돌이"
+    },
+    "texFit": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
+    },
+    "orientA": {
+     "label": "방향 α"
+    },
+    "orientB": {
+     "label": "방향 β"
+    },
+    "orientG": {
+     "label": "방향 γ"
     }
    }
   },
@@ -4413,7 +5058,7 @@
    }
   },
   "hollowbox": {
-   "description": "위아래가 열린 상자입니다. 바깥쪽에는 레이어가, 안쪽에는 내부 색상이 적용됩니다.",
+   "description": "안팎의 모든 면에 레이어가 있는 속 빈 상자입니다. 면을 숨기거나 구멍을 뚫거나 바깥으로 옮길 수 있습니다.",
    "name": "속이 빈 상자",
    "params": {
     "alElev": {
@@ -4536,7 +5181,141 @@
     },
     "width": {
      "label": "너비"
+    },
+    "texTwirl": {
+     "label": "소용돌이"
+    },
+    "texFit": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
+    },
+    "orientA": {
+     "label": "방향 α"
+    },
+    "orientB": {
+     "label": "방향 β"
+    },
+    "orientG": {
+     "label": "방향 γ"
+    },
+    "outset": {
+     "label": "바깥 이동"
+    },
+    "frontSide": {
+     "label": "모양",
+     "options": [
+      "전체",
+      "숨김",
+      "사각 구멍",
+      "원형 구멍",
+      "사각형",
+      "원"
+     ]
+    },
+    "frontAmount": {
+     "label": "크기"
+    },
+    "frontOutset": {
+     "label": "바깥 이동"
+    },
+    "topSide": {
+     "label": "모양",
+     "options": [
+      "전체",
+      "숨김",
+      "사각 구멍",
+      "원형 구멍",
+      "사각형",
+      "원"
+     ]
+    },
+    "topAmount": {
+     "label": "크기"
+    },
+    "topOutset": {
+     "label": "바깥 이동"
+    },
+    "leftSide": {
+     "label": "모양",
+     "options": [
+      "전체",
+      "숨김",
+      "사각 구멍",
+      "원형 구멍",
+      "사각형",
+      "원"
+     ]
+    },
+    "leftAmount": {
+     "label": "크기"
+    },
+    "leftOutset": {
+     "label": "바깥 이동"
+    },
+    "rightSide": {
+     "label": "모양",
+     "options": [
+      "전체",
+      "숨김",
+      "사각 구멍",
+      "원형 구멍",
+      "사각형",
+      "원"
+     ]
+    },
+    "rightAmount": {
+     "label": "크기"
+    },
+    "rightOutset": {
+     "label": "바깥 이동"
+    },
+    "backSide": {
+     "label": "모양",
+     "options": [
+      "전체",
+      "숨김",
+      "사각 구멍",
+      "원형 구멍",
+      "사각형",
+      "원"
+     ]
+    },
+    "backAmount": {
+     "label": "크기"
+    },
+    "backOutset": {
+     "label": "바깥 이동"
+    },
+    "bottomSide": {
+     "label": "모양",
+     "options": [
+      "전체",
+      "숨김",
+      "사각 구멍",
+      "원형 구멍",
+      "사각형",
+      "원"
+     ]
+    },
+    "bottomAmount": {
+     "label": "크기"
+    },
+    "bottomOutset": {
+     "label": "바깥 이동"
+    },
+    "sideStyle": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
     }
+   },
+   "presets": {
+    "open-box": "열린 상자"
    }
   },
   "hsl": {
@@ -5027,27 +5806,115 @@
     }
    }
   },
+  "lightshadow": {
+   "aliases": [
+    "램프",
+    "조명 다시 주기",
+    "드리운 그림자"
+   ],
+   "description": "사진 위에서 드래그해 옮길 수 있는 램프를 추가합니다. 누끼 딴 피사체에 부드러운 빛과 가장자리 빛이 생기고, 바닥이나 벽의 그림자는 램프 반대쪽으로 돌아가며 램프가 낮을수록 길어집니다.",
+   "name": "조명과 그림자",
+   "params": {
+    "behind": {
+     "label": "피사체 뒤"
+    },
+    "brightness": {
+     "label": "밝기"
+    },
+    "color": {
+     "label": "색상"
+    },
+    "distance": {
+     "label": "조명 거리"
+    },
+    "fade": {
+     "label": "그림자 흐려짐"
+    },
+    "flicker": {
+     "label": "깜빡임",
+     "options": [
+      "끔",
+      "불",
+      "전구",
+      "네온"
+     ]
+    },
+    "flickerAmount": {
+     "label": "깜빡임 강도"
+    },
+    "flickerSpeed": {
+     "label": "깜빡임 속도"
+    },
+    "floor": {
+     "label": "바닥",
+     "options": [
+      "자동",
+      "직접"
+     ]
+    },
+    "floorAt": {
+     "label": "바닥 위치"
+    },
+    "glow": {
+     "label": "빛 번짐 크기"
+    },
+    "light": {
+     "label": "조명"
+    },
+    "opacity": {
+     "label": "그림자 진하기"
+    },
+    "seed": {
+     "label": "시드"
+    },
+    "shadow": {
+     "label": "그림자",
+     "options": [
+      "바닥",
+      "벽",
+      "없음"
+     ]
+    },
+    "softness": {
+     "label": "그림자 부드러움"
+    },
+    "subject": {
+     "label": "피사체 조명"
+    },
+    "tilt": {
+     "label": "바닥 기울기"
+    },
+    "wall": {
+     "label": "벽 거리"
+    }
+   },
+   "presets": {
+    "neon": "네온",
+    "sunset": "노을",
+    "warm-lamp": "따뜻한 램프"
+   }
+  },
   "lightsweep": {
    "description": "Sweeps a soft band of light across the layer.",
    "name": "Light Sweep",
    "params": {
     "angle": {
-     "label": "Angle"
+     "label": "각도"
     },
     "intensity": {
-     "label": "Intensity"
+     "label": "강도"
     },
     "position": {
-     "label": "Position"
+     "label": "위치"
     },
     "softness": {
-     "label": "Softness"
+     "label": "부드러움"
     },
     "speed": {
-     "label": "Speed"
+     "label": "속도"
     },
     "width": {
-     "label": "Width"
+     "label": "너비"
     }
    }
   },
@@ -5232,6 +6099,13 @@
    "description": "레이어의 어두운 부분이나 밝은 부분을 제거합니다.",
    "name": "루마 키",
    "params": {
+    "alight": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
+    },
     "high": {
      "label": "상한 기준값"
     },
@@ -5345,6 +6219,41 @@
     }
    }
   },
+  "metaballs": {
+   "aliases": [
+    "방울",
+    "라바 램프",
+    "끈적임"
+   ],
+   "description": "말랑한 방울들이 떠다니며 서로 녹아 붙습니다. 두 가지 색에 부드러운 빛을 주거나 방울 안에 레이어 자체를 보여 줍니다. 방울 바깥은 모두 투명합니다.",
+   "name": "메타볼",
+   "params": {
+    "color1": {
+     "label": "색상 1"
+    },
+    "color2": {
+     "label": "색상 2"
+    },
+    "count": {
+     "label": "개수"
+    },
+    "goo": {
+     "label": "매끄러움"
+    },
+    "light": {
+     "label": "조명"
+    },
+    "radius": {
+     "label": "크기"
+    },
+    "speed": {
+     "label": "속도"
+    },
+    "useLayer": {
+     "label": "레이어를 색으로 사용"
+    }
+   }
+  },
   "mirror": {
    "description": "각도와 중심점으로 정한 거울선을 따라 이미지의 절반을 반사합니다.",
    "name": "거울",
@@ -5366,6 +6275,14 @@
     "center": {
      "label": "중심"
     },
+    "cover": {
+     "label": "복사본",
+     "options": [
+      "위에",
+      "대체",
+      "아래에"
+     ]
+    },
     "offset": {
      "label": "오프셋"
     },
@@ -5375,6 +6292,91 @@
       "접기",
       "뒤집기"
      ]
+    }
+   }
+  },
+  "monitor3d": {
+   "aliases": [
+    "컴퓨터",
+    "화면",
+    "TV"
+   ],
+   "description": "3D 모니터 화면에 레이어를 원래 색 그대로 보여 줍니다. 손으로 돌리거나 키프레임으로 돌리세요. 사진, 동영상, 텍스트, 그룹에 사용할 수 있습니다.",
+   "name": "3D 모니터",
+   "params": {
+    "border": {
+     "label": "테두리"
+    },
+    "brightness": {
+     "label": "프레임 밝기"
+    },
+    "color": {
+     "label": "프레임 색상"
+    },
+    "direction": {
+     "label": "방향",
+     "options": [
+      "자동",
+      "세로",
+      "가로"
+     ]
+    },
+    "fit": {
+     "label": "사진 맞춤",
+     "options": [
+      "채우기",
+      "맞춤",
+      "늘이기"
+     ]
+    },
+    "lean": {
+     "label": "뒤로 기울기"
+    },
+    "light": {
+     "label": "조명 각도"
+    },
+    "perspective": {
+     "label": "원근"
+    },
+    "position": {
+     "label": "위치"
+    },
+    "ratio": {
+     "label": "비율"
+    },
+    "reflection": {
+     "label": "반사"
+    },
+    "rotX": {
+     "label": "X 회전"
+    },
+    "rotY": {
+     "label": "Y 회전"
+    },
+    "rotZ": {
+     "label": "Z 회전"
+    },
+    "scale": {
+     "label": "크기"
+    },
+    "screenColor": {
+     "label": "화면 색상"
+    },
+    "shadow": {
+     "label": "그림자"
+    },
+    "shape": {
+     "label": "화면 모양",
+     "options": [
+      "사진과 같게",
+      "직접 정한 비율"
+     ]
+    },
+    "softness": {
+     "label": "그림자 부드러움"
+    },
+    "stand": {
+     "label": "받침대"
     }
    }
   },
@@ -5449,6 +6451,41 @@
       "클래식",
       "표준"
      ]
+    }
+   }
+  },
+  "newsprint": {
+   "aliases": [
+    "신문",
+    "옛날 인쇄"
+   ],
+   "description": "사진을 옛날 신문처럼 인쇄합니다. 종이 위의 잉크 점은 어두운 곳일수록 커집니다. 4색 인쇄는 CMYK로 바꾸세요. 번짐은 잉크 가장자리를 고르지 않게 하고, 그레인은 종이 섬유를 더합니다.",
+   "name": "신문 인쇄",
+   "params": {
+    "angle": {
+     "label": "각도"
+    },
+    "bleed": {
+     "label": "잉크 번짐"
+    },
+    "cell": {
+     "label": "점 크기"
+    },
+    "contrast": {
+     "label": "대비"
+    },
+    "grain": {
+     "label": "종이 그레인"
+    },
+    "mode": {
+     "label": "잉크",
+     "options": [
+      "흑백",
+      "CMYK"
+     ]
+    },
+    "paper": {
+     "label": "종이 색상"
     }
    }
   },
@@ -5614,6 +6651,25 @@
     },
     "texRepeatY": {
      "label": "Y 반복"
+    },
+    "texTwirl": {
+     "label": "소용돌이"
+    },
+    "texFit": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
+    },
+    "orientA": {
+     "label": "방향 α"
+    },
+    "orientB": {
+     "label": "방향 β"
+    },
+    "orientG": {
+     "label": "방향 γ"
     }
    }
   },
@@ -5788,9 +6844,16 @@
    }
   },
   "oscillate": {
-   "description": "레이어를 지정한 각도나 깊이 방향으로 왕복시키거나 궤도를 따라 회전시킵니다.",
+   "description": "레이어를 지정한 각도나 깊이 방향으로 왕복시키거나, 궤도를 따라 회전시키거나, 3D로 주위를 돌게 합니다.",
    "name": "진동",
    "params": {
+    "alight": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
+    },
     "angle": {
      "label": "각도"
     },
@@ -5799,7 +6862,8 @@
      "options": [
       "각도",
       "깊이",
-      "궤도"
+      "궤도",
+      "3D 궤도"
      ]
     },
     "frequency": {
@@ -5810,6 +6874,13 @@
     },
     "phase": {
      "label": "위상"
+    },
+    "style": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
     },
     "wave": {
      "label": "파형",
@@ -6218,6 +7289,91 @@
     "twinkle": "반짝임"
    }
   },
+  "phone3d": {
+   "aliases": [
+    "스마트폰",
+    "핸드폰",
+    "목업"
+   ],
+   "description": "3D 휴대폰 화면에 레이어를 원래 색 그대로 보여 줍니다. 손으로 돌리거나 키프레임으로 돌리세요. 사진, 동영상, 텍스트, 그룹에 사용할 수 있습니다.",
+   "name": "3D 휴대폰",
+   "params": {
+    "border": {
+     "label": "테두리"
+    },
+    "brightness": {
+     "label": "프레임 밝기"
+    },
+    "camera": {
+     "label": "전면 카메라"
+    },
+    "color": {
+     "label": "프레임 색상"
+    },
+    "direction": {
+     "label": "방향",
+     "options": [
+      "자동",
+      "세로",
+      "가로"
+     ]
+    },
+    "fit": {
+     "label": "사진 맞춤",
+     "options": [
+      "채우기",
+      "맞춤",
+      "늘이기"
+     ]
+    },
+    "lean": {
+     "label": "뒤로 기울기"
+    },
+    "light": {
+     "label": "조명 각도"
+    },
+    "perspective": {
+     "label": "원근"
+    },
+    "position": {
+     "label": "위치"
+    },
+    "ratio": {
+     "label": "비율"
+    },
+    "reflection": {
+     "label": "반사"
+    },
+    "rotX": {
+     "label": "X 회전"
+    },
+    "rotY": {
+     "label": "Y 회전"
+    },
+    "rotZ": {
+     "label": "Z 회전"
+    },
+    "scale": {
+     "label": "크기"
+    },
+    "screenColor": {
+     "label": "화면 색상"
+    },
+    "shadow": {
+     "label": "그림자"
+    },
+    "shape": {
+     "label": "화면 모양",
+     "options": [
+      "사진과 같게",
+      "직접 정한 비율"
+     ]
+    },
+    "softness": {
+     "label": "그림자 부드러움"
+    }
+   }
+  },
   "pixelate": {
    "description": "레이어를 각 블록의 중앙에서 가져온 단색 블록으로 바꿉니다. 격자는 레이어를 중심으로 하며 화면 공간을 켜면 프레임을 중심으로 합니다. 늘이기, 오프셋, 각도로 격자를 조정하고 비네트로 각 블록의 가장자리를 어둡게 합니다.",
    "name": "픽셀화",
@@ -6269,6 +7425,69 @@
     },
     "vignette": {
      "label": "비네트"
+    }
+   }
+  },
+  "pixelsort": {
+   "description": "행, 열 또는 각도를 따라 임계값 마스크에 맞는 픽셀 구간을 찾아 각 구간을 밝기, 색조, 채도 또는 RGB 채널 기준으로 그 자리에서 정렬합니다.",
+   "name": "픽셀 정렬",
+   "params": {
+    "amount": {
+     "label": "양"
+    },
+    "angle": {
+     "label": "각도"
+    },
+    "direction": {
+     "label": "방향",
+     "options": [
+      "가로",
+      "세로",
+      "각도"
+     ]
+    },
+    "jitter": {
+     "label": "행 지터"
+    },
+    "lower": {
+     "label": "하한 임계값"
+    },
+    "maskMode": {
+     "label": "마스크 모드",
+     "options": [
+      "안쪽",
+      "바깥쪽"
+     ]
+    },
+    "maxSpan": {
+     "label": "최대 구간"
+    },
+    "order": {
+     "label": "순서",
+     "options": [
+      "오름차순",
+      "내림차순"
+     ]
+    },
+    "seed": {
+     "label": "시드"
+    },
+    "showMask": {
+     "label": "마스크 표시"
+    },
+    "sortBy": {
+     "label": "정렬 기준",
+     "options": [
+      "밝기",
+      "색조",
+      "채도",
+      "빨강",
+      "초록",
+      "파랑"
+     ]
+    },
+    "upper": {
+     "label": "상한 임계값"
     }
    }
   },
@@ -6449,6 +7668,49 @@
       "B",
       "알파"
      ]
+    }
+   }
+  },
+  "popcorn": {
+   "aliases": [
+    "팝업",
+    "스티커 팝"
+   ],
+   "description": "레이어 복사본이 무작위 위치에 하나씩 통통 튀며 커지고 살짝 기울어져 나타나 영역을 가득 채운 뒤 다시 시작합니다. 단어, 스티커, 사진에 적용해 보세요.",
+   "name": "팝콘",
+   "params": {
+    "area": {
+     "label": "영역"
+    },
+    "bounce": {
+     "label": "바운스"
+    },
+    "count": {
+     "label": "개수"
+    },
+    "hold": {
+     "label": "반복 전 멈춤"
+    },
+    "interval": {
+     "label": "등장 간격"
+    },
+    "loop": {
+     "label": "반복"
+    },
+    "popTime": {
+     "label": "등장 길이"
+    },
+    "seed": {
+     "label": "시드"
+    },
+    "sizeVariance": {
+     "label": "크기 차이"
+    },
+    "spin": {
+     "label": "등장하며 회전"
+    },
+    "tilt": {
+     "label": "기울기"
     }
    }
   },
@@ -6675,10 +7937,48 @@
     },
     "texRepeatY": {
      "label": "Y 반복"
+    },
+    "texTwirl": {
+     "label": "소용돌이"
+    },
+    "texFit": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
+    },
+    "orientA": {
+     "label": "방향 α"
+    },
+    "orientB": {
+     "label": "방향 β"
+    },
+    "orientG": {
+     "label": "방향 γ"
+    }
+   }
+  },
+  "quickshake": {
+   "aliases": [
+    "카메라 흔들림",
+    "핸드헬드"
+   ],
+   "description": "손에 든 카메라처럼 살짝 돌며 레이어를 흔듭니다. 가장자리는 그림을 거울처럼 반사해 채우므로 배경이 보이지 않습니다.",
+   "name": "빠른 흔들기",
+   "params": {
+    "intensity": {
+     "label": "강도"
+    },
+    "speed": {
+     "label": "속도"
     }
    }
   },
   "radialblur": {
+   "aliases": [
+    "방사형 블러"
+   ],
    "description": "중심에서 뻗어 나가는 선을 따라 샘플을 평균해 방사형 줌 블러를 적용하며, 강도를 조절할 수 있습니다. 적응형을 켜면 번짐이 중심에서 멀어질수록 길어지고, 끄면 모든 번짐이 같은 길이가 됩니다.",
    "name": "줌 블러",
    "params": {
@@ -7020,6 +8320,31 @@
       "클래식",
       "표준"
      ]
+    },
+    "widthRatio": {
+     "label": "너비"
+    },
+    "heightRatio": {
+     "label": "높이"
+    },
+    "fade": {
+     "label": "페이드"
+    },
+    "mixStyle": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
+    },
+    "interiorMix": {
+     "label": "내부"
+    },
+    "fadeColor": {
+     "label": "페이드 색상"
+    },
+    "rounded": {
+     "label": "둥근 모서리"
     }
    },
    "shortcuts": {
@@ -7079,6 +8404,9 @@
     },
     "color": {
      "label": "색상"
+    },
+    "grown": {
+     "label": "크기"
     },
     "intensity": {
      "label": "강도"
@@ -7253,6 +8581,13 @@
    "description": "한 색상을 다른 색상으로 교체합니다. 알파는 교체 강도를 조절하고 휘도 잠금은 원본의 명암을 유지합니다.",
    "name": "색상 교체",
    "params": {
+    "alight": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
+    },
     "alpha": {
      "label": "알파"
     },
@@ -7899,7 +9234,8 @@
      "label": "스타일",
      "options": [
       "클래식",
-      "블록"
+      "블록",
+      "원형"
      ]
     }
    }
@@ -8228,6 +9564,25 @@
     },
     "texRepeatY": {
      "label": "Y 반복"
+    },
+    "texTwirl": {
+     "label": "소용돌이"
+    },
+    "texFit": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
+    },
+    "orientA": {
+     "label": "방향 α"
+    },
+    "orientB": {
+     "label": "방향 β"
+    },
+    "orientG": {
+     "label": "방향 γ"
     }
    }
   },
@@ -8409,7 +9764,7 @@
     "게임 캐릭터"
    ],
    "description": "사진 레이어를 2D 게임 캐릭터로 바꿉니다. 컨트롤러 열기를 탭해 가만히 서 있을 때와 위, 아래, 왼쪽, 오른쪽으로 걸을 때의 스프라이트를 지정한 다음, 기록을 누르고 조이스틱으로 조종하세요(컴퓨터에서는 방향키 또는 WASD, 달리려면 Shift). 캐릭터는 초당 픽셀 단위의 자체 속도로 걷고, 이동 경로는 위치 키프레임으로 저장되어 다른 움직임처럼 재생하고 내보낼 수 있습니다. 움직이는 동안 알맞은 스프라이트가 자동으로 재생됩니다. 달리기와 스프린트는 더 빠른 속도를 더하고, 2D 콜라이더 벽은 캐릭터를 막습니다.",
-   "name": "2D Sprite Controller",
+   "name": "2D 스프라이트 컨트롤러",
    "params": {
     "directions": {
      "label": "방향",
@@ -8449,6 +9804,48 @@
     },
     "walkSpeed": {
      "label": "걷는 속도"
+    }
+   }
+  },
+  "spritecorruption": {
+   "description": "캐릭터나 레이어를 깜박이는 가로 조각으로 찢습니다. RGB 채널 분리, 서로 바뀌거나 반전된 블록, 미러링된 띠, 갑작스러운 버스트의 정적 노이즈가 더해집니다.",
+   "name": "스프라이트 손상",
+   "params": {
+    "blockSize": {
+     "label": "블록 크기"
+    },
+    "blocks": {
+     "label": "블록"
+    },
+    "burst": {
+     "label": "버스트"
+    },
+    "channelSplit": {
+     "label": "채널 분리"
+    },
+    "density": {
+     "label": "밀도"
+    },
+    "offsetMax": {
+     "label": "오프셋 최대"
+    },
+    "offsetMin": {
+     "label": "오프셋 최소"
+    },
+    "pixelSnap": {
+     "label": "픽셀 스냅"
+    },
+    "rate": {
+     "label": "비율"
+    },
+    "seed": {
+     "label": "시드"
+    },
+    "slices": {
+     "label": "조각 수"
+    },
+    "staticAmount": {
+     "label": "정적 노이즈"
     }
    }
   },
@@ -8715,6 +10112,16 @@
     },
     "texRepeatY": {
      "label": "Y 반복"
+    },
+    "texTwirl": {
+     "label": "소용돌이"
+    },
+    "texFit": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
     }
    }
   },
@@ -8846,6 +10253,28 @@
     },
     "texRepeatY": {
      "label": "Y 반복"
+    },
+    "texTwirl": {
+     "label": "소용돌이"
+    },
+    "texFit": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
+    },
+    "orientA": {
+     "label": "방향 α"
+    },
+    "orientB": {
+     "label": "방향 β"
+    },
+    "orientG": {
+     "label": "방향 γ"
+    },
+    "rounded": {
+     "label": "둥근 모서리"
     }
    }
   },
@@ -8894,6 +10323,9 @@
     },
     "shift": {
      "label": "오프셋"
+    },
+    "soften": {
+     "label": "매끄러움"
     },
     "span": {
      "label": "늘리기"
@@ -9032,6 +10464,89 @@
     }
    }
   },
+  "tablet3d": {
+   "aliases": [
+    "태블릿 목업"
+   ],
+   "description": "3D 태블릿 화면에 레이어를 원래 색 그대로 보여 줍니다. 손으로 돌리거나 키프레임으로 돌리세요. 사진, 동영상, 텍스트, 그룹에 사용할 수 있습니다.",
+   "name": "3D 태블릿",
+   "params": {
+    "border": {
+     "label": "테두리"
+    },
+    "brightness": {
+     "label": "프레임 밝기"
+    },
+    "camera": {
+     "label": "전면 카메라"
+    },
+    "color": {
+     "label": "프레임 색상"
+    },
+    "direction": {
+     "label": "방향",
+     "options": [
+      "자동",
+      "세로",
+      "가로"
+     ]
+    },
+    "fit": {
+     "label": "사진 맞춤",
+     "options": [
+      "채우기",
+      "맞춤",
+      "늘이기"
+     ]
+    },
+    "lean": {
+     "label": "뒤로 기울기"
+    },
+    "light": {
+     "label": "조명 각도"
+    },
+    "perspective": {
+     "label": "원근"
+    },
+    "position": {
+     "label": "위치"
+    },
+    "ratio": {
+     "label": "비율"
+    },
+    "reflection": {
+     "label": "반사"
+    },
+    "rotX": {
+     "label": "X 회전"
+    },
+    "rotY": {
+     "label": "Y 회전"
+    },
+    "rotZ": {
+     "label": "Z 회전"
+    },
+    "scale": {
+     "label": "크기"
+    },
+    "screenColor": {
+     "label": "화면 색상"
+    },
+    "shadow": {
+     "label": "그림자"
+    },
+    "shape": {
+     "label": "화면 모양",
+     "options": [
+      "사진과 같게",
+      "직접 정한 비율"
+     ]
+    },
+    "softness": {
+     "label": "그림자 부드러움"
+    }
+   }
+  },
   "temperature": {
    "description": "켈빈 단위의 색온도 빛처럼 화면을 따뜻하게 또는 차갑게 만듭니다. 6500 K에서는 변화가 없습니다.",
    "name": "색온도",
@@ -9148,6 +10663,62 @@
     },
     "start": {
      "label": "시작"
+    }
+   }
+  },
+  "textphysics": {
+   "description": "글자를 중력으로 떨어뜨리고 화면 가장자리, 바닥, 다른 레이어에 부딪히면 산산조각 냅니다. 기본값은 화면 가장자리이며, 바닥 높이를 조정하려면 바닥을, 프로젝트의 다른 레이어와 충돌시키려면 레이어를 선택하세요.",
+   "name": "텍스트 피직스",
+   "params": {
+    "bounce": {
+     "label": "바운스"
+    },
+    "colliderLayer": {
+     "label": "레이어"
+    },
+    "colliderMode": {
+     "label": "충돌체",
+     "options": [
+      "바닥",
+      "레이어",
+      "화면 가장자리"
+     ]
+    },
+    "fadeAfterImpact": {
+     "label": "페이드 아웃"
+    },
+    "fadeDelay": {
+     "label": "페이드 지연"
+    },
+    "fadeDuration": {
+     "label": "페이드 길이"
+    },
+    "floorY": {
+     "label": "바닥 높이"
+    },
+    "friction": {
+     "label": "마찰"
+    },
+    "gravity": {
+     "label": "중력"
+    },
+    "gravityAngle": {
+     "label": "방향"
+    },
+    "seed": {
+     "label": "시드"
+    },
+    "shatterForce": {
+     "label": "흩어짐 세기"
+    },
+    "solidUntilImpact": {
+     "label": "충돌 전까지 고체"
+    },
+    "spin": {
+     "label": "회전"
+    },
+    "startTime": {
+     "label": "시작 시간"
     }
    }
   },
@@ -9385,6 +10956,13 @@
     "end": {
      "label": "끝"
     },
+    "fade": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
+    },
     "offset": {
      "label": "위상"
     },
@@ -9552,6 +11130,9 @@
     "angle": {
      "label": "각도"
     },
+    "growth": {
+     "label": "샘플링 안쪽 여백"
+    },
     "mirror": {
      "label": "미러"
     },
@@ -9675,6 +11256,42 @@
     }
    }
   },
+  "timeslice": {
+   "aliases": [
+    "슬릿 스캔",
+    "시간 변위"
+   ],
+   "description": "프레임을 띠나 링으로 나누고 각 조각마다 레이어의 다른 시점을 보여 주어, 움직임이 조각마다 어긋나며 번집니다. 각도는 띠를 돌리고, 프레임 오프셋은 모든 조각의 시간을 옮기며, 페더는 이웃한 조각을 섞습니다. 동영상, 사진, 텍스트, 도형에 사용할 수 있습니다.",
+   "name": "타임 슬라이스",
+   "params": {
+    "angle": {
+     "label": "각도"
+    },
+    "direction": {
+     "label": "방향",
+     "options": [
+      "왼쪽에서 오른쪽",
+      "오른쪽에서 왼쪽",
+      "위에서 아래",
+      "아래에서 위",
+      "중앙에서 바깥쪽",
+      "가장자리에서 안쪽"
+     ]
+    },
+    "feather": {
+     "label": "페더"
+    },
+    "frames": {
+     "label": "슬라이스당 프레임"
+    },
+    "offset": {
+     "label": "프레임 오프셋"
+    },
+    "slices": {
+     "label": "슬라이스"
+    }
+   }
+  },
   "tint": {
    "description": "화면의 휘도를 그림자 색상과 하이라이트 색상 사이에 매핑하고 혼합량을 조절합니다.",
    "name": "색조",
@@ -9795,6 +11412,25 @@
     },
     "thickness": {
      "label": "두께"
+    },
+    "texTwirl": {
+     "label": "소용돌이"
+    },
+    "texFit": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
+    },
+    "orientA": {
+     "label": "방향 α"
+    },
+    "orientB": {
+     "label": "방향 β"
+    },
+    "orientG": {
+     "label": "방향 γ"
     }
    }
   },
@@ -9931,6 +11567,9 @@
    "description": "불, 물, 아지랑이 또는 거친 자연스러운 가장자리를 만들 수 있도록 부드러운 프랙탈 노이즈로 레이어를 밀어냅니다.",
    "name": "터뷸런트 변위",
    "params": {
+    "axes": {
+     "label": "스타일"
+    },
     "bias": {
      "label": "편향"
     },
@@ -10044,6 +11683,59 @@
     },
     "threshold": {
      "label": "임계값"
+    }
+   }
+  },
+  "vaporize": {
+   "description": "레이어를 위에서 아래로 행 단위로 지우고, 지워진 실루엣을 떠다니는 픽셀 입자나 흩어지는 가로 줄무늬로 바꿉니다. 이들은 레이어 경계 밖으로 떠가며 사라집니다.",
+   "name": "증발",
+   "params": {
+    "colorMode": {
+     "label": "색상 모드",
+     "options": [
+      "먼지 색상",
+      "스프라이트 색상"
+     ]
+    },
+    "density": {
+     "label": "밀도"
+    },
+    "driftAngle": {
+     "label": "이동 방향"
+    },
+    "driftDistance": {
+     "label": "이동 거리"
+    },
+    "dustColor": {
+     "label": "먼지 색상"
+    },
+    "edgeSoftness": {
+     "label": "가장자리 부드러움"
+    },
+    "linesPerStep": {
+     "label": "단계당 줄 수"
+    },
+    "pixelSize": {
+     "label": "픽셀 크기"
+    },
+    "progress": {
+     "label": "진행도"
+    },
+    "seed": {
+     "label": "시드"
+    },
+    "speckLife": {
+     "label": "입자 수명"
+    },
+    "speckSize": {
+     "label": "입자 크기"
+    },
+    "style": {
+     "label": "스타일",
+     "options": [
+      "먼지",
+      "선"
+     ]
     }
    }
   },
@@ -10175,6 +11867,13 @@
    "description": "둥근 모양 바깥쪽 가장자리로 갈수록 레이어를 어둡게 합니다. 크기는 모양을, 둥글기는 얼마나 둥근지를, 페더는 가장자리의 부드러움을, 강도는 어두운 정도를, 색조는 색상이 입혀지는 정도를 정합니다. 오려내기를 켜면 가장자리가 대신 투명해집니다.",
    "name": "비네트",
    "params": {
+    "alight": {
+     "label": "스타일",
+     "options": [
+      "클래식",
+      "표준"
+     ]
+    },
     "color": {
      "label": "색상"
     },
@@ -10202,6 +11901,89 @@
     },
     "tint": {
      "label": "색조"
+    }
+   }
+  },
+  "volumetricclouds": {
+   "description": "레이마칭 방식의 3D 볼류메트릭 구름을 렌더링합니다. 방향성 햇빛, 하늘 산란, 바람의 움직임을 지원하며, 품질과 해상도를 조절해 부드러운 실시간 재생이 가능합니다.",
+   "name": "볼류메트릭 구름",
+   "params": {
+    "camera": {
+     "label": "카메라 XY"
+    },
+    "cameraTilt": {
+     "label": "카메라 기울기"
+    },
+    "cameraYaw": {
+     "label": "카메라 요"
+    },
+    "cameraZ": {
+     "label": "카메라 깊이"
+    },
+    "coverage": {
+     "label": "범위"
+    },
+    "density": {
+     "label": "밀도"
+    },
+    "evolution": {
+     "label": "변화"
+    },
+    "height": {
+     "label": "구름 높이"
+    },
+    "lightColor": {
+     "label": "빛 색상"
+    },
+    "quality": {
+     "label": "품질",
+     "options": [
+      "낮음",
+      "중간",
+      "높음",
+      "울트라"
+     ]
+    },
+    "resolution": {
+     "label": "해상도",
+     "options": [
+      "전체",
+      "절반",
+      "4분의 1"
+     ]
+    },
+    "scale": {
+     "label": "크기"
+    },
+    "seed": {
+     "label": "시드"
+    },
+    "shadowColor": {
+     "label": "그림자 색상"
+    },
+    "sky": {
+     "label": "하늘 표시"
+    },
+    "skyHorizon": {
+     "label": "하늘 수평선"
+    },
+    "skyTop": {
+     "label": "하늘 위쪽"
+    },
+    "sunAngle": {
+     "label": "태양 각도"
+    },
+    "sunColor": {
+     "label": "태양 색상"
+    },
+    "sunElevation": {
+     "label": "태양 고도"
+    },
+    "thickness": {
+     "label": "두께"
+    },
+    "wind": {
+     "label": "바람"
     }
    }
   },

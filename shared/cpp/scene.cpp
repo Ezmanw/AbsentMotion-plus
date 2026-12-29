@@ -1,4 +1,5 @@
 #include "scene.h"
+#include "bones.h"
 
 #include <algorithm>
 #include <cmath>
@@ -12,12 +13,18 @@
 #include "include/core/SkCanvas.h"
 #include "include/core/SkPaint.h"
 #include "include/core/SkPathBuilder.h"
+#include "include/gpu/ganesh/GrRecordingContext.h"
+#if defined(SK_GRAPHITE)
+#include "include/gpu/graphite/Recorder.h"
+#endif
 #include "include/pathops/SkPathOps.h"
 #include "include/utils/SkParsePath.h"
 #include "xml.h"
 #include "text.h"
 #include "drawing.h"
 #include "numbers.h"
+#include "src/core/SkCanvasPriv.h"
+#include "src/core/SkDevice.h"
 
 namespace am {
 
@@ -184,8 +191,10 @@ float Anim::get(int i, float t, float fallback) const {
         const bool early = t < keys.front().t;
         const Keyframe& a = early ? keys[0] : keys[keys.size() - 2];
         const Keyframe& b = early ? keys[1] : keys.back();
-        if (b.t > a.t && (b.easing.type == Easing::kLinear || b.easing.type == Easing::kCubicBezier))
-            return at(a.v) + (at(b.v) - at(a.v)) * Ease(b.easing, (t - a.t) / (b.t - a.t));
+        if (b.t > a.t && (b.easing.type == Easing::kLinear || b.easing.type == Easing::kCubicBezier)) {
+            const float u = (t - a.t) / (b.t - a.t);
+            return at(a.v) + (at(b.v) - at(a.v)) * (extend > 1 && early ? u * Ease(b.easing, 0.01f) / 0.01f : Ease(b.easing, u));
+        }
     }
     if (t <= keys.front().t) return at(keys.front().v);
     if (t >= keys.back().t) return at(keys.back().v);
@@ -504,6 +513,7 @@ bool ParseLayer(const XmlNode& n, int fps, Layer* out);
 void ParseCamera(const XmlNode& n, Camera* c) {
     c->orthographic = StrAttr(n, "type") == "orthographic";
     c->fov = ParseAnim(n.child("fov"));
+    c->lookAt = strtoll(StrAttr(n, "lookAt").c_str(), nullptr, 10);
     for (const auto& k : n.children) {
         const bool on = StrAttr(*k, "enabled") != "false";
         if (k->name == "focus-blur") {
@@ -516,9 +526,15 @@ void ParseCamera(const XmlNode& n, Camera* c) {
             c->fogColor = ParseAnim(k->child("color"));
             c->fogNear = ParseAnim(k->child("near-z"));
             c->fogFar = ParseAnim(k->child("far-z"));
+        } else if (k->name == "orbit") {
+            c->orbit = on;
+            c->orbitTurns = StrAttr(*k, "turn") == "true";
+            c->orbitPlace = ParseAnim(k->child("place"));
         }
     }
 }
+
+int FrameOf(long long ms, int fps) { return (int)(((ms + 1) * fps + 999) / 1000 - 1); }
 
 void ParseGroup(const XmlNode& scene, int fps, Layer* group) {
     group->innerWidth = std::clamp(IntAttr(scene, "width", 1080), 1, 8192);
@@ -534,6 +550,9 @@ void ParseGroup(const XmlNode& scene, int fps, Layer* group) {
     r.hostFps = fps;
     group->fixedPrecompose = StrAttr(scene, "precompose") == "fixedResolution";
     const int innerFps = FpsAttr(scene);
+    r.marks.clear();
+    for (const auto& n : scene.children)
+        if (n->name == "bookmark") r.marks.push_back(FrameOf(IntAttr(*n, "t", 0), std::max(1, innerFps)));
     thread_local int depth = 0;
     if (depth >= 64) return;
     struct Nest {
@@ -561,7 +580,10 @@ bool ParseLayer(const XmlNode& node, int fps, Layer* out) {
         n->name != "model" && n->name != "light") return false;
     Layer& l = *out;
     l.kind = n->name;
-    if (l.kind == "light") l.lightType = StrAttr(*n, "type");
+    if (l.kind == "light") {
+        l.lightType = StrAttr(*n, "type");
+        l.castsShadows = StrAttr(*n, "shadows") == "true";
+    }
     if (l.kind == "text") l.text = ParseText(*n);
     if (l.kind == "embedScene") {
         if (const XmlNode* inner = n->child("scene")) ParseGroup(*inner, fps, &l);
@@ -583,7 +605,7 @@ bool ParseLayer(const XmlNode& node, int fps, Layer* out) {
     l.mediaUri = StrAttr(*n, "fillImage");
     if (l.mediaUri.empty()) l.mediaUri = StrAttr(*n, "fillVideo");
     if (l.kind == "model") {
-        l.mediaUri = (StrAttr(*n, "pose") == "skin" ? "skin:" : "") + StrAttr(*n, "src");
+        l.mediaUri = std::string(StrAttr(*n, "look") == "real" ? "real:" : "") + (StrAttr(*n, "pose") == "skin" ? "skin:" : "") + StrAttr(*n, "src");
         std::string looks;
         for (const auto& c : n->children) {
             if (c->name != "material") continue;
@@ -618,7 +640,7 @@ bool ParseLayer(const XmlNode& node, int fps, Layer* out) {
         l.pivot = ParseAnim(t->child("pivot"));
         l.scale = ParseAnim(t->child("scale"));
         l.rotation = ParseAnim(t->child("rotation"));
-        l.location.extend = l.scale.extend = l.rotation.extend = true;
+        l.location.extend = l.scale.extend = l.rotation.extend = 1;
         l.tilt = ParseAnim(t->child("tilt"));
         l.skew = ParseAnim(t->child("skew"));
         l.opacity = ParseAnim(t->child("opacity"));
@@ -731,6 +753,7 @@ bool ParseLayer(const XmlNode& node, int fps, Layer* out) {
                 }
                 if (!sc->states.empty()) l.sprite = std::move(sc);
             }
+            if (effect.id == bones::kId) effect.live = std::make_shared<const bool>(true);
             l.effects.push_back(std::move(effect));
         }
         if (c->name != "property") continue;
@@ -757,6 +780,8 @@ bool ParseLayer(const XmlNode& node, int fps, Layer* out) {
 static void MarkAlight(std::vector<Layer>* layers) {
     for (Layer& l : *layers) {
         l.alight = true;
+        l.follows = std::any_of(layers->begin(), layers->end(), [&](const Layer& o) { return !o.hidden && o.endTime + 1 == l.startTime; });
+        for (Anim* anim : {&l.location, &l.scale, &l.rotation}) anim->extend = l.kind == "nullobj" ? 0 : 2;
         if (l.text) AlightText(*l.text, std::any_of(l.effects.begin(), l.effects.end(), [](const LayerEffect& e) { return !e.hidden && e.id == "absent.texttransform"; }));
         if (l.children) MarkAlight(l.children.get());
     }
@@ -792,7 +817,10 @@ static bool SetSceneRoot(const XmlNode& root, Scene& scene, std::string* error) 
 }
 
 static bool FinishScene(const XmlNode& root, Scene&& next, Scene* scene) {
-    if (StrAttr(root, "alightImport") == "true") MarkAlight(&next.layers);
+    if (StrAttr(root, "alightImport") == "true") {
+        MarkAlight(&next.layers);
+        for (Layer& l : next.layers) l.leads = true;
+    }
     BindLinks(next.layers);
     std::sort(next.beats.begin(), next.beats.end());
     next.beats.erase(std::unique(next.beats.begin(), next.beats.end()), next.beats.end());
@@ -870,7 +898,10 @@ bool ParseScene(const std::string& xml, Scene* scene, std::string* error, SceneK
             continue;
         }
         const auto node = ParseXml(std::string(span), error);
-        if (!node) return false;
+        if (!node) {
+            if (error) error->clear();
+            return whole();
+        }
         ReadSceneChild(*node, next);
         if (next.layers.empty()) continue;
         order.emplace_back(false, fresh.size());
@@ -919,15 +950,48 @@ static double PickedTime(const Retiming& r, float frame) {
     return std::floor((2 * (f - count * std::floor(f / count)) + 1) * 500 / fps);
 }
 
+static const std::vector<float>* HeldFrame(const Layer& group, double at, double* since) {
+    const double length = std::max(1, group.endTime - group.startTime);
+    const std::vector<float>* held = &group.frame.value;
+    *since = group.startTime;
+    for (const Keyframe& key : group.frame.keys) {
+        const double ms = group.startTime + key.t * length;
+        if (held != &group.frame.value && ms > at) break;
+        held = &key.v;
+        *since = ms;
+    }
+    return held;
+}
+
+static double LabelFrame(const Layer& group, const std::vector<float>* held, double since, double at) {
+    const Retiming& r = group.retiming;
+    if (held->size() < 2 || !((*held)[1] > 0.5f) || !std::isfinite((*held)[0])) return -1;
+    const double fps = r.fps > 0 ? r.fps : 30;
+    const int count = (int)std::floor(std::max(0, r.length) * fps / 1000 + 1e-9) + 1;
+    const int from = std::clamp((int)std::floor((*held)[0] + 1e-4), 0, count - 1);
+    int end = count;
+    for (int mark : r.marks)
+        if (mark > from) end = std::min(end, mark);
+    const int played = (int)std::floor(std::max(0.0, at - since) * fps / 1000 + 1e-3);
+    return from + ((*held)[1] < 1.5f ? played % (end - from) : std::min(played, end - from - 1));
+}
+
 double NestedTime(const Layer& group, double timeMs) {
     if (!group.frame.empty()) {
         const int fps = std::max(1, group.retiming.hostFps);
         const long long ms = (long long)std::floor(group.steppedMs(timeMs));
         const double at = (4.0 * (((ms + 1) * fps + 999) / 1000 - 1) + 3) * 250 / fps;
-        const float t = group.endTime > group.startTime ? (float)((at - group.startTime) / (group.endTime - group.startTime)) : 0.0f;
-        return PickedTime(group.retiming, group.frame.get(0, t, 0));
+        double since;
+        const std::vector<float>* held = HeldFrame(group, at, &since);
+        if (held->size() < 2 || !((*held)[1] > 2.5f)) {
+            if (const double label = LabelFrame(group, held, since, at); label >= 0) return PickedTime(group.retiming, (float)label);
+            const float t = group.endTime > group.startTime ? (float)((at - group.startTime) / (group.endTime - group.startTime)) : 0.0f;
+            return PickedTime(group.retiming, group.frame.get(0, t, 0));
+        }
     }
-    return RetimedTime(group.retiming, group.startTime, group.endTime, group.steppedMs(timeMs));
+    double at = group.steppedMs(timeMs);
+    if (group.leads) at = std::max(at, std::min(at + 500.0 / std::max(1, group.retiming.hostFps) - 1, group.endTime - 1.0));
+    return RetimedTime(group.retiming, group.startTime, group.endTime, at);
 }
 
 namespace {
@@ -1219,6 +1283,35 @@ ResolvedSprite ResolveSprite(const std::vector<Layer>* siblings, const Layer& la
     return out;
 }
 
+static thread_local ShownMedia* gShownMedia = nullptr;
+
+void SetShownMedia(ShownMedia* shown) { gShownMedia = shown; }
+
+static thread_local float gShownScale = 1;
+
+ShownScale::ShownScale(const SkMatrix& canvas) : before(gShownScale) {
+    gShownScale *= canvas.hasPerspective() ? (float)INFINITY : std::max(1.0f, canvas.getMaxScale());
+}
+ShownScale::~ShownScale() { gShownScale = before; }
+
+SkRect ShownHere(SkCanvas* canvas) {
+    const SkDevice* device = SkCanvasPriv::TopDevice(canvas);
+    SkMatrix back;
+    if (!device || !canvas->getTotalMatrix().hasPerspective() || device->localToDevice().hasPerspective() || !device->localToDevice().invert(&back)) return canvas->getLocalClipBounds();
+    return back.mapRect(SkRect::Make(device->devClipBounds()).makeOutset(1, 1));
+}
+
+float LargestPicture(SkCanvas* canvas) {
+    static thread_local float largest = 16384;
+    if (const auto* context = canvas->recordingContext()) largest = (float)std::min(context->maxTextureSize(), context->maxRenderTargetSize());
+#if defined(SK_GRAPHITE)
+    else if (const auto* recorder = canvas->recorder()) largest = (float)recorder->maxTextureSize();
+#endif
+    return largest;
+}
+
+float LargestLayer(SkCanvas* canvas) { return LargestPicture(canvas) / gShownScale; }
+
 void DrawMedia(SkCanvas* canvas, const Layer& layer, const SkPath& path, float opacity,
                const MediaPictures& pictures, float t, double timeMs) {
     const ResolvedSprite sprite = ResolveSprite(EffectSiblings(), layer, timeMs);
@@ -1242,13 +1335,25 @@ void DrawMedia(SkCanvas* canvas, const Layer& layer, const SkPath& path, float o
     }
     if (src.isEmpty()) return;
     const SkRect dst = MediaRect(layer, bounds, src.width(), src.height());
+    SkMatrix steady;
+    const bool steadied = Steadied(layer, t, dst, &steady);
+    if (gShownMedia) {
+        const SkMatrix matrix = canvas->getTotalMatrix();
+        const float wide = matrix.hasPerspective() ? (float)INFINITY
+            : gShownScale * matrix.getMaxScale() * (steadied ? steady.getMaxScale() : 1) * std::max(dst.width() / src.width(), dst.height() / src.height()) * image->width();
+        float& widest = (*gShownMedia)[{uri, layer.id}];
+        widest = std::max(widest, wide);
+    }
+    SkIRect box;
+    if (auto part = PictureCut(uri, image.get(), &box)) {
+        image = std::move(part);
+        src.offset(-(float)box.left(), -(float)box.top());
+    }
     const bool hard = (layer.alight && path.isRect(nullptr)) || (sprite.active && sprite.pixelArt);
     const SkSamplingOptions nearest(SkFilterMode::kNearest);
     SkPaint paint;
     paint.setAntiAlias(!hard);
     paint.setAlphaf(std::clamp(opacity, 0.0f, 1.0f));
-    SkMatrix steady;
-    const bool steadied = Steadied(layer, t, dst, &steady);
     if (canvas->getTotalMatrix().hasPerspective()) {
         SkMatrix local = SkMatrix::RectToRect(src, dst);
         if (sprite.active && sprite.flipX) {
@@ -1301,6 +1406,7 @@ static void ClipSceneToPixels(SkCanvas* canvas, float width, float height) {
 
 void DrawScene(SkCanvas* canvas, const Scene& scene, double timeMs, const MediaPictures& pictures,
                const LayerEffects* effects) {
+    LargestLayer(canvas);
     canvas->save();
     ClipSceneToPixels(canvas, scene.width, scene.height);
     canvas->drawColor(scene.bgColor);

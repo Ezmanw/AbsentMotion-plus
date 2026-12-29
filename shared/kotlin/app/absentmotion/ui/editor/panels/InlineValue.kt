@@ -63,7 +63,6 @@ import androidx.compose.ui.window.PopupProperties
 import app.absentmotion.ui.home.AtPosition
 import app.absentmotion.editor.KeypadField
 import app.absentmotion.editor.KeypadRequest
-import app.absentmotion.platform.PlatformFeatures
 import app.absentmotion.ui.theme.Am
 import kotlinx.coroutines.delay
 import kotlin.math.abs
@@ -82,7 +81,7 @@ internal object ValueBoxes {
 
     @Composable
     fun slot(): Slot? {
-        if (PlatformFeatures.desktop) {
+        if (app.absentmotion.ui.adaptive.DeskLayout.keys) {
             val slot = remember { Slot() }
             slot.rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
             DisposableEffect(slot) { slots += slot; onDispose { slots -= slot } }
@@ -95,7 +94,7 @@ internal object ValueBoxes {
         if (slot == null) Modifier else Modifier.onGloballyPositioned { slot.rect = Rect(it.positionInWindow(), it.size.toSize()) }
 
     fun opening(slot: Slot) {
-        opened = slot.takeUnless { it.touch }
+        opened = slot.takeUnless { it.touch && !app.absentmotion.ui.adaptive.DeskLayout.keyboard }
         openedAt = System.nanoTime()
         bound = null
         slot.touch = false
@@ -221,7 +220,7 @@ internal fun InlineValue(request: KeypadRequest, anchor: ValueBoxes.Slot, onClos
 
 @Composable
 internal fun TypedValue(field: KeypadField, modifier: Modifier = Modifier, enabled: Boolean = true, onDone: (Float) -> Unit, content: @Composable () -> Unit) {
-    if (PlatformFeatures.desktop) DeskTypedValue(field, modifier, enabled, onDone, content) else Box(modifier, Alignment.Center) { content() }
+    if (app.absentmotion.ui.adaptive.DeskLayout.keys) DeskTypedValue(field, modifier, enabled, onDone, content) else Box(modifier, Alignment.Center) { content() }
 }
 
 @Composable
@@ -234,4 +233,46 @@ private fun DeskTypedValue(field: KeypadField, modifier: Modifier, enabled: Bool
             app.absentmotion.ui.editor.ValueKeypad(open, { request = null }, Modifier.fillMaxSize())
         }
     }
+}
+
+internal fun typedColour(text: String, old: Int): Int? {
+    val hex = text.trim().removePrefix("#").takeWhile { it.isLetterOrDigit() }
+    val value = hex.toLongOrNull(16) ?: return null
+    return when (hex.length) {
+        6 -> (old and 0xFF000000.toInt()) or value.toInt()
+        8 -> value.toInt()
+        else -> null
+    }
+}
+
+@Composable
+internal fun HexField(shown: String, argb: Int, style: TextStyle, modifier: Modifier = Modifier, onColour: (Int) -> Unit, onClose: () -> Unit) {
+    var edit by remember { mutableStateOf(selectedAll(shown)) }
+    val focus = remember { FocusRequester() }
+    val flags = remember { BooleanArray(2) }
+    val latest by rememberUpdatedState {
+        if (!flags[1]) {
+            flags[1] = true
+            if (edit.text != shown) typedColour(edit.text, argb)?.let(onColour)
+        }
+    }
+    DisposableEffect(Unit) { onDispose { latest() } }
+    BasicTextField(
+        edit, { edit = it },
+        modifier.clip(PanelShape).background(PanelDark).border(1.dp, PanelGreen, PanelShape).padding(2.dp)
+            .focusRequester(focus)
+            .onFocusChanged { if (it.isFocused) flags[0] = true else if (flags[0]) { latest(); onClose() } }
+            .onPreviewKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                when (event.key) {
+                    Key.Enter, Key.NumPadEnter -> latest()
+                    Key.Escape -> flags[1] = true
+                    else -> return@onPreviewKeyEvent false
+                }
+                onClose()
+                true
+            },
+        singleLine = true, textStyle = style.copy(textAlign = TextAlign.Center).withUiFont(), cursorBrush = SolidColor(Am.OnDark),
+    )
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
 }

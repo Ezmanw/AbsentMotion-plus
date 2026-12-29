@@ -23,7 +23,7 @@ open class ZoneId internal constructor(internal val ns: NSTimeZone) {
     override fun toString(): String = id
     override fun equals(other: Any?): Boolean = other is ZoneId && other.id == id
     override fun hashCode(): Int = id.hashCode()
-    internal fun offsetSeconds(millis: Long): Int = ns.secondsFromGMTForDate(NSDate.dateWithTimeIntervalSince1970(millis / 1000.0)).toInt()
+    fun offsetSeconds(millis: Long): Int = ns.secondsFromGMTForDate(NSDate.dateWithTimeIntervalSince1970(millis / 1000.0)).toInt()
 
     companion object {
         fun systemDefault(): ZoneId = ZoneId(NSTimeZone.localTimeZone)
@@ -96,7 +96,19 @@ class LocalDate private constructor(val year: Int, val monthValue: Int, val dayO
     override fun toString(): String = "${year.toString().padStart(4, '0')}-${monthValue.toString().padStart(2, '0')}-${dayOfMonth.toString().padStart(2, '0')}"
 
     companion object {
-        fun of(year: Int, month: Int, day: Int): LocalDate = LocalDate(year, month, day)
+        private fun isLeap(year: Int): Boolean = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
+        private fun daysInMonth(year: Int, month: Int): Int = when (month) {
+            1, 3, 5, 7, 8, 10, 12 -> 31
+            4, 6, 9, 11 -> 30
+            2 -> if (isLeap(year)) 29 else 28
+            else -> throw DateTimeException("Invalid value for MonthOfYear: $month")
+        }
+
+        fun of(year: Int, month: Int, day: Int): LocalDate {
+            val maxDay = daysInMonth(year, month)
+            if (day !in 1..maxDay) throw DateTimeException("Invalid date '$year-$month-$day'")
+            return LocalDate(year, month, day)
+        }
         fun ofEpochDay(epochDay: Long): LocalDate {
             val z = epochDay + 719468
             val era = Math.floorDiv(z, 146097L)
@@ -113,7 +125,7 @@ class LocalDate private constructor(val year: Int, val monthValue: Int, val dayO
         fun now(): LocalDate = Instant.now().atZone(ZoneId.systemDefault()).toLocalDate()
         fun parse(text: CharSequence): LocalDate {
             val m = Regex("""(-?\d{4,})-(\d{2})-(\d{2})""").matchEntire(text) ?: throw DateTimeException("Text '$text' could not be parsed")
-            return LocalDate(m.groupValues[1].toInt(), m.groupValues[2].toInt(), m.groupValues[3].toInt())
+            return of(m.groupValues[1].toInt(), m.groupValues[2].toInt(), m.groupValues[3].toInt())
         }
     }
 }
@@ -134,7 +146,7 @@ class LocalDateTime internal constructor(private val date: LocalDate, val hour: 
 
     companion object {
         fun now(): LocalDateTime = Instant.now().atZone(ZoneId.systemDefault()).toLocalDateTime()
-        internal fun ofLocalMillis(local: Long): LocalDateTime {
+        fun ofLocalMillis(local: Long): LocalDateTime {
             val day = Math.floorDiv(local, 86_400_000L)
             val inDay = local - day * 86_400_000L
             return LocalDateTime(LocalDate.ofEpochDay(day), (inDay / 3_600_000).toInt(), (inDay / 60_000 % 60).toInt(), (inDay / 1000 % 60).toInt(), (inDay % 1000 * 1_000_000).toInt())
@@ -152,7 +164,7 @@ class ZonedDateTime internal constructor(private val instant: Instant, val zone:
     override fun toString(): String = "$local[${zone.id}]"
 }
 
-class OffsetDateTime private constructor(private val instant: Instant, private val offset: ZoneOffset) : TemporalAccessor {
+class OffsetDateTime private constructor(private val instant: Instant, internal val offset: ZoneOffset) : TemporalAccessor {
     override fun epochMillis(zone: ZoneId): Long = instant.toEpochMilli()
     override fun toString(): String = LocalDateTime.ofLocalMillis(instant.toEpochMilli() + offset.totalSeconds * 1000L).toString() + offset
 
@@ -161,7 +173,7 @@ class OffsetDateTime private constructor(private val instant: Instant, private v
     }
 }
 
-class Duration private constructor(private val millis: Long) {
+@kotlin.native.ObjCName("JavaDuration") class Duration private constructor(private val millis: Long) {
     fun toMillis(): Long = millis
     val seconds: Long get() = millis / 1000
 

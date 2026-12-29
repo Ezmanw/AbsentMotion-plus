@@ -147,6 +147,7 @@ internal suspend fun exportAudio(s: ExportSettings, totalUs: Long, mix: AudioMix
         when (s.audioFormat) {
             AudioFormat.Wav16, AudioFormat.Wav24 -> writeWav(s.audioFormat == AudioFormat.Wav24, rate, channels, totalFrames, mix, out, checkStorage, progress)
             AudioFormat.Mp3 -> writeMp3(rate, channels, s.audio.bitrateKbps, totalFrames, mix, out, checkStorage, progress)
+            AudioFormat.Flac24 -> throw ExportError(txt(R.string.export_support_no_encoder, "FLAC 24-bit"))
             AudioFormat.Flac -> encodeAudio(flacEncoder(rate, channels), FlacSink(out, totalFrames), null, totalUs, rate, channels, false, mix, checkStorage, progress)
             AudioFormat.M4a, AudioFormat.Ogg -> {
                 val aac = s.audioFormat == AudioFormat.M4a
@@ -256,14 +257,23 @@ private suspend fun encodeAudio(
     } finally {
         withContext(NonCancellable) {
             stop.set(true)
-            if (!joinBounded(workers, 1_500L)) {
+            val joined = if (!joinBounded(workers, 1_500L)) {
                 runCatching { codec.stop() }
                 joinBounded(workers, 1_000L)
             } else {
                 runCatching { codec.stop() }
+                true
             }
-            codec.release()
-            mux.release()
+            if (joined) {
+                codec.release()
+                mux.release()
+            } else {
+                thread(isDaemon = true, name = "am-audio-reap") {
+                    workers.forEach { runCatching { it.join() } }
+                    runCatching { codec.release() }
+                    mux.release()
+                }
+            }
         }
     }
 }

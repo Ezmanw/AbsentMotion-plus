@@ -87,14 +87,14 @@ ui-contract|python3 tools/ui_contract_check.py|update the contract or the UI
 remaining-contract|python3 tools/remaining_contract_check.py|update the contract or the code
 tool-regressions|python3 tools/bug_regression_check.py|the tool scripts regressed
 tier|python3 tools/compat/tier_check.py|gate the feature with Tier.has or Tier.choice (shared/kotlin/app/absentmotion/Tier.kt)
-parity|python3 tools/parity_check.py|list the desktop gap in tools/parity.json, or build the feature for the desktop
+parity|python3 tools/parity_check.py|list the gap in tools/parity.json (desktop) or tools/parity_ios.json (iPhone), or build the feature; for a changed screen update the Swift file, then run python3 tools/parity_check.py --accept-ios <path>
 cutout-clean|sh tools/cutout_clean.sh|the cut-out clean-up host test
 textanim|sh tools/textanim.sh|the text animation host tests
 particles|sh tools/particles.sh|the particle host tests
 warp|sh tools/warp.sh|the path and puppet warp host tests
 easing|python3 tools/easing_check.py|the easing curves against their reference samples
 tool-wasm|sh tools/tool_wasm.sh|the custom tools WebAssembly interpreter host tests
-host-engine|if [ -f third_party/skia/out/mac-v2-2-arm64/libskia.a ]; then sh tools/render_bench/build.sh >/dev/null && build/render_bench/current/engine_test && python3 tools/pieces3d_check.py && python3 tools/crossing_check.py && python3 tools/puppet_check.py && python3 tools/crop_check.py && python3 tools/rays_check.py; else echo 'skipped: the host Skia build (third_party/skia/out/mac-v2-2-arm64) is missing'; fi|the engine, 3D pieces, crossing layers, Puppet Pin, Crop and Rays checks against the host engine"
+host-engine|if [ -f third_party/skia/out/mac-v2-2-arm64/libskia.a ]; then sh tools/render_bench/build.sh >/dev/null && build/render_bench/current/engine_test && python3 tools/pieces3d_check.py && python3 tools/crossing_check.py && python3 tools/puppet_check.py && python3 tools/crop_check.py && python3 tools/motionblur_check.py && python3 tools/rays_check.py; else echo 'skipped: the host Skia build (third_party/skia/out/mac-v2-2-arm64) is missing'; fi|the engine, 3D pieces, crossing layers, Puppet Pin, Crop, Motion Blur and Rays checks against the host engine"
 
 printf '== Static checks and host tests (in the background)\n'
 while IFS='|' read -r name command hint; do
@@ -121,8 +121,9 @@ if [ "$mode" = quick ]; then
 else
     printf '\n== Android: compile (foss, compat and compat32), unit tests, lint\n'
     tasks=":app:compileFossDebugKotlin :app:compileCompatDebugKotlin :app:compileCompat32DebugKotlin :app:testFossDebugUnitTest :app:testCompatDebugUnitTest"
-    [ -f android/lint-baseline.xml ] && tasks="$tasks :app:lintFossDebug :app:lintCompatDebug"
-    ./gradlew $tasks -q >"$status/gradle.log" 2>&1 || { excerpt '^e: |FAILED|Test.*>|Error:|error:' "$status/gradle.log"; fail "Android compile, unit tests or lint (full output: $dir/gradle.log)"; }
+    lints=""
+    [ -f android/lint-baseline.xml ] && lints=":app:lintFossDebug :app:lintCompatDebug"
+    ( ./gradlew $tasks -q && for lint in $lints; do ./gradlew --stop >/dev/null; ./gradlew $lint -q || exit 1; done ) >"$status/gradle.log" 2>&1 || { excerpt '^e: |FAILED|Test.*>|Error:|error:' "$status/gradle.log"; fail "Android compile, unit tests or lint (full output: $dir/gradle.log)"; }
     unlock
     printf '\n== Native libraries: lowest Android version they need, 16 KB page alignment\n'
     if native_libs fossRelease mergeFossReleaseNativeLibs; then

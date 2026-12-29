@@ -38,7 +38,7 @@ private const val RestMs = 350L
 internal fun EffectRuler(
     value: Float, step: Float, min: Float, max: Float, enabled: Boolean,
     onStart: () -> Unit, onValue: (Float) -> Unit, onEnd: () -> Unit,
-    modifier: Modifier = Modifier, default: Float? = null, vibrate: Boolean = true,
+    modifier: Modifier = Modifier, default: Float? = null, vibrate: Boolean = true, between: Boolean = false,
 ) {
     val density = LocalDensity.current.density
     val spacing = 5.5f * density
@@ -120,7 +120,7 @@ internal fun EffectRuler(
                             val e = awaitPointerEvent()
                             val now = e.changes.firstOrNull()?.uptimeMillis ?: continue
                             if (e.type == PointerEventType.Enter) passing = now
-                            if (e.type != PointerEventType.Scroll) continue
+                            if (e.type != PointerEventType.Scroll || e.changes.first().isConsumed) continue
                             if (!open && now - passing < RestMs) { passing = now; continue }
                             val d = e.changes.first().scrollDelta
                             val amount = if (abs(d.x) > abs(d.y)) d.x else d.y

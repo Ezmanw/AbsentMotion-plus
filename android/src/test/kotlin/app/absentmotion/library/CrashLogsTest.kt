@@ -35,6 +35,13 @@ class CrashLogsTest {
         assertTrue(hidden, hidden.contains("/lib/arm64/libengine.so (render+12)"))
     }
 
+    @Test fun theMemoryLineShowsGraphicsMemoryWhenItIsKnown() {
+        assertNull(memoryLine(emptyList()))
+        assertEquals("Memory, last minute (MB): app 90 85; free 2000 1900", memoryLine(listOf(MemorySample(90, 2000, false), MemorySample(85, 1900, false))))
+        assertEquals("Memory, last minute (MB): app 90 85; graphics ? 2400; free 2000 300, low memory",
+            memoryLine(listOf(MemorySample(90, 2000, false), MemorySample(85, 300, true, 2400))))
+    }
+
     @Test fun heavyProjectsAndWeakDevicesGetALikelyCause() {
         assertNull(likelyCause(40, 12288, 6000, false))
         val heavy = likelyCause(2012, 6144, 1500, false)!!
@@ -204,6 +211,17 @@ class CrashLogsTest {
         assertEquals("libamdesktop.dylib", parseHsErr(text.replace("# C  0x00007ffdee0832fd", "# C  [libamdesktop.dylib+0x1f2c]  am::Scene::draw()+0x2c"))!!.module)
         assertTrue(parseHsErr(text.replace("app.absentmotion.pc.MainKt", "app.absentmotion.pc.MainKt --gpu-probe"))!!.forProbe)
         assertNull(parseHsErr("plain text"))
+    }
+
+    @Test fun whatWasBeingDrawnIsOnlyAddedToItsOwnCrash() {
+        val file = java.io.File.createTempFile("drawing", ".txt")
+        try {
+            file.writeText("pid=42\nWhile drawing: sending the preview to the graphics card, picture 7\nNative calls:\n  nvoglv64.dll+0x9ae6b0\n")
+            assertEquals("While drawing: sending the preview to the graphics card, picture 7\nNative calls:\n  nvoglv64.dll+0x9ae6b0", drawingCrash(file, 42))
+            assertEquals(null, drawingCrash(file, 43))
+            assertEquals(null, drawingCrash(file, null))
+        } finally { file.delete() }
+        assertEquals(null, drawingCrash(file, 42))
     }
 
     @Test fun crashTextHidesTheHomeFolderAndTheReportFitsInADiscordMessage() {

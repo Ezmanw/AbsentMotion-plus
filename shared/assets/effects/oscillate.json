@@ -4,7 +4,7 @@
  "category": "move",
  "since": "3.0.0",
  "native": true,
- "description": "Moves the layer back and forth along an angle, in depth or round in an orbit.",
+ "description": "Moves the layer back and forth along an angle, in depth, round in an orbit or around in 3D.",
  "params": [
   {
    "id": "direction",
@@ -14,7 +14,8 @@
    "options": [
     "Angle",
     "Depth",
-    "Orbit"
+    "Orbit",
+    "Orbit 3D"
    ]
   },
   {
@@ -24,7 +25,8 @@
    "default": 45,
    "min": -3600,
    "max": 3600,
-   "step": 0.1
+   "step": 0.1,
+   "drag": 0.1
   },
   {
    "id": "frequency",
@@ -34,8 +36,7 @@
    "min": 0,
    "max": 16,
    "step": 0.01,
-   "unit": "Hz",
-   "drag": 0.1
+   "unit": "Hz"
   },
   {
    "id": "magnitude",
@@ -44,11 +45,7 @@
    "default": 25,
    "min": 0,
    "max": 4000,
-   "step": 0.01,
-   "slider": [
-    0,
-    500
-   ]
+   "step": 1
   },
   {
    "id": "wave",
@@ -76,7 +73,42 @@
    "default": 1,
    "min": 0,
    "max": 20,
-   "step": 1
+   "step": 1,
+   "when": {
+    "direction": [
+     2
+    ]
+   }
+  },
+  {
+   "id": "style",
+   "label": "Style",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Classic",
+    "Standard"
+   ],
+   "when": {
+    "style": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "alight",
+   "label": "Style",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Classic",
+    "Standard"
+   ],
+   "when": {
+    "alight": [
+     2
+    ]
+   }
   }
  ]
 }

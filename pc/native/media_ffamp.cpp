@@ -8,14 +8,19 @@
 #include <atomic>
 #include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <condition_variable>
-#include <cstring>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <memory>
 #include <mutex>
 #include <string>
 #include <thread>
 #include <vector>
+#ifdef __GLIBC__
+#include <malloc.h>
+#endif
 
 namespace absent {
 FILE* openFile(const std::string& path, const char* mode);
@@ -153,7 +158,7 @@ struct Export {
     ~Export() {
         if (sound) fclose(sound);
         writer.reset();
-        if (!done) absent::removeFile(path);
+        if (!done && !path.empty()) absent::removeFile(path);
     }
 
     bool fail(const std::string& text) {
@@ -164,10 +169,11 @@ struct Export {
     bool drain() {
         absent::Packet packet;
         if (clear) {
-            while (clear->take(packet))
+            while (clear->take(packet)) {
                 if (!writer->writeAlpha(videoTrack, packet.data.data(), packet.data.size(), packet.alpha, packet.pts, packet.dts, packet.duration ? packet.duration : 1, packet.sync))
                     return fail("writing the video failed");
-            configured = true;
+                configured = true;
+            }
             return true;
         }
         while (encoder->take(packet)) {
@@ -239,7 +245,7 @@ struct Sound {
 
     ~Sound() {
         writer.reset();
-        if (!done) absent::removeFile(path);
+        if (!done && !path.empty()) absent::removeFile(path);
     }
 };
 
@@ -251,7 +257,7 @@ struct Sink {
 
     ~Sink() {
         writer.reset();
-        if (!done) absent::removeFile(path);
+        if (!done && !path.empty()) absent::removeFile(path);
     }
 };
 
@@ -345,7 +351,7 @@ JNIEXPORT jint JNICALL JNI(pcmRead)(JNIEnv* e, jobject, jlong h, jbyteArray out,
 
 JNIEXPORT void JNICALL JNI(pcmClose)(JNIEnv*, jobject, jlong h) { delete pcm(h); }
 
-JNIEXPORT jlong JNICALL JNI(framesOpen)(JNIEnv* e, jobject, jstring path, jint width, jint height, jint layout, jboolean rotate) {
+JNIEXPORT jlong JNICALL JNI(framesOpen)(JNIEnv* e, jobject, jstring path, jint width, jint height, jint layout, jboolean rotate, jboolean software) {
     const std::string file = DesktopString(e, path);
     return Guarded<jlong>(0, [&]() -> jlong {
         absent::FrameReaderSpec spec;
@@ -353,6 +359,7 @@ JNIEXPORT jlong JNICALL JNI(framesOpen)(JNIEnv* e, jobject, jstring path, jint w
         spec.height = height;
         spec.layout = layout == 1 ? absent::PixelLayout::Rgb24 : layout == 2 ? absent::PixelLayout::I420 : layout == 3 ? absent::PixelLayout::Bgra : absent::PixelLayout::Rgba;
         spec.rotate = rotate == JNI_TRUE;
+        spec.software = software == JNI_TRUE;
         auto made = std::make_unique<Frames>();
         made->reader = absent::FrameReader::open(file, spec);
         return made->reader ? reinterpret_cast<jlong>(made.release()) : 0;
@@ -402,6 +409,12 @@ JNIEXPORT jboolean JNICALL JNI(divxDecoder)(JNIEnv*, jobject) {
     return JNI_TRUE;
 }
 
+JNIEXPORT void JNICALL JNI(disableSystemEncoder)(JNIEnv*, jobject) {
+#ifdef __linux__
+    setenv("FFAMP_NO_SYSTEM_ENCODER", "1", 1);
+#endif
+}
+
 JNIEXPORT jstring JNICALL JNI(encoders)(JNIEnv* e, jobject) {
     std::string text;
     for (const absent::EncoderInfo& info : absent::encoders()) text += info.name + "\n";
@@ -438,7 +451,6 @@ static jlong exportOpened(JNIEnv* e, jstring path, jstring codec, jint width, ji
     return Guarded<jlong>(0, [&]() -> jlong {
         auto made = std::make_unique<Export>();
         Export& x = *made;
-        x.path = file;
         x.fps = std::max(fps, 1);
         x.frameBytes = (int64_t)width * height * 4;
         absent::EncodeSpec spec = SpecOf(name, width, height, fps, bitrate, fps);
@@ -446,14 +458,19 @@ static jlong exportOpened(JNIEnv* e, jstring path, jstring codec, jint width, ji
         spec.software = software == JNI_TRUE;
         spec.interpolate = interpolate;
         if (interpolate) {
+            spec.fps = x.fps * 2;
+            spec.keyInterval = spec.fps;
+            spec.bitrate = (int)std::min<int64_t>((int64_t)spec.bitrate * 2, INT32_MAX);
             spec.timescale = uint32_t(x.fps) * 2;
             x.tick = 2;
         }
         if (!spec.codec) return 0;
         if (Clear(name)) x.clear = absent::AlphaEncoder::open(spec);
         else x.encoder = OpenNamed(spec);
+        if (!x.encoder && !x.clear) return 0;
         x.writer = absent::Writer::open(file);
-        if ((!x.encoder && !x.clear) || !x.writer) return 0;
+        if (!x.writer) return 0;
+        x.path = file;
         absent::TrackSpec picture;
         picture.kind = absent::Kind::Video;
         picture.codec = spec.codec;
@@ -524,18 +541,24 @@ JNIEXPORT void JNICALL JNI(exportStop)(JNIEnv*, jobject, jlong h) {
     if (x.encoder) x.encoder->stop();
 }
 
-JNIEXPORT void JNICALL JNI(exportClose)(JNIEnv*, jobject, jlong h) { delete reinterpret_cast<Export*>(h); }
+JNIEXPORT void JNICALL JNI(exportClose)(JNIEnv*, jobject, jlong h) {
+    delete reinterpret_cast<Export*>(h);
+#ifdef __GLIBC__
+    malloc_trim(0);
+#endif
+}
 
 JNIEXPORT jlong JNICALL JNI(soundOpen)(JNIEnv* e, jobject, jstring path, jint format, jint rate, jint channels, jint bitrate) {
     const std::string file = DesktopString(e, path);
     return Guarded<jlong>(0, [&]() -> jlong {
-        static const absent::AudioFormat formats[] = {absent::AudioFormat::Wav16, absent::AudioFormat::Wav24, absent::AudioFormat::Flac, absent::AudioFormat::Aac, absent::AudioFormat::Opus, absent::AudioFormat::Mp3};
-        if (format < 0 || format > 5) return 0;
+        static const absent::AudioFormat formats[] = {absent::AudioFormat::Wav16, absent::AudioFormat::Wav24, absent::AudioFormat::Flac, absent::AudioFormat::Aac, absent::AudioFormat::Opus, absent::AudioFormat::Mp3, absent::AudioFormat::Flac24};
+        if (format < 0 || format > 6) return 0;
         auto made = std::make_unique<Sound>();
-        made->path = file;
         made->channels = channels == 1 ? 1 : 2;
         made->writer = absent::AudioFileWriter::open(file, formats[format], rate, made->channels, bitrate);
-        return made->writer ? reinterpret_cast<jlong>(made.release()) : 0;
+        if (!made->writer) return 0;
+        made->path = file;
+        return reinterpret_cast<jlong>(made.release());
     });
 }
 
@@ -625,6 +648,7 @@ JNIEXPORT jstring JNICALL JNI(compress)(JNIEnv* e, jobject, jstring input, jstri
     if (proxy == JNI_TRUE) {
         job.keySeconds = 0.25;
         job.reorder = false;
+        job.quiet = true;
     }
     Stepper stepper(e, progress);
     std::string error;
@@ -638,12 +662,12 @@ JNIEXPORT jstring JNICALL JNI(trim)(JNIEnv* e, jobject, jstring input, jstring o
     return Told(e, Guarded(false, [&] { return absent::trimCopy(in, out, startUs, endUs, stepper.progress(), &error); }), error);
 }
 
-JNIEXPORT jstring JNICALL JNI(extractAudio)(JNIEnv* e, jobject, jstring input, jstring output, jint how, jint bitrate, jobject progress) {
+JNIEXPORT jstring JNICALL JNI(extractAudio)(JNIEnv* e, jobject, jstring input, jstring output, jint how, jint bitrate, jint track, jlong startUs, jobject progress) {
     const std::string in = DesktopString(e, input), out = DesktopString(e, output);
     const absent::SoundChoice choice = how == 1 ? absent::SoundChoice::Copy : how == 3 ? absent::SoundChoice::Mp3 : absent::SoundChoice::Aac;
     Stepper stepper(e, progress);
     std::string error;
-    return Told(e, Guarded(false, [&] { return absent::extractAudio(in, out, choice, bitrate, stepper.progress(), &error); }), error);
+    return Told(e, Guarded(false, [&] { return absent::extractAudio(in, out, choice, bitrate, stepper.progress(), &error, track, startUs); }), error);
 }
 
 JNIEXPORT jdoubleArray JNICALL JNI(reverse)(JNIEnv* e, jobject, jstring input, jstring output, jlong startUs, jlong endUs, jobject progress) {
@@ -744,9 +768,10 @@ JNIEXPORT jlong JNICALL JNI(sinkOpen)(JNIEnv* e, jobject, jstring path, jint wid
         spec.audioLength = audioLength;
         spec.limit = limit;
         auto made = std::make_unique<Sink>();
-        made->path = file;
         made->writer = absent::FrameWriter::open(file, spec);
-        return made->writer ? reinterpret_cast<jlong>(made.release()) : 0;
+        if (!made->writer) return 0;
+        made->path = file;
+        return reinterpret_cast<jlong>(made.release());
     });
 }
 
@@ -769,9 +794,12 @@ JNIEXPORT void JNICALL JNI(sinkClose)(JNIEnv*, jobject, jlong h) { delete reinte
 
 JNIEXPORT jstring JNICALL JNI(speech)(JNIEnv* e, jobject, jstring input, jstring output, jint rate, jdouble speed, jdouble pitch) {
     const std::string in = DesktopString(e, input), out = DesktopString(e, output);
+    FILE* existing = absent::openFile(out, "rb");
+    const bool existed = existing != nullptr;
+    if (existing) fclose(existing);
     std::string error;
     const bool ok = Guarded(false, [&] { return absent::convertSpeech(in, out, rate, speed, pitch, &error); });
-    if (!ok) absent::removeFile(out);
+    if (!ok && !existed) absent::removeFile(out);
     return Told(e, ok, error);
 }
 

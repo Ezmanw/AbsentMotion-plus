@@ -173,6 +173,9 @@ internal fun displayTurn(orientation: Int): Int = ((orientation % 360) + 360) % 
 private class FaceWork(private val net: AiNet, orientation: Int) : FrameWork {
     private val tracks = mutableListOf<FaceBox>()
     private val turn = displayTurn(orientation)
+    private var full: Bitmap? = null
+    private var detector: FaceDetector? = null
+    private var detectorSize = 0 to 0
     var found = false
         private set
 
@@ -198,15 +201,18 @@ private class FaceWork(private val net: AiNet, orientation: Int) : FrameWork {
         val k = min(1f, DETECT_SIDE / max(width, height).toFloat())
         val w = max(2, (width * k).toInt() and 1.inv())
         val h = max(2, (height * k).toInt() and 1.inv())
-        val full = Bitmap.createBitmap(argb, width, height, Bitmap.Config.ARGB_8888)
-        val scaled = Bitmap.createScaledBitmap(full, w, h, true)
-        if (scaled !== full) full.recycle()
-        val upright = if (turn == 0) scaled else Bitmap.createBitmap(scaled, 0, 0, w, h, Matrix().apply { postRotate(turn.toFloat()) }, true).also { scaled.recycle() }
+        val source = full?.takeIf { it.width == width && it.height == height }
+            ?: Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { full?.recycle(); full = it }
+        source.setPixels(argb, 0, width, 0, 0, width, height)
+        val scaled = if (w == width && h == height) source else Bitmap.createScaledBitmap(source, w, h, true)
+        val upright = if (turn == 0) scaled else Bitmap.createBitmap(scaled, 0, 0, w, h, Matrix().apply { postRotate(turn.toFloat()) }, true).also { if (scaled !== source) scaled.recycle() }
         val rgb = upright.copy(Bitmap.Config.RGB_565, false)
-        upright.recycle()
+        if (upright !== source) upright.recycle()
         try {
             val faces = arrayOfNulls<FaceDetector.Face>(MAX_FACES)
-            val count = FaceDetector(rgb.width, rgb.height, MAX_FACES).findFaces(rgb, faces)
+            val finder = detector?.takeIf { detectorSize == rgb.width to rgb.height }
+                ?: FaceDetector(rgb.width, rgb.height, MAX_FACES).also { detector = it; detectorSize = rgb.width to rgb.height }
+            val count = finder.findFaces(rgb, faces)
             val mid = PointF()
             val toFrame = width.toFloat() / w
             faces.take(count).filterNotNull().filter { it.confidence() >= MIN_CONFIDENCE }.map { face ->
@@ -262,7 +268,7 @@ internal suspend fun upscaleInStrips(net: AiNet, input: IntArray, width: Int, he
 }
 
 internal object AiEnhance {
-    suspend fun image(context: Context, uri: String, media: MediaDeclaration, options: EnhanceOptions, progress: AiProgress, upright: Boolean = false): AiMedia {
+    suspend fun image(context: Context, uri: String, media: MediaDeclaration, options: EnhanceOptions, progress: AiProgress, upright: Boolean = false, open: (() -> AiNet)? = null): AiMedia {
         check(imageFits(media.width, media.height, options)) { imageCapText(options) }
         var file: java.io.File? = null
         var picture: Bitmap? = null
@@ -270,7 +276,7 @@ internal object AiEnhance {
         var success = false
         try {
             progress(0f, AppText.get(R.string.ai_loading_ai_model))
-            AiDevice.probeGpu(context, options.model)
+            if (open == null) AiDevice.probeGpu(context, options.model)
             picture = checkNotNull(decodePicture(context.contentResolver, Uri.parse(openableUri(uri)), max(media.width, media.height), keepOutOfMemory = true)) { AppText.get(R.string.ai_cannot_decode_image) }
             val width = picture.width
             val height = picture.height
@@ -279,7 +285,7 @@ internal object AiEnhance {
             picture.getPixels(input, 0, width, 0, 0, width, height)
             if (picture.hasAlpha()) bleedUnderClear(input, width, height)
             progress(0.1f, AppText.get(R.string.ai_preparing))
-            val output = AiNet.open(context, options.model, options.blend, GRAIN_WEIGHT).use { net ->
+            val output = (open?.invoke() ?: AiNet.open(context, options.model, options.blend, GRAIN_WEIGHT)).use { net ->
                 if (options.mode == EnhanceMode.Faces) {
                     val work = FaceWork(net, media.orientation)
                     var pixels: IntArray? = null

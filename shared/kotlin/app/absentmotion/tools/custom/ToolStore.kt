@@ -14,6 +14,16 @@ data class Review(
     val added: Set<Perm>, val addedHosts: List<String>, val source: String, val assets: Map<String, ToolBlob> = emptyMap(),
 ) {
     fun discard() { assets.values.forEach { it.file?.delete() } }
+
+    val newParts: Set<String> get() {
+        val old = previous?.manifest ?: return emptySet()
+        return buildSet {
+            if (manifest.buttons.any { b -> old.buttons.none { it.id == b.id && it.label == b.label } }) add("buttons")
+            if ((manifest.badge || manifest.ticks) && !(old.badge || old.ticks)) add("running")
+            if (manifest.downloadMb > old.downloadMb && Perm.Download in old.perms) add("download")
+            manifest.models.filter { m -> old.models.none { it == m } }.forEach { add("model:" + it.id) }
+        }
+    }
 }
 
 data class InstalledTool(
@@ -60,7 +70,7 @@ internal fun reviewOf(
     keys: List<TrustKey> = ToolKeys, verify: Boolean = !ToolVerification.off, assets: Map<String, ToolBlob> = emptyMap(), packed: Long = 0,
 ): Review {
     val trusted = signed(files, keys, assets)
-    checkFiles(files, assets, ToolLimits.of(trusted), packed)
+    checkFiles(files, assets, ToolLimits.Signed, packed)
     requireSigned(files, keys, verify, assets)
     val manifest = parseManifest(files.getValue("tool.json").decodeToString(), appVersion)
     runCatching { Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(files.getValue("main.js"))) }.getOrNull() ?: problem(R.string.ctool_unreadable)
@@ -126,7 +136,7 @@ class ToolStore internal constructor(private val root: File, private val appVers
         val hash = packageHash(files, assets)
         if (SignedCache.size > 256) SignedCache.clear()
         val signed = SignedCache.getOrPut(hash + keys.joinToString { it.id }) { signed(files, keys, assets) }
-        checkFiles(files, assets, ToolLimits.of(signed))
+        checkFiles(files, assets, ToolLimits.Signed)
         val perms = record.getJSONArray("perms").let { a -> List(a.length()) { a.getString(it) } }.mapNotNull { id -> Perm.entries.firstOrNull { it.id == id } }.toSet()
         val hosts = record.getJSONArray("hosts").let { a -> List(a.length()) { a.getString(it) } }
         InstalledTool(folder.name, manifest, folder, hash, signed, record.getString("hash"), perms, hosts, record.optBoolean("enabled", true),
@@ -159,7 +169,6 @@ class ToolStore internal constructor(private val root: File, private val appVers
     }
 
     suspend fun review(context: Context, uri: Uri): Review = withContext(Dispatchers.IO) {
-        if (!ToolVerification.off) problem(R.string.ctool_community_only)
         val copy = File(context.cacheDir, "tool-${System.nanoTime()}.zip")
         try {
             context.contentResolver.openInputStream(uri)?.use { input ->
@@ -241,5 +250,6 @@ class ToolStore internal constructor(private val root: File, private val appVers
         remember(tool.key, tool.manifest.version)
         File(root, tool.key).deleteRecursively()
         File(dataRoot, tool.key).deleteRecursively()
+        ToolModels.root(dataRoot, tool).deleteRecursively()
     }
 }

@@ -40,12 +40,12 @@ internal object FfampNative {
     external fun container(handle: Long): String
     external fun tracks(handle: Long): Int
     external fun mime(handle: Long, track: Int): String
+    external fun names(handle: Long, track: Int): ByteArray?
     external fun track(handle: Long, track: Int): LongArray?
     external fun csd(handle: Long, track: Int): Array<ByteArray>
     external fun table(handle: Long, track: Int, pts: LongArray, sizes: IntArray, syncs: BooleanArray)
     external fun read(handle: Long, track: Int, index: Int, buffer: ByteBuffer, offset: Int): Int
     external fun videoOpen(handle: Long, track: Int): Long
-    external fun videoName(video: Long): String
     external fun videoFeed(video: Long, index: Int): Int
     external fun videoTake(video: Long, buffer: ByteBuffer, shape: IntArray): Long
     external fun videoReset(video: Long)
@@ -72,6 +72,8 @@ internal class FfampSource private constructor(private val descriptor: ParcelFil
 
     fun first(kind: Int): Int = (0 until tracks).firstOrNull { info(it)[0] == kind.toLong() } ?: -1
 
+    fun sound(index: Int): Int = if (index < 0) first(2) else (0 until tracks).filter { info(it)[0] == 2L }.getOrElse(index) { -1 }
+
     fun format(track: Int): MediaFormat {
         val v = info(track)
         return MediaFormat().apply {
@@ -97,6 +99,9 @@ internal class FfampSource private constructor(private val descriptor: ParcelFil
             } else if (v[0] == 2L) {
                 setInteger(MediaFormat.KEY_SAMPLE_RATE, v[4].toInt())
                 setInteger(MediaFormat.KEY_CHANNEL_COUNT, v[5].toInt())
+                val (language, title) = FfampNative.names(handle, track)?.toString(Charsets.UTF_8).orEmpty().let { it.substringBefore('\n') to it.substringAfter('\n', "") }
+                if (language.isNotEmpty()) setString(MediaFormat.KEY_LANGUAGE, language)
+                if (title.isNotEmpty()) setString("am-title", title)
             }
             FfampNative.csd(handle, track).forEachIndexed { i, bytes -> setByteBuffer("csd-$i", ByteBuffer.wrap(bytes)) }
         }
@@ -128,6 +133,8 @@ internal class FfampSource private constructor(private val descriptor: ParcelFil
         fun open(context: Context, uri: String): FfampSource = open(context, Uri.parse(openableUri(uri)))
     }
 }
+
+internal fun soundStartUs(context: Context, uri: String, sound: Int): Long = runCatching { FfampSource.open(context, uri).use { it.info(it.sound(sound))[19] } }.getOrDefault(0L)
 
 internal fun colorStandardOf(primaries: Long, matrix: Long): Int? = when (matrix) {
     1L -> MediaFormat.COLOR_STANDARD_BT709
@@ -161,6 +168,7 @@ internal class Table(source: FfampSource, track: Int) {
     val syncs = BooleanArray(count)
     init { FfampNative.table(source.handle, track, pts, sizes, syncs) }
     private val keys = syncs.indices.filter { syncs[it] }.toIntArray()
+    val onlyKeys get() = keys.size == count
 
     fun syncBefore(timeUs: Long): Int = keys.lastOrNull { pts[it] <= timeUs } ?: keys.firstOrNull() ?: 0
     fun syncAfter(timeUs: Long): Int = keys.firstOrNull { pts[it] >= timeUs } ?: count
@@ -223,6 +231,7 @@ internal class FfampRetriever(context: Context, uri: Uri) : FrameGrabber {
     private val source = FfampSource.open(context, uri)
     private val video = source.first(1)
     private var reader: FrameReader? = null
+    private var table: Table? = null
 
     init {
         if (video < 0) {
@@ -246,8 +255,18 @@ internal class FfampRetriever(context: Context, uri: Uri) : FrameGrabber {
 
     override fun scaledFrame(timeUs: Long, option: Int, width: Int, height: Int): Bitmap? {
         val frames = reader ?: FrameReader(context, uri).also { reader = it }
-        val wanted = if (option == MediaMetadataRetriever.OPTION_CLOSEST) nearestStamp(frames.timestamps, timeUs) else frames.timestamps.let { stamps ->
-            stamps.lastOrNull { it <= timeUs } ?: stamps.firstOrNull() ?: timeUs
+        val wanted = when (option) {
+            MediaMetadataRetriever.OPTION_CLOSEST -> nearestStamp(frames.timestamps, timeUs)
+            MediaMetadataRetriever.OPTION_PREVIOUS_SYNC, MediaMetadataRetriever.OPTION_NEXT_SYNC, MediaMetadataRetriever.OPTION_CLOSEST_SYNC -> {
+                val t = table ?: Table(source, video).also { table = it }
+                val idx = when (option) {
+                    MediaMetadataRetriever.OPTION_PREVIOUS_SYNC -> t.syncBefore(timeUs)
+                    MediaMetadataRetriever.OPTION_NEXT_SYNC -> t.syncAfter(timeUs).takeIf { it < t.count } ?: t.syncBefore(timeUs)
+                    else -> t.syncNear(timeUs)
+                }
+                t.pts.getOrElse(idx) { nearestStamp(frames.timestamps, timeUs) }
+            }
+            else -> frames.timestamps.lastOrNull { it <= timeUs } ?: frames.timestamps.firstOrNull() ?: timeUs
         }
         val turn = Math.floorMod(source.info(video)[3].toInt(), 360)
         val sideways = turn % 180 != 0
@@ -256,9 +275,17 @@ internal class FfampRetriever(context: Context, uri: Uri) : FrameGrabber {
         return picture?.let { flat -> flat.turned(turn).also { if (it !== flat) flat.recycle() } }
     }
 
+    override fun tileFrame(timeUs: Long, nearUs: Long, width: Int, height: Int): Bitmap? {
+        val t = table ?: Table(source, video).also { table = it }
+        val key = t.pts.getOrNull(t.syncNear(timeUs))
+        val near = key != null && kotlin.math.abs(key - timeUs) <= nearUs
+        return scaledFrame(timeUs, if (near) MediaMetadataRetriever.OPTION_CLOSEST_SYNC else MediaMetadataRetriever.OPTION_CLOSEST, width, height)
+    }
+
     override fun release() {
         reader?.close()
         reader = null
+        table = null
         source.close()
     }
 }
@@ -329,9 +356,15 @@ internal class FfampSoftFrames private constructor(context: Context, uri: String
 
     override suspend fun read(wanted: List<Long>, consume: suspend (Long, Yuv) -> Unit): Int {
         if (wanted.isEmpty()) return 0
-        if (!positioned || wanted.first() <= lastPts || wanted.first() - lastPts > SKIP_US) {
+        val first = wanted.first()
+        val key = when {
+            table.onlyKeys -> table.pts.binarySearch(first).let { if (it >= 0) it else -it - 1 }
+            first - lastPts > SKIP_US -> table.syncBefore(first)
+            else -> 0
+        }
+        if (!positioned || first <= lastPts || key > next) {
             FfampNative.videoReset(video)
-            next = table.syncBefore(wanted.first())
+            next = table.syncBefore(first)
             drained = false
             positioned = true
             queued = 0
@@ -366,7 +399,8 @@ internal class FfampSoftFrames private constructor(context: Context, uri: String
                 colorStandard = MediaFormat.COLOR_STANDARD_BT709
                 fullRange = false
             }
-            if (wanted[i] <= stamp) {
+            val late = stamp < wanted[i] && stop != null && System.nanoTime() >= stop.lateAt
+            if (wanted[i] <= stamp || late) {
                 val luma = dims[0] * dims[1]
                 val cw = (dims[0] + 1) / 2
                 val chroma = cw * ((dims[1] + 1) / 2)
@@ -375,6 +409,10 @@ internal class FfampSoftFrames private constructor(context: Context, uri: String
                 val v = frame.duplicate().apply { position(luma + chroma); limit(luma + 2 * chroma) }.slice()
                 val alpha = if (dims[3] != 0) frame.duplicate().apply { position(luma + 2 * chroma); limit(2 * luma + 2 * chroma) }.slice() else null
                 val yuv = Yuv(y, dims[0], 1, u, v, cw, 1, 0, 0, dims[0], dims[1], alpha)
+                if (late) {
+                    consume(stamp, yuv)
+                    return i
+                }
                 while (i < wanted.size && wanted[i] <= stamp) consume(wanted[i++], yuv)
             }
         }
@@ -475,11 +513,11 @@ internal class FfampPcm private constructor(private val source: FfampSource, pri
         private const val CHUNK = 4096
         private const val LPCM = 0x6c70636dL
 
-        fun openIfNeeded(context: Context, uri: String, rescue: Boolean = false): PcmSource? {
+        fun openIfNeeded(context: Context, uri: String, rescue: Boolean = false, sound: Int = -1): PcmSource? {
             val source = runCatching { FfampSource.open(context, uri) }.getOrNull() ?: return null
             var audio = 0L
             try {
-                val track = source.first(2)
+                val track = source.sound(sound)
                 audio = if (track >= 0 && (rescue || !source.systemDecodes(track) || source.info(track).let { pcmNeedsFfamp(it[15], it[16], it.getOrElse(20) { 0L }) })) FfampNative.audioOpen(source.handle, track) else 0L
                 if (audio == 0L) { source.close(); return null }
                 return FfampPcm(source, audio, source.info(track)[19])

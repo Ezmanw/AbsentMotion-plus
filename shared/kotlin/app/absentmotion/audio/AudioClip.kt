@@ -8,6 +8,7 @@ import app.absentmotion.model.PropRef
 import app.absentmotion.model.Scene
 import app.absentmotion.model.XmlNode
 import app.absentmotion.model.isKeyframed
+import app.absentmotion.model.keySegment
 import app.absentmotion.model.loopStart
 import app.absentmotion.model.valueAt
 import app.absentmotion.model.videoTiming
@@ -26,12 +27,37 @@ val XmlNode.mutes: Boolean get() = !isKeyframed && (this["value"]?.finiteFloat()
 
 val Layer.keepPitch: Boolean get() = node["keepPitch"] == "true"
 
+val Layer.pitchMethod: Int get() = when (node["pitchMethod"]) {
+    "music" -> Shift.MUSIC
+    "voice" -> Shift.VOICE
+    else -> 0
+}
+
+fun pitchMethodValue(method: Int): String? = when (method) {
+    Shift.MUSIC -> "music"
+    Shift.VOICE -> "voice"
+    else -> null
+}
+
 val Layer.soundUri: String? get() = if (kind == "audio") node["src"] else mediaFill?.takeIf { it.video }?.uri
 
 internal class AudioClip(layer: Layer, val uri: String, private val track: LayerTrack? = null, durationMs: Double = Double.POSITIVE_INFINITY, val id: Long = layer.id) {
+    val layerId = layer.id
+
+    fun analysisKey(): String = buildString {
+        append(uri).append('|').append(outMs)
+        track?.parents?.forEach { (parent, fps) ->
+            append(fps).append(parent.nested?.node?.attrs)
+            parent.node.copy(children = parent.node.children.filter { it.name == "frame" || it.name == "speedMap" }).writeXml(this)
+        }
+        gainLayer.node.copy(children = gainLayer.node.children.filter {
+            it.name == "gain" || it.name == "speedMap" || it.name == AUDIO_FX_TAG
+        }).writeXml(this)
+    }
+
     val startMs = track?.startMs ?: layer.startTime
     val endMs = track?.endMs ?: (layer.endTime + 1)
-    private val nestedWindow = track?.linearAudioWindow()
+    private val nestedWindow = track?.linearAudioWindow(heard = true)
     private val audioStart = nestedWindow?.first ?: startMs.toDouble()
     val audioEnd = nestedWindow?.second ?: endMs.toDouble()
 
@@ -48,15 +74,34 @@ internal class AudioClip(layer: Layer, val uri: String, private val track: Layer
     val fx = layer.audioEffects.spec()
     private val effects = layer.audioEffects
     private val fxKeyed = effects.any { it.animated }
+    private val clipMethod = if (keepPitch) layer.pitchMethod else 0
+    private val shifted = effects.any { it.pitchSource != 0 }
+    private val steady = effects.shift(clipMethod)
+    val shifts = clipMethod != 0 || shifted
     private val timing = layer.videoTiming
     private val gainLayer = layer
     private val length = (layer.endTime - layer.startTime).coerceAtLeast(1).toFloat()
+    private val gainKeys = layer.element(GainRef)?.takeIf { it.isKeyframed }
 
-    fun gainAt(projectMs: Double): Float =
-        gainLayer.copy(t = (((track?.timeAt(projectMs, false, false)?.ms ?: projectMs) - gainLayer.startTime) / length).toFloat()).gain.coerceIn(0f, MAX_GAIN)
+    private fun localT(projectMs: Double): Float = (((track?.timeAt(projectMs, false, false)?.ms ?: projectMs) - gainLayer.startTime) / length).toFloat()
+
+    fun gainAt(projectMs: Double): Float = gainLayer.copy(t = localT(projectMs)).gain.coerceIn(0f, MAX_GAIN)
+
+    private fun keyCut(t0: Double, dt: Double, from: Int, last: Int): Int? {
+        val keys = gainKeys ?: return null
+        val first = keys.keySegment(localT(t0 + from * dt))
+        if (keys.keySegment(localT(t0 + last * dt)) == first) return null
+        var lo = from
+        var hi = last
+        while (hi - lo > 1) ((lo + hi) ushr 1).let { if (keys.keySegment(localT(t0 + it * dt)) == first) lo = it else hi = it }
+        return hi
+    }
 
     fun fxAt(projectMs: Double): FxSpec? =
         if (!fxKeyed) fx else effects.specAt((((track?.timeAt(projectMs, false, false)?.ms ?: projectMs) - gainLayer.startTime) / length).toFloat())
+
+    fun shiftAt(projectMs: Double): Shift? =
+        if (!shifted || !fxKeyed) steady else effects.map { it.frozenAt((((track?.timeAt(projectMs, false, false)?.ms ?: projectMs) - gainLayer.startTime) / length).toFloat()) }.shift(clipMethod)
 
     fun mediaAt(projectMs: Double): Double = timing.mediaMs((track?.timeAt(projectMs, false, false)?.ms ?: projectMs) - gainLayer.startTime)
 
@@ -90,9 +135,10 @@ internal class AudioClip(layer: Layer, val uri: String, private val track: Layer
         }
         val samples = ceil((mark - pos) / step).coerceAtLeast(1.0)
         if (samples < to - from) to = from + samples.toInt()
+        keyCut(t0, dt, from, to - 1)?.let { to = it }
         val b = t0 + to * dt
         return Span(from, to, pos, step, gainAt(a), gainAt(b), a - startMs, (endMs - startMs).toDouble(),
-            inMedia = pos >= inMs && pos < outMs)
+            inMedia = pos >= inMs && pos < outMs, gains = gainCurve(a, to - from, to - from, dt))
     }
 
     private fun nestedSpan(t0: Double, n: Int, dt: Double, after: Int): Span? {
@@ -115,17 +161,27 @@ internal class AudioClip(layer: Layer, val uri: String, private val track: Layer
                 abs(media - (pos + step * (to - from))) > maxOf(0.01, abs(step) * 0.05)) break
             to++
         }
+        keyCut(t0, dt, from, to - 1)?.let { to = it }
         return Span(from, to, pos, step, gainAt(at), gainAt(t0 + (to - 1) * dt),
-            local.ms - gainLayer.startTime, length.toDouble(), inMedia)
+            local.ms - gainLayer.startTime, length.toDouble(), inMedia, gainCurve(at, to - from, to - from - 1, dt))
+    }
+
+    private fun gainCurve(start: Double, count: Int, last: Int, dt: Double): FloatArray? {
+        if (count <= GAIN_STEP) return null
+        val points = FloatArray((count + GAIN_STEP - 1) / GAIN_STEP + 1) { gainAt(start + minOf(it * GAIN_STEP, last) * dt) }
+        return points.takeIf { p -> p.any { it != p[0] } }
     }
 
     class Span(
         val from: Int, val to: Int, val pos: Double, val step: Double, val g0: Float, val g1: Float,
         val clipMs0: Double, val lengthMs: Double,
         val inMedia: Boolean,
+        val gains: FloatArray? = null,
     )
 
     companion object {
+        const val GAIN_STEP = 64
+
         fun of(scene: Scene, wait: Boolean = true): List<AudioClip> {
             val used = HashSet<Long>()
             fun unique(key: Long): Long = generateSequence(key) { it + 1 }.first(used::add)

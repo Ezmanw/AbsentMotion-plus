@@ -257,6 +257,7 @@ internal object DeviceSend {
             val link = try {
                 withContext(Dispatchers.IO) { server.accept() }
             } catch (e: IOException) {
+                if (!listener.stopped && view == SendView.Code) fail(problemFor(LinkFailure(LinkProblem.Unreachable), ""))
                 return@launch
             } finally {
                 refresh.cancel()
@@ -475,6 +476,7 @@ internal fun DeviceSendHost() {
         null -> Unit
     }
     if (DeviceSend.help && PlatformFeatures.desktop) HelpDialog()
+    app.absentmotion.ui.editor.LiveLinkPhoneHost()
 }
 
 @Composable

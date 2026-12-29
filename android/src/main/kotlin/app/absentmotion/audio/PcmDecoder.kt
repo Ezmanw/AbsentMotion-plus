@@ -13,6 +13,7 @@ import app.absentmotion.ffamp.FfampPcm
 import app.absentmotion.media.Demuxer
 import app.absentmotion.media.MediaBackend
 import app.absentmotion.media.openDemuxer
+import app.absentmotion.media.soundFormats
 import app.absentmotion.media.systemOrFfamp
 import android.util.Log
 import java.io.Closeable
@@ -32,31 +33,34 @@ internal interface PcmSource : Closeable {
     fun next(): PcmChunk?
 }
 
-internal class PcmDecoder(private val context: Context, private val uri: String) : PcmSource {
-    private var soft = if (MediaBackend.ffamp(context, Uri.parse(openableUri(uri)), "audio/") != null) FfampPcm.openIfNeeded(context, uri) else null
+internal class PcmDecoder(private val context: Context, private val uri: String, private val sound: Int = -1) : PcmSource {
+    private var soft = if (sound >= 0) MediaBackend.rescue?.let { FfampPcm.openIfNeeded(context, uri, rescue = true, sound = sound) }
+        else if (MediaBackend.ffamp(context, Uri.parse(openableUri(uri)), "audio/") != null) FfampPcm.openIfNeeded(context, uri) else null
     private var resumeUs = 0L
     private lateinit var extractor: Demuxer
     private var codec: MediaCodec? = null
     private val info = MediaCodec.BufferInfo()
     private val chunk = PcmChunk()
+    private val timeline = PcmTimeline()
     private var inputEnded = false
     private var outputEnded = false
     private var channels = 2
     private var float = false
     private var mix: FloatArray? = null
 
-    override val durationUs: Long
+    private var systemDurationUs = -1L
+    override val durationUs: Long get() = soft?.durationUs ?: systemDurationUs
 
     init {
         val ready = soft
-        if (ready != null) durationUs = ready.durationUs
-        else try {
+        if (ready == null) try {
+            if (sound >= 0) check(soundFormats(context, Uri.parse(openableUri(uri))).inSystem) { AppText.get(R.string.ai_no_audio_track, uri) }
             extractor = openDemuxer(context, Uri.parse(openableUri(uri)), "audio/")
-            val track = (0 until extractor.trackCount).firstOrNull {
+            val track = (0 until extractor.trackCount).filter {
                 extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true
-            } ?: error(AppText.get(R.string.ai_no_audio_track, uri))
+            }.getOrNull(sound.coerceAtLeast(0)) ?: error(AppText.get(R.string.ai_no_audio_track, uri))
             val format = extractor.getTrackFormat(track)
-            durationUs = if (format.containsKey(MediaFormat.KEY_DURATION)) format.getLong(MediaFormat.KEY_DURATION) else -1
+            systemDurationUs = if (format.containsKey(MediaFormat.KEY_DURATION)) format.getLong(MediaFormat.KEY_DURATION) else -1
             extractor.selectTrack(track)
             systemOrFfamp({
                 val decoder = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME)!!)
@@ -73,7 +77,7 @@ internal class PcmDecoder(private val context: Context, private val uri: String)
 
     private fun rescued(failed: Exception): PcmSource? {
         if (MediaBackend.rescue == null) return null
-        val found = runCatching { FfampPcm.openIfNeeded(context, uri, rescue = true) }.getOrNull() ?: return null
+        val found = runCatching { FfampPcm.openIfNeeded(context, uri, rescue = true, sound = sound) }.getOrNull() ?: return null
         Log.w("AMAudio", "the system decoder failed on $uri, FFamp decodes it: $failed")
         runCatching { codec?.release() }
         codec = null
@@ -86,6 +90,7 @@ internal class PcmDecoder(private val context: Context, private val uri: String)
         resumeUs = us.coerceAtLeast(0)
         soft?.let { it.seek(us); return }
         systemOrFfamp({
+            timeline.restart()
             codec!!.flush()
             extractor.seekTo(us.coerceAtLeast(0), MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
             inputEnded = false
@@ -128,7 +133,7 @@ internal class PcmDecoder(private val context: Context, private val uri: String)
                     if (has) fill(decoder.getOutputBuffer(index)!!)
                     decoder.releaseOutputBuffer(index, false)
                     if (has && chunk.frames > 0) {
-                        chunk.ptsUs = info.presentationTimeUs
+                        chunk.ptsUs = timeline.place(info.presentationTimeUs, chunk.frames, chunk.rate)
                         resumeUs = chunk.ptsUs + chunk.frames * 1_000_000L / chunk.rate
                         return chunk
                     }
@@ -214,8 +219,8 @@ internal fun downmixGains(channels: Int, mask: Int): FloatArray {
     }
     val bits = (0 until 32).map { 1 shl it }.filter { layout and it != 0 }
     val gains = FloatArray(2 * channels)
-    for (c in 0 until minOf(channels, bits.size)) {
-        val (l, r) = when (bits[c]) {
+    for (c in 0 until channels) {
+        val (l, r) = when (bits.getOrNull(c)) {
             AudioFormat.CHANNEL_OUT_FRONT_LEFT, AudioFormat.CHANNEL_OUT_FRONT_LEFT_OF_CENTER -> 1f to 0f
             AudioFormat.CHANNEL_OUT_FRONT_RIGHT, AudioFormat.CHANNEL_OUT_FRONT_RIGHT_OF_CENTER -> 0f to 1f
             AudioFormat.CHANNEL_OUT_FRONT_CENTER -> SIDE to SIDE

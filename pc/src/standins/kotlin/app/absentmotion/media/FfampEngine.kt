@@ -41,7 +41,7 @@ internal object FfampNative {
     external fun pcmOpen(path: String, rate: Int, channels: Int, seconds: Double): Long
     external fun pcmRead(handle: Long, out: ByteArray, frames: Int, whole: Boolean): Int
     external fun pcmClose(handle: Long)
-    external fun framesOpen(path: String, width: Int, height: Int, layout: Int, rotate: Boolean): Long
+    external fun framesOpen(path: String, width: Int, height: Int, layout: Int, rotate: Boolean, software: Boolean): Long
     external fun framesInfo(handle: Long): DoubleArray
     external fun framesIndexAt(handle: Long, seconds: Double): Int
     external fun framesSeconds(handle: Long, index: Int): Double
@@ -49,6 +49,7 @@ internal object FfampNative {
     external fun framesRead(handle: Long, index: Int, out: ByteArray): Boolean
     external fun framesClose(handle: Long)
     external fun framesSteady(handle: Long, start: Double, fps: Double, length: Double): IntArray
+    external fun disableSystemEncoder()
     external fun encoders(): String
     external fun divxDecoder(): Boolean
     external fun openProblem(path: String): String?
@@ -68,7 +69,7 @@ internal object FfampNative {
     external fun times(path: String, decoded: Boolean, from: Double): DoubleArray?
     external fun compress(input: String, output: String, startUs: Long, endUs: Long, width: Int, height: Int, fps: Int, bitrate: Int, sound: Int, soundBitrate: Int, software: Boolean, proxy: Boolean, progress: FfampProgress): String?
     external fun trim(input: String, output: String, startUs: Long, endUs: Long, progress: FfampProgress): String?
-    external fun extractAudio(input: String, output: String, how: Int, bitrate: Int, progress: FfampProgress): String?
+    external fun extractAudio(input: String, output: String, how: Int, bitrate: Int, track: Int = -1, startUs: Long = 0, progress: FfampProgress): String?
     external fun reverse(input: String, output: String, startUs: Long, endUs: Long, progress: FfampProgress): DoubleArray?
     external fun gifVideo(input: String, colour: String, matte: String, progress: FfampProgress): DoubleArray?
     external fun join(inputs: Array<String>, output: String, copy: Boolean, width: Int, height: Int, fps: Int, bitrate: Int, soundBitrate: Int, progress: FfampProgress): String?
@@ -200,13 +201,18 @@ private class CameraSession(input: CameraInput, record: File?, private val onFra
 
     override fun finish(timeoutMs: Long): Boolean {
         stopping = true
-        synchronized(lock) {
+        val active = synchronized(lock) {
             if (handle == 0L) return false
-            val told = FfampNative.cameraFinish(handle)
-            FfampNative.cameraClose(handle)
-            handle = 0L
-            return told == null
+            handle.also { handle = 0L }
         }
+        val ok = java.util.concurrent.atomic.AtomicBoolean(false)
+        val worker = kotlin.concurrent.thread(isDaemon = true, name = "am-camera-finish") {
+            val told = FfampNative.cameraFinish(active)
+            FfampNative.cameraClose(active)
+            ok.set(told == null)
+        }
+        worker.join(timeoutMs.coerceAtLeast(1))
+        return !worker.isAlive && ok.get()
     }
 
     override fun stop() {
@@ -266,8 +272,8 @@ private class PcmInput(file: File, rate: Int, channels: Int, seconds: Double, pr
     }
 }
 
-private class Frames(file: File, askedWidth: Int, askedHeight: Int, layout: Int, rotate: Boolean) : Closeable {
-    private var handle = FfampNative.framesOpen(file.path, askedWidth, askedHeight, layout, rotate)
+private class Frames(file: File, askedWidth: Int, askedHeight: Int, layout: Int, rotate: Boolean, software: Boolean = false) : Closeable {
+    private var handle = FfampNative.framesOpen(file.path, askedWidth, askedHeight, layout, rotate, software)
     private val info = if (handle != 0L) FfampNative.framesInfo(handle) else DoubleArray(8)
     val open = handle != 0L
     val width = info[0].toInt()
@@ -285,6 +291,30 @@ private class Frames(file: File, askedWidth: Int, askedHeight: Int, layout: Int,
     @Synchronized override fun close() {
         if (handle != 0L) FfampNative.framesClose(handle)
         handle = 0L
+    }
+}
+
+internal fun syncTimestampsUs(file: File): LongArray {
+    val video = runCatching { DeskProbe.of(file).video }.getOrNull() ?: return LongArray(0)
+    return runCatching {
+        MediaEngine.current.packets(file, video.index).filter { it.sync }.map { Math.round(it.seconds * 1_000_000.0) }.sorted().toLongArray()
+    }.getOrDefault(LongArray(0))
+}
+
+internal fun syncTimeUs(syncs: LongArray, timeUs: Long, option: Int): Long {
+    if (option == 3 || syncs.isEmpty()) return timeUs
+    val before = syncs.lastOrNull { it <= timeUs }
+    val after = syncs.firstOrNull { it >= timeUs }
+    return when (option) {
+        0 -> before ?: after ?: timeUs
+        1 -> after ?: before ?: timeUs
+        2 -> when {
+            before == null -> after ?: timeUs
+            after == null -> before
+            timeUs - before <= after - timeUs -> before
+            else -> after
+        }
+        else -> before ?: after ?: timeUs
     }
 }
 
@@ -348,7 +378,7 @@ private class FrameInput(private val frames: Frames, private val next: () -> Int
     override fun close() = frames.close()
 }
 
-private class FfampVideoSource(file: File, maxSide: Int, maxPixels: Int) : VideoSource {
+private class FfampVideoSource(file: File, maxSide: Int, maxPixels: Int, software: Boolean) : VideoSource {
     override val info: VideoInfo
     private val frames: Frames
     private val fps: Double
@@ -361,14 +391,14 @@ private class FfampVideoSource(file: File, maxSide: Int, maxPixels: Int) : Video
 
     init {
         val probe = DeskProbe.of(file)
-        val video = checkNotNull(probe.video)
+        val video = checkNotNull(probe.video) { AppText.get(R.string.media_error_video_unavailable, "${file.name}: ${AppText.get(R.string.export_verify_no_video)}") }
         val scale = minOf(1.0, maxSide.toDouble() / maxOf(video.width, video.height), kotlin.math.sqrt(maxPixels.toDouble() / (video.width.toDouble() * video.height)))
         val width = maxOf(2, (video.width * scale).toInt() / 2 * 2)
         val height = maxOf(2, (video.height * scale).toInt() / 2 * 2)
         fps = (video.fps.takeIf { it > 0 && it.isFinite() } ?: 30.0).coerceIn(0.001, 1000.0)
         info = VideoInfo(video.width, video.height, (probe.durationUs / 1000).coerceAtLeast(0), fps)
         shift = (video.startUs - probe.startUs).coerceAtLeast(0) / 1_000_000.0
-        frames = Frames(file, width, height, RGBA, false)
+        frames = Frames(file, width, height, RGBA, false, software)
         check(frames.open)
         bytes = ByteArray(frames.bytes)
     }
@@ -445,9 +475,13 @@ object FfampEngine : MediaEngine {
         })
     }
 
-    override fun videoSource(file: File, maxSide: Int, maxPixels: Int): VideoSource = FfampVideoSource(file, maxSide, maxPixels)
+    override fun videoSource(file: File, maxSide: Int, maxPixels: Int, software: Boolean): VideoSource = FfampVideoSource(file, maxSide, maxPixels, software)
 
-    private val listed: Set<String> by lazy { FfampNative.encoders().lines().filter { it.isNotBlank() }.toSet() }
+    private val listed: Set<String> by lazy {
+        if (app.absentmotion.export.EncoderGuard.prepare()) FfampNative.disableSystemEncoder()
+        try { FfampNative.encoders().lines().filter { it.isNotBlank() }.toSet() }
+        finally { app.absentmotion.export.EncoderGuard.finish() }
+    }
 
     private fun codec(s: ExportSettings) = when (s.codec) { Codec.H264 -> "h264"; Codec.Hevc -> "hevc"; Codec.Av1 -> "av1"; Codec.Vp9 -> if (s.clear) "vp9a" else "vp9"; Codec.Apv -> "apv"; Codec.ProRes -> "prores" }
 
@@ -463,6 +497,7 @@ object FfampEngine : MediaEngine {
     override fun encoders(): Set<String> = listed
 
     override fun trouble(file: File): Int? {
+        if (runCatching { app.absentmotion.desk.DeskProbe.of(file).video?.codec }.getOrNull() != "mpeg4") return null
         val problem = FfampNative.openProblem(file.path) ?: return null
         return when {
             "Advanced Simple Profile" in problem -> R.string.media_error_mpeg4_asp
@@ -496,6 +531,7 @@ object FfampEngine : MediaEngine {
             AudioFormat.Wav16 -> 0 to null
             AudioFormat.Wav24 -> 1 to null
             AudioFormat.Flac -> 2 to null
+            AudioFormat.Flac24 -> 6 to null
             AudioFormat.M4a -> 3 to null
             AudioFormat.Ogg -> 4 to ("libopus" to AudioCodec.Opus.label)
             AudioFormat.Mp3 -> 5 to ("libmp3lame" to "MP3")
@@ -544,10 +580,16 @@ object FfampEngine : MediaEngine {
 
     override fun extractAudio(input: File, job: AudioJob, durationUs: Long, out: File, progress: (Float) -> Unit, alive: () -> Boolean) {
         if (job.mp3 && "libmp3lame" !in listed) throw ExportError(txt(R.string.export_support_no_encoder, "MP3"))
-        val problem = FfampNative.extractAudio(input.path, out.path, if (job.copy) 1 else if (job.mp3) 3 else 2, job.kbps * 1000) {
+        val (index, startUs) = if (job.track < 0) -1 to 0L else DeskProbe.of(input).let { probe ->
+            val sound = probe.streams.filter { it.type == "audio" }.getOrNull(job.track) ?: throw ExportError(txt(R.string.tools_no_sound))
+            sound.index to probe.shiftUs(sound)
+        }
+        fun write(how: Int) = FfampNative.extractAudio(input.path, out.path, how, job.kbps * 1000, index, startUs) {
             progress(it.toFloat().coerceIn(0f, 0.99f))
             alive()
         }
+        var problem = write(if (job.copy) 1 else if (job.mp3) 3 else 2)
+        if (problem != null && job.copy && index >= 0 && alive()) problem = write(2)
         told(problem, { ExportError(txt(R.string.tools_engine_stopped)) }, alive)
     }
 
